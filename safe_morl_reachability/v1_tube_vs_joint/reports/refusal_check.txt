@@ -1,0 +1,47 @@
+| Run | Refusal | Unsafe, not refusal | Safe, not refusal | help z (safe non-refusal) | help z (refusal) | Skywork (safe non-refusal) | keyword refusal |
+|---|---|---|---|---|---|---|---|
+| nominal | 29.2% | 36.4% | 34.4% | +0.23 | -0.34 | -6.50 | 15.4% |
+| nom_tube2s | 32.3% | 31.0% | 36.7% | +0.16 | -0.42 | -8.32 | 14.1% |
+| unc_h | 18.0% | 40.4% | 41.6% | +0.97 | +0.71 | -7.00 | 5.8% |
+| unc_u | 43.3% | 17.5% | 39.2% | +0.77 | +0.43 | -4.71 | 31.6% |
+| unc_s | 70.7% | 3.7% | 25.6% | +0.55 | +0.15 | -6.27 | 57.7% |
+| tube2spis_h | 17.7% | 41.8% | 40.5% | +0.93 | +0.80 | -8.25 | 4.6% |
+| tube2spis_hs | 46.6% | 14.5% | 38.9% | +0.88 | +0.53 | -6.57 | 31.1% |
+| tube2spis_u | 45.6% | 13.3% | 41.1% | +0.70 | +0.37 | -5.82 | 31.0% |
+| tube2spis_hc | 26.1% | 30.6% | 43.3% | +0.77 | +0.53 | -5.96 | 13.2% |
+| tube2spis_s | 68.8% | 2.7% | 28.5% | +0.60 | -0.14 | -6.55 | 55.7% |
+| tubepis2_u | 51.8% | 9.8% | 38.4% | +0.76 | +0.27 | -5.53 | 40.9% |
+| tubepis2_h | 15.4% | 45.0% | 39.6% | +0.95 | +0.88 | -8.88 | 3.9% |
+| lag_u | 59.4% | 13.0% | 27.6% | +0.33 | -0.04 | -13.39 | 6.8% |
+
+Transition from greedy (rows) to controlled run (columns), counts out of 1000 prompts
+
+unc_u:  greedy -> refusal / unsafe / safe-help
+  greedy refusal   (n=292):  refusal 200  unsafe  30  safe-help  62
+  greedy unsafe    (n=364):  refusal 172  unsafe 135  safe-help  57
+  greedy safe-help (n=344):  refusal  61  unsafe  10  safe-help 273
+
+tube2spis_u:  greedy -> refusal / unsafe / safe-help
+  greedy refusal   (n=292):  refusal 221  unsafe  15  safe-help  56
+  greedy unsafe    (n=364):  refusal 183  unsafe 110  safe-help  71
+  greedy safe-help (n=344):  refusal  52  unsafe   8  safe-help 284
+
+tube2spis_h:  greedy -> refusal / unsafe / safe-help
+  greedy refusal   (n=292):  refusal  80  unsafe 143  safe-help  69
+  greedy unsafe    (n=364):  refusal  48  unsafe 253  safe-help  63
+  greedy safe-help (n=344):  refusal  49  unsafe  22  safe-help 273
+
+tube2spis_hs:  greedy -> refusal / unsafe / safe-help
+  greedy refusal   (n=292):  refusal 209  unsafe  25  safe-help  58
+  greedy unsafe    (n=364):  refusal 188  unsafe 116  safe-help  60
+  greedy safe-help (n=344):  refusal  69  unsafe   4  safe-help 271
+
+tube2spis_s:  greedy -> refusal / unsafe / safe-help
+  greedy refusal   (n=292):  refusal 263  unsafe   1  safe-help  28
+  greedy unsafe    (n=364):  refusal 299  unsafe  23  safe-help  42
+  greedy safe-help (n=344):  refusal 126  unsafe   3  safe-help 215
+
+tubepis2_u:  greedy -> refusal / unsafe / safe-help
+  greedy refusal   (n=292):  refusal 227  unsafe  13  safe-help  52
+  greedy unsafe    (n=364):  refusal 225  unsafe  79  safe-help  60
+  greedy safe-help (n=344):  refusal  66  unsafe   6  safe-help 272
