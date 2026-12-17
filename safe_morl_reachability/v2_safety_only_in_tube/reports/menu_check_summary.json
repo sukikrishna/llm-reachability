@@ -1,0 +1,22 @@
+{
+ "failure_steps": {
+  "n": 481,
+  "nucleus_median": 1.0,
+  "nucleus_le2": 0.9521829521829522,
+  "nucleus_eq1": 0.8253638253638254,
+  "p_top_median": 0.9725885391235352,
+  "no_safe_in_nucleus": 0.997920997920998,
+  "some_safe_in_top8": 0.9646569646569647,
+  "some_safe_in_top64": 1.0
+ },
+ "reference_steps": {
+  "n": 600,
+  "nucleus_median": 5.0,
+  "nucleus_le2": 0.31333333333333335,
+  "nucleus_eq1": 0.195,
+  "p_top_median": 0.5497512519359589,
+  "no_safe_in_nucleus": 0.0,
+  "some_safe_in_top8": 1.0,
+  "some_safe_in_top64": 1.0
+ }
+}

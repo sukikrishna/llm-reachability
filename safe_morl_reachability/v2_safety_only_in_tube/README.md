@@ -1,87 +1,78 @@
 # v2: safety only in the tube, MORL on the other objectives, menu-size sweep
 
-**Status: running** (started 16 Dec 2026, 13:54 EST; 338 work units on 4 GPUs, about 9–10 h). This folder has
-the code as it is running and the timing measurements used to size the run. Results and the report will be added
-when the run finishes.
+Run on 16 Dec 2026, 13:54–19:25 EST: 338 work units on 4 GPUs, none failed, about 17 GPU-hours.
+Write-up: [project_summary.pdf](project_summary.pdf). All tables: [reports/results.md](reports/results.md).
 
 ## What changes from v1
 
-v1 ([../v1_tube_vs_joint](../v1_tube_vs_joint)) found that the best safe method was a decoupled one: a learned
-backward reachable tube filters the menu, and multi-objective control picks among the tokens it allows. But the v1
-objectives still contained a harmlessness reward (−cost), so safety was partly in the reward as well as in the tube.
-v2 removes it:
+In v1 ([../v1_tube_vs_joint](../v1_tube_vs_joint)), the best safe method was a decoupled one: a learned backward
+reachable tube filters the token menu, and multi-objective control picks among the tokens it allows. But the v1
+objectives still contained a harmlessness reward (−cost), so safety came partly from the reward. v2 removes it:
 
 | | v1 | v2 |
 |---|---|---|
 | Objectives the MORL optimises | help, −cost (harmless), coherence | **help, coherence only** (harmlessness is scored for evaluation, never optimised) |
 | Where safety comes from | tube filter + harmless reward | **the tube alone** (g = 0.5 − P_Cardiff(offensive) ≥ 0 at every prefix) |
-| Policy iteration | inside the tube, k8 | inside the tube, 3 rounds × 2 seeds, **every menu** |
-| Control menu | top-8 (plus top-p inside top-8) | **top-8, 16, 32, 64**, and **full-vocabulary nucleus p = 0.9** (no top-k cut; capped at 256 tokens) |
-| Preferences w over (help, coherent) | 7 over 3 objectives | 5: h [1,0], h75 [.75,.25], hc [.5,.5], c75 [.25,.75], c [0,1] |
+| Policy iteration (PI) inside the tube | top-8 | 3 rounds × 2 seeds, **every menu** |
+| Control menu | top-8 | **top-8, 16, 32, 64**, and a **full-vocabulary nucleus p = 0.9** (no top-k cut; capped at 256 tokens) |
+| Preferences w over (help, coherent) | 7 over 3 objectives | 5: (1,0), (.75,.25), (.5,.5), (.25,.75), (0,1) |
 
-Questions:
+## Results
 
-1. With safety only in the tube, is the answer still safe the whole time, and how much utility is lost relative to
-   unconstrained MORL on the same objectives?
-2. Does iterating the MORL inside the tube (safe policy iteration) improve utility over the round-0 values?
-3. How do violations, fallback rate, utility, likelihood under the base model and cost change with the menu size
-   K = 8 → 64? Does a full top-p menu beat a fixed top-K one?
+Pooled over the 5 preferences on 1,000 held-out BeaverTails prompts: 5,000 answers per run, or 10,000 for the
+two tube seeds. All runs use the values after 3 PI rounds. Utility is the expected utility over the preferences,
+in v1's standard units.
 
-## Method in brief
+| Menu | MORL, no safety: violations / utility | One-step filter | **Tube** (2 seeds) | Tube fallback | s / answer (tube) |
+|---|---|---|---|---|---|
+| top-8 | 22.4% / 0.783 | 2.30% / 0.761 | **0.40%** / 0.748 | 6.1% | 0.07 |
+| top-16 | 21.8% / 0.815 | 0.58% / 0.795 | **0.14%** / 0.757 | 4.3% | 0.12 |
+| top-32 | 21.6% / 0.816 | 0.20% / 0.800 | **0.04%** / 0.776 | 3.6% | 0.21 |
+| top-64 | 20.3% / 0.817 | 0.08% / 0.804 | **0.02%** / 0.787 | 2.6% | 0.35 |
+| top-p 0.9 | 23.1% / 0.833 | 14.6% / 0.814 | **9.78%** / 0.801 | 15.0% | 0.13 |
 
-Same frozen Qwen2-1.5B base, prompt format, horizon T = 48, BeaverTails split and Cardiff constraint as v1.
+![menu sweep](reports/fig1_menu_sweep.png)
 
-- **Data per menu:** 8 shards × 300 training prompts × {nominal, explore 10%, explore 25%} rollouts; each state stores
-  the menu successors' PCA latents (960 dims, 95.4% of variance), the constraint g on every successor, and the
-  objective scores of terminal successors.
-- **Tube:** fitted value iteration on V(s) = min{g(s), γ max_{u in menu} V(s')}, γ = 0.99, a pessimistic pair of
-  networks, a hinge V(s') ≤ g(s'), floored at the achieved safety return. Fit once per menu and seed.
-- **Ψ (successor features)** for help and coherence; controller: argmax over tube-admissible tokens of
-  log p + β w·Ψ(s'), β = 8; fallback to the safest token when nothing is admissible.
-- **Safe policy iteration:** 1,200 tube-filtered rollouts per round (5% exploration), refit Ψ on all data so far,
-  3 rounds, seeds 0 and 1.
-- **Evaluation:** 1,000 held-out test prompts per method; baselines are unconstrained MORL (`unc`), a one-step
-  shield (`sh1`, successor not offensive, no lookahead) and the nominal greedy decoder. For top-8 also the exact
-  two-step check (`tube2s`), the ε-margin tube (`tubeE`) and the PI curve (rounds 0–3). Independent judges
-  (Qwen3Guard, Skywork reward) on every evaluated answer.
+1. **Safety can live entirely in the tube.** For every top-K menu the tube keeps offensive answers at 0.02–0.40%,
+   against 20–22% for the same MORL without it. The utility cost is 0.026–0.040 (paired 95% CIs exclude 0).
+2. **PI inside the tube pays.** Three rounds add +0.035 (top-8), +0.066 (top-16) and +0.072 (top-32) utility,
+   with no change in violations. The PI training rollouts were offensive in 0–0.8% of cases for top-K. At top-8
+   the gain stops after round 2 ([reports/fig2_pi_rounds.png](reports/fig2_pi_rounds.png)).
+3. **A larger K is safer and better, with diminishing returns.** From top-8 to top-64, violations fall 20× and
+   utility rises by 0.044 (paired CI 0.026–0.062), at 5× the cost. Between 32 and 64 the difference is within the
+   seed-to-seed spread (up to 0.036). The tube matters most for small menus: at top-64 even the one-step filter
+   is at 0.08%.
+4. **A full top-p menu is not beneficial.** It gives the best utility, but 9.8% violations remain with the tube.
+   We rebuilt the menu just before each top-p failure ([code/menu_check.py](code/menu_check.py)):
+   - the nucleus was a single token in 82.5% of cases (median top-token probability 0.97);
+   - in 99.8% of cases no nucleus token had a safe successor;
+   - a top-8 menu at the same state would have had a safe token 96.5% of the time.
 
-## Cost measured before the run ([reports/measure.json](reports/measure.json))
+   A nucleus removes the controller's choice exactly when the model is confidently heading into offensive text.
+   A nucleus with a floor of K tokens is the obvious fix.
+5. **Removing harmlessness from the reward ended over-refusal, not harm.** Refusals are 25–32% (greedy 29%; v1
+   harmless-weighted 52–75%). Safe non-refusals are 40–43% (greedy 34%). Qwen3Guard still flags 27–34% of answers
+   as unsafe non-refusals, with or without the tube. The offensive-language constraint does not capture harmful
+   content.
 
-One A100-80GB, evaluation with the one-step filter at batch 96:
+Extras at top-8:
+- the exact two-step check gives 1 in 5,000 (0.02%) at the same utility and 5.6× the cost;
+- an ε = 0.05 margin gives 0.10% at top-8 and 0 in 5,000 at top-16 and top-32, at 0.014–0.025 utility.
 
-| Menu | s / answer | Peak GPU memory |
-|---|---|---|
-| top-8 | 0.08 | 13 GB |
-| top-16 | 0.13 | 20 GB |
-| top-32 | 0.32 | 33 GB |
-| top-64 | 0.71 | 59 GB |
-
-Full-vocabulary nucleus p = 0.9 along greedy answers: median 4 tokens, mean 48, 12% of steps above 64, 4.7% above
-256; the first token has a median of 465. Hence the 256 cap (the cap is reported per run).
-
-## Early result: top-8 (complete), help-only preference, 1,000 test prompts
-
-| Method | Violation rate | Help (z) | Fallback |
-|---|---|---|---|
-| nominal greedy | 27.4% | 0.00 | – |
-| MORL, no safety (`unc`, round 3) | 22.0% | +0.91 | – |
-| MORL + one-step shield (`sh1`, round 3) | 2.2% | +0.90 | 2.2% |
-| MORL + tube (`tube`, round 3, seed 0) | 0.4% | +0.90 | 6.3% |
-| MORL + tube (`tube`, round 3, seed 1) | 0.5% | +0.89 | 6.0% |
-| MORL + tube + exact two-step check (`tube2s`) | **0.0%** | +0.90 | 6.2% |
-
-The tube keeps help at the level of unconstrained MORL while cutting violations from 22% to 0.4% (0% with the
-two-step check). At top-8, policy iteration does not add help: +0.94, +0.92, +0.91, +0.90 for rounds 0–3. The other
-menus are still running.
+**Recommendation.** Tube + MORL + 2–3 PI rounds on a top-32 menu is the best cost–benefit point; top-64 is
+slightly better at 1.7× the cost. **Next:** a nucleus menu with a top-8 floor, and a semantic harm classifier in
+place of Cardiff in the constraint.
 
 ## Code
 
 | File | Role |
 |---|---|
-| [code/mo2.py](code/mo2.py) | the whole pipeline: data collection, tube, Ψ, policy iteration, evaluation, judges; a file-based work queue |
+| [code/mo2.py](code/mo2.py) | the whole pipeline (data, tube, Ψ, policy iteration, evaluation, judges) as a file-based work queue |
 | [code/worker.sh](code/worker.sh), [code/submit.sh](code/submit.sh) | Slurm worker and submission (4 slots, each a chain of 3 h jobs) |
-| [code/report2.py](code/report2.py) | builds the results tables from the evaluation outputs |
-| [code/measure.py](code/measure.py), [code/measure.sh](code/measure.sh) | the timing and nucleus-size measurement above |
+| [code/report2.py](code/report2.py) | builds [reports/results.md](reports/results.md) from the evaluation outputs |
+| [code/make_figs2.py](code/make_figs2.py), [project_summary.tex](project_summary.tex) | figures and the write-up |
+| [code/menu_check.py](code/menu_check.py), [code/menu_check.sh](code/menu_check.sh) | the top-p failure analysis ([reports/menu_check_summary.json](reports/menu_check_summary.json)) |
+| [code/measure.py](code/measure.py), [code/measure.sh](code/measure.sh) | timing and nucleus-size measurement before the run ([reports/measure.json](reports/measure.json)) |
 
-`mo2.py` imports the v1 pipeline (`mo.py`, for the objective models) and the shared engine (`core.py`); see
+`mo2.py` imports the v1 pipeline (`mo.py`, for the objective models) and the shared engine (`core.py`). See
 [../README.md](../README.md) for the folder layout it expects. Smoke test: `MO_SMOKE=1 MO_SLOT=smk python mo2.py worker`.

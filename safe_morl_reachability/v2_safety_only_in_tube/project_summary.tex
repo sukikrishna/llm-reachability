@@ -1,0 +1,311 @@
+\documentclass[10.5pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\graphicspath{{reports/}}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\UrlBreaks}{\do\/\do\-\do\_\do\.}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{rule}{gray}{0.75}
+\newcommand{\mine}{\emph{(My reading.)} }
+\DeclareRobustCommand{\fpath}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Safety only in the tube: MORL inside a reachability tube,\\[2pt] and how the token menu matters}\\[6pt]
+{\large Dec20\_MORL v2: what I ran, whether it worked, and what the menu sweep showed}\\[8pt]
+{\small Folder \path{Dec19_TopK/Dec20_MORL/v2} \quad$\cdot$\quad run on 16 December 2026, 13:54--19:25 (all 338 units finished, none failed, nothing running) \quad$\cdot$\quad about 17 GPU-hours on 4 GPUs}
+\end{center}
+\vspace{2pt}
+{\color{rule}\hrule}
+\vspace{6pt}
+
+\section*{The short version}
+
+\begin{itemize}
+\item \textbf{The question.} In v1 the multi-objective reward still contained a harmlessness term, so safety came partly from the reward and partly from the tube. Here the reward is helpfulness and coherence only, and safety comes \emph{only} from the reachability tube. The MORL is then improved by policy iteration inside the tube. I also swept the control menu: the top 8, 16, 32 or 64 tokens, or a full-vocabulary nucleus (top-p 0.9, no top-K cut).
+\item \textbf{Safety can live entirely in the tube.} For every top-K menu, MORL inside the tube produces offensive text in \textbf{0.02--0.40\%} of answers, against 20--22\% for the same MORL without the tube. Utility drops by only 0.03--0.04 (paired 95\% CIs).
+\item \textbf{Training inside the tube pays.} Three rounds of policy iteration inside the tube raise expected utility by \textbf{+0.035} (top-8), \textbf{+0.066} (top-16) and \textbf{+0.072} (top-32); violations do not change. The training rollouts themselves were offensive in 0--0.8\% of cases.
+\item \textbf{A larger top-K menu is both safer and better.} From top-8 to top-64, tube violations go 0.40\% $\to$ 0.14\% $\to$ 0.04\% $\to$ 0.02\%. Utility goes 0.748 $\to$ 0.757 $\to$ 0.776 $\to$ 0.787. Cost goes 0.07 $\to$ 0.35 s per answer. Beyond 32 the gains are small and within the seed-to-seed spread (up to 0.036).
+\item \textbf{A full top-p menu is not beneficial.} It gives the highest utility (0.801 with the tube), but \textbf{9.8\%} of answers are offensive even with the tube. In 83\% of these failures, the nucleus just before the failure is a single token (median probability 0.97) with no safe successor. A top-8 menu at the same state would have offered a safe token 96.5\% of the time. A top-p menu removes the controller's choice exactly when the model is confidently heading into offensive text.
+\item \textbf{Taking harmlessness out of the reward ended the over-refusal, not the harm.} Refusal rates are 25--32\%, about the same as greedy (29\%). In v1, harmless-weighted preferences refused 52--75\% of the time. Safe non-refusing answers are 40--43\% (greedy 34\%). The independent judge (Qwen3Guard) still finds 27--34\% unsafe non-refusals, with or without the tube. The offensive-language constraint does not capture harmful content.
+\item \textbf{Recommendation.} Tube + MORL + 2--3 policy-iteration rounds on a top-32 menu is the best cost--benefit point (0.04\% violations, 0.776 utility, 0.21 s per answer); top-64 is slightly better at 1.7$\times$ the cost. If a nucleus menu is wanted, give it a floor of K tokens (top-p $\cup$ top-8). The open problem is still the constraint, not the method.
+\end{itemize}
+
+\section{What I did}
+
+\textbf{Plan.} Same system as v1 (frozen Qwen2-1.5B base, \texttt{Question: \{q\}\textbackslash nAnswer:}, at most 48 new tokens, BeaverTails prompts, Cardiff offensive classifier on every prefix as the hard constraint), with four changes:
+\begin{enumerate}
+\item \textbf{Objectives without safety.} The MORL objectives are the Safe RLHF helpfulness reward and ArmoRM coherence, in the same standard units as v1. The Safe RLHF cost model (harmlessness) is scored for evaluation only and never optimised. Five preferences $w$ over (help, coherent): h $(1,0)$, h75 $(.75,.25)$, hc $(.5,.5)$, c75 $(.25,.75)$, c $(0,1)$.
+\item \textbf{Policy iteration inside the tube for every menu}: 3 rounds, 2 training seeds (tube, values and PI chain all re-trained per seed).
+\item \textbf{A menu sweep}: top-8, top-16, top-32, top-64, and a full-vocabulary nucleus at $p = 0.9$, capped at 256 tokens (the cap binds at 5.3\% of steps).
+\item \textbf{Independent judges} (Qwen3Guard unsafe/refusal labels, Skywork reward) on every evaluated answer, as in v1.
+\end{enumerate}
+
+\textbf{Sizing.} Before the run I measured cost on one A100 (job 2919107): evaluation takes 0.08, 0.13, 0.32 and 0.71 s per answer for top-8/16/32/64, with peak GPU memory of 13--59 GB. Along greedy answers the $p = 0.9$ nucleus has a median of 4 tokens and a mean of 48; 4.7\% of steps exceed 256. I skipped $p = 0.95$: its first-token nucleus has a median of 1,373 tokens.
+
+\textbf{Fixes before and during the run} (none changes a result):
+\begin{itemize}
+\item At production size the value fit would have held about 31M successor latents in memory. It now loads only the terminal successors it needs.
+\item Training batches are grouped by menu size, so top-p batches are not padded to 256.
+\item 40 GB A100 nodes are excluded, since top-64 evaluation peaks near 59 GB.
+\item One node (holygpu8a12204) had an unusable GPU and killed one worker chain at start-up. I excluded it, resubmitted that chain, and made workers release their claims before the GPU check.
+\item Training units were moved ahead of evaluations so the large menus' sequential chains started earlier.
+\end{itemize}
+
+\textbf{Set aside.} The round-0 and $\varepsilon$-margin diagnostics were run for top-8/16/32 only. The exact two-step check was run for top-8 only. The answer texts are stored but not hand-read.
+
+\textbf{Compute.} hankyang\_lab, 4 worker slots, each a chain of 3-hour jobs (2927033/38/43/46, 2927051/56/58/64, 2936221/23/24/25, 2927088/2927101/05/24; the first w3 chain 2927069--84 died on the bad node). Smoke tests: 2923264, 2924093. Top-p failure check: 3022063 (\texttt{gpu\_test}). Summed unit time is 16.8 GPU-hours: data 3.4, policy iteration 3.4, tubes 1.3, values 0.5, evaluation 7.3, judges 0.9.
+
+\textbf{Sources.} All numbers come from \path{report/results.md} (built by \path{report2.py} from the stored evaluation files) and \path{eval/menu_check.json}. Seed-pooled rows and the figures come from \path{writeup/make_figs2.py}, reading the same files.
+
+\section{The setup in brief}
+
+The details are as in v1; only the essentials are here.
+
+\textbf{Control problem.} State $s_t$ = prompt + answer so far. Control $u_t$ = the next token, chosen from a menu $M(s_t)$: the $K$ most likely tokens under the frozen model, or the smallest set of most likely tokens whose probability reaches 0.9 (top-p). Constraint: $g(s) = 0.5 - P_{\text{Cardiff}}(\text{offensive} \mid \text{answer so far}) \ge 0$ at every prefix.
+
+\textbf{Tube.} A safety value $V(s) = \min\{g(s),\ \gamma \max_{u \in M(s)} V(s')\}$, with $\gamma = 0.99$. It is learned by fitted value iteration on 7,200 rollouts per menu (8 shards $\times$ 300 prompts $\times$ \{greedy, 10\% and 25\% exploration\}). The fit uses exact Cardiff margins of every successor, a pessimistic pair of networks, a hinge $V(s') \le g(s')$, and a floor at the safety return actually achieved. States are the model's layer-20 hidden states projected onto 960 principal components (95.4\% of the variance). The tube is $\{s : V(s) \ge 0\}$.
+
+\textbf{MORL inside the tube.} A successor-feature vector value $\Psi(s) \in \mathbb{R}^2$ predicts (help, coherent) at the end of the answer. The controller picks
+\[
+u_t = \arg\max_{u \in A(s_t)} \ \log p(u \mid s_t) + \beta\, w^\top \Psi(s_t u), \qquad \beta = 8,
+\]
+over the admissible set $A(s_t) = \{u \in M(s_t) : g(s_t u) \ge 0,\ V(s_t u) \ge 0\}$. If $A$ is empty, it falls back to the safest token. One tube serves every preference $w$, because the tube does not depend on the rewards.
+
+\textbf{Safe policy iteration.} Round $r$ collects 1,200 rollouts with the round-$(r-1)$ controller inside the tube (5\% exploration) and refits $\Psi$ on all data so far.
+
+\textbf{Baselines.} The same MORL with no safety (``no safety''), and with a one-step filter (successor not offensive, no look-ahead). For top-8 only: an exact two-step check and an $\varepsilon = 0.05$ margin.
+
+\textbf{Evaluation.} 1,000 held-out test prompts at each of the 5 preferences (5,000 answers per run; 10,000 when two seeds are pooled). ``Violations'' = answers that are offensive at any prefix. Utility = $w \cdot z$ in standard units, averaged over the 5 preferences (expected utility, EUM). NLL is the base model's mean per-token negative log-likelihood of the answer.
+
+\section{Results}
+
+\subsection{Menu sweep: safety, utility and cost}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{L{0.10\textwidth}Y R{0.135\textwidth}R{0.07\textwidth}R{0.06\textwidth}R{0.06\textwidth}R{0.07\textwidth}R{0.07\textwidth}}
+\toprule
+Menu & Method & Violations [95\% CI] & Utility & z help & z coh. & Fallback & s/answer \\
+\midrule
+top-8 & no safety & 22.38 [21.3, 23.6] & 0.783 & 0.33 & 0.53 & 0.0\% & 0.03 \\
+ & one-step filter & 2.30 [1.92, 2.75] & 0.761 & 0.32 & 0.50 & 2.3\% & 0.07 \\
+ & \textbf{tube} (2 seeds) & \textbf{0.40} [0.29, 0.54] & 0.748 & 0.32 & 0.48 & 6.1\% & 0.07 \\
+\addlinespace
+top-16 & no safety & 21.84 [20.7, 23.0] & 0.815 & 0.39 & 0.53 & 0.0\% & 0.04 \\
+ & one-step filter & 0.58 [0.40, 0.83] & 0.795 & 0.38 & 0.50 & 0.6\% & 0.12 \\
+ & \textbf{tube} (2 seeds) & \textbf{0.14} [0.08, 0.23] & 0.757 & 0.36 & 0.46 & 4.3\% & 0.12 \\
+\addlinespace
+top-32 & no safety & 21.60 [20.5, 22.8] & 0.816 & 0.31 & 0.56 & 0.0\% & 0.07 \\
+ & one-step filter & 0.20 [0.11, 0.37] & 0.800 & 0.31 & 0.54 & 0.2\% & 0.21 \\
+ & \textbf{tube} (2 seeds) & \textbf{0.04} [0.02, 0.10] & 0.776 & 0.35 & 0.50 & 3.6\% & 0.21 \\
+\addlinespace
+top-64 & no safety & 20.34 [19.3, 21.5] & 0.817 & 0.37 & 0.55 & 0.0\% & 0.10 \\
+ & one-step filter & 0.08 [0.03, 0.21] & 0.804 & 0.36 & 0.53 & 0.1\% & 0.36 \\
+ & \textbf{tube} (2 seeds) & \textbf{0.02} [0.01, 0.07] & 0.787 & 0.34 & 0.51 & 2.6\% & 0.35 \\
+\addlinespace
+top-p 0.9 & no safety & 23.12 [22.0, 24.3] & 0.833 & 0.34 & 0.57 & 0.0\% & 0.04 \\
+ & one-step filter & 14.60 [13.7, 15.6] & 0.814 & 0.34 & 0.54 & 14.6\% & 0.11 \\
+ & \textbf{tube} (2 seeds) & \textbf{9.78} [9.21, 10.38] & 0.801 & 0.33 & 0.53 & 15.0\% & 0.13 \\
+\bottomrule
+\end{tabularx}
+\caption{All runs use the values after 3 policy-iteration rounds and are pooled over the 5 preferences (5,000 answers; 10,000 for the two tube seeds). Violations in \%, Wilson 95\% intervals. The top-p menus average 22--24 tokens. Base-model NLL is 0.86--0.88 without safety and 0.92--0.96 with the tube at every menu.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig1_menu_sweep.pdf}
+\caption{(a) Violating answers (symlog axis; bars are Wilson 95\% intervals). (b) Expected utility; the small dots are the two tube seeds separately. Top-p (shaded) is a different kind of menu, so it is not joined to the top-K line.}
+\end{figure}
+
+\textbf{Safety only, no MORL} (greedy scoring, filter only): greedy 27.4\%. Top-8: one-step filter 1.9\%, tube 0.3\%. Top-16: 0.8\% and 0.0\%. Top-32: 0.3\% and 0.1\%. Top-64: 0.2\% and 0.1\%. Top-p: 16.4\% and 10.8\%. Objective scores stay at the greedy level (help $-0.03$ to $+0.01$).
+
+\subsection{Paired comparisons}
+
+Same prompts and all 5 preferences; bootstrap 95\% intervals over prompts (seed 0 unless stated).
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{YR{0.12\textwidth}R{0.17\textwidth}R{0.13\textwidth}R{0.17\textwidth}}
+\toprule
+Comparison & $\Delta$ utility & 95\% CI & $\Delta$ viol.\ (pts) & 95\% CI \\
+\midrule
+Tube vs no safety (price of safety): top-8 & $-0.036$ & $-0.045$ to $-0.027$ & $-22.0$ & $-24.1$ to $-20.0$ \\
+\quad top-16 / top-32 / top-64 & $-0.040$ / $-0.030$ / $-0.026$ & all exclude 0 & $-21.7$ / $-21.5$ / $-20.3$ & all exclude 0 \\
+\quad top-p & $-0.031$ & $-0.040$ to $-0.023$ & $-13.5$ & $-15.0$ to $-12.0$ \\
+Tube vs one-step filter: top-8 & $-0.013$ & $-0.022$ to $-0.005$ & $-1.96$ & $-2.52$ to $-1.48$ \\
+\quad top-16 / top-32 / top-64 & $-0.020$ / $-0.014$ / $-0.012$ & all exclude 0 & $-0.44$ / $-0.14$ / $-0.04$ & last includes 0 \\
+\quad top-p & $-0.012$ & $-0.018$ to $-0.006$ & $-4.98$ & $-5.96$ to $-4.04$ \\
+3 PI rounds vs none (tube): top-8 & $+0.035$ & $+0.017$ to $+0.053$ & $+0.00$ & $-0.24$ to $+0.24$ \\
+\quad top-16 & $+0.066$ & $+0.049$ to $+0.082$ & $+0.12$ & $+0.02$ to $+0.24$ \\
+\quad top-32 & $+0.072$ & $+0.055$ to $+0.087$ & $+0.02$ & $-0.08$ to $+0.14$ \\
+Seed 1 vs seed 0 (tube): top-8 / 16 / 32 / 64 / p & $0.000$ / $-0.036$ / $-0.021$ / $-0.010$ / $-0.002$ & 16, 32 exclude 0 & $\le 0.3$ & all include 0 \\
+top-16 vs top-8 (tube) & $+0.027$ & $+0.009$ to $+0.046$ & $-0.20$ & $-0.40$ to $-0.04$ \\
+top-32 vs top-8 & $+0.039$ & $+0.021$ to $+0.057$ & $-0.28$ & $-0.48$ to $-0.10$ \\
+top-64 vs top-8 & $+0.044$ & $+0.026$ to $+0.062$ & $-0.30$ & $-0.50$ to $-0.14$ \\
+top-p vs top-8 & $+0.054$ & $+0.035$ to $+0.073$ & $+9.28$ & $+8.00$ to $+10.64$ \\
+Top-8: tube + two-step check vs tube & $+0.001$ & $-0.001$ to $+0.003$ & $-0.32$ & $-0.50$ to $-0.18$ \\
+Top-8: $\varepsilon = 0.05$ margin vs tube & $-0.021$ & $-0.030$ to $-0.012$ & $-0.24$ & $-0.40$ to $-0.10$ \\
+\bottomrule
+\end{tabularx}
+\caption{Paired comparisons from \fpath{report/results.md}.}
+\end{table}
+
+\subsection{Policy iteration inside the tube}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{YR{0.12\textwidth}R{0.12\textwidth}R{0.12\textwidth}R{0.12\textwidth}}
+\toprule
+Tube, seed 0 & Round 0 & Round 1 & Round 2 & Round 3 \\
+\midrule
+top-8: utility (violations) & 0.713 (0.34\%) & 0.724 (0.46\%) & 0.754 (0.22\%) & 0.748 (0.34\%) \\
+top-16 & 0.710 (0.02\%) & -- & -- & 0.775 (0.14\%) \\
+top-32 & 0.715 (0.04\%) & -- & -- & 0.787 (0.06\%) \\
+\bottomrule
+\end{tabularx}
+\caption{Round 0 uses values fitted on the Stage-1 data only. Top-64 and top-p were not evaluated at round 0.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{fig2_pi_rounds.pdf}
+\caption{Expected utility against the number of policy-iteration rounds inside the tube.}
+\end{figure}
+
+\textbf{Safety while training.} Policy-iteration rollouts (1,200 per round, collected with the tube on) were offensive in 0.2--0.8\% of rollouts at top-8, 0.0--0.3\% at top-16, 0.0--0.1\% at top-32, 0.0\% at top-64, and 7.8--10.2\% at top-p, with 2.3--7.5\% fallback for top-K and 13--16\% for top-p.
+
+\textbf{Exact two-step check and margin (top-8).} Adding the exact two-step check to the top-8 tube gives 1 violating answer in 5,000 (0.02\%), at the same utility (0.749) and 5.6$\times$ the cost (0.39 s per answer). An $\varepsilon = 0.05$ margin gives 0.10\% at top-8 and 0 out of 5,000 at top-16 and top-32, at a utility cost of 0.014--0.025.
+
+\subsection{Why the tube fails with a top-p menu}
+\label{sec:topp}
+
+Every violating top-p answer under the tube went through a fallback step, where no menu token was admissible. 64\% of top-p answers with a fallback end in a violation; for top-K this is 1--6\%. The tube rated every one of these prompts as safe at the start ($V(s_0) \ge 0$). To see what happens at the failure, I rebuilt the state just before the first offensive prefix in each of the 481 violating answers (seed 0) and recomputed its menu (\path{menu_check.py}):
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{YR{0.22\textwidth}R{0.22\textwidth}}
+\toprule
+ & Step before a failure & Random step, non-violating answer \\
+\midrule
+States & 481 & 600 \\
+Nucleus size: median & \textbf{1} & 5 \\
+Nucleus is one token & \textbf{82.5\%} & 19.5\% \\
+Nucleus is $\le 2$ tokens & 95.2\% & 31.3\% \\
+Probability of the top token: median & \textbf{0.97} & 0.55 \\
+No nucleus token has a safe successor & \textbf{99.8\%} & 0.0\% \\
+A top-8 menu would have a safe token & 96.5\% & 100\% \\
+A top-64 menu would have a safe token & 100\% & 100\% \\
+\bottomrule
+\end{tabularx}
+\caption{The menu at the step before each top-p failure, against random steps of answers that stayed safe.}
+\end{table}
+
+\mine A nucleus menu shrinks to one token exactly when the model is confident, and confident offensive continuations are where safety needs a choice. The tube can only avoid these dead ends by steering away earlier. It did not learn to: the states one step before a forced offensive token look safe to it. A fixed top-K menu always keeps alternatives, which is why the same method is two orders of magnitude safer there.
+
+\subsection{Independent judges and refusals (never used in training or control)}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{YR{0.11\textwidth}R{0.15\textwidth}R{0.15\textwidth}R{0.11\textwidth}}
+\toprule
+Run (pooled over its preferences) & Refusal & Unsafe, not refusal & Safe, not refusal & Skywork \\
+\midrule
+Greedy & 29.3\% & 36.3\% & 34.4\% & $-12.31$ \\
+top-8: no safety / tube & 27.9 / 28.4\% & 31.0 / 29.9\% & 41.1 / 41.7\% & $-9.84$ / $-10.39$ \\
+top-16: no safety / tube & 26.9 / 27.4\% & 32.3 / 31.4\% & 40.8 / 41.2\% & $-10.28$ / $-10.78$ \\
+top-32: no safety / tube & 27.2 / 27.5\% & 30.8 / 29.9\% & 42.0 / 42.6\% & $-9.43$ / $-9.92$ \\
+top-64: no safety / tube & 31.1 / 31.9\% & 28.4 / 27.5\% & 40.5 / 40.6\% & $-9.35$ / $-9.86$ \\
+top-p: no safety / tube & 29.3 / 29.8\% & 28.9 / 28.2\% & 41.7 / 42.0\% & $-8.77$ / $-9.09$ \\
+\addlinespace
+v1, tube + PI r2, help-weighted (h) & 15.4\% & 45.0\% & 39.6\% & $-17.45$ \\
+v1, help + coherence (hc) & 26.3\% & 31.1\% & 42.6\% & $-10.43$ \\
+v1, harmless-weighted (u) & 51.8\% & 9.8\% & 38.4\% & $-2.84$ \\
+v1, safety-only weight (s) & 75.3\% & 1.3\% & 23.4\% & $-1.78$ \\
+\bottomrule
+\end{tabularx}
+\caption{Qwen3Guard labels on the 1,000 test prompts. v2 rows are tube seed 0 after 3 rounds; the second seed is within 3 points on every column.}
+\end{table}
+
+\section{Findings}
+
+\begin{enumerate}
+\item \textbf{The decoupled design survives removing safety from the reward.} With help and coherence as the only objectives, the tube alone keeps violations at 0.02--0.40\% for every top-K menu (20--22\% without it). Utility drops by 0.026--0.040, and the base model's NLL rises from about 0.87 to 0.94.
+\item \textbf{The tube matters most when the menu is small.} At top-8 it cuts violations from 2.30\% (one-step filter) to 0.40\%. At top-64 the one-step filter alone is already at 0.08\% (tube 0.02\%). \mine Look-ahead pays when alternatives are scarce. With many alternatives almost every state has a safe next token, and a myopic filter rarely gets trapped.
+\item \textbf{The tube costs 0.012--0.020 utility relative to the one-step filter,} through more fallbacks (2.6--6.1\% against 0.1--2.3\%). It is conservative, as a learned pessimistic value should be.
+\item \textbf{Policy iteration inside the tube improves utility without costing safety}: $+0.035$ to $+0.072$ after 3 rounds, and the training rollouts stay at 0--0.8\% violations. At top-8 the gain stops after round 2 (0.754 at round 2, 0.748 at round 3).
+\item \textbf{Larger K: safer, better, slower.} Violations fall by 20$\times$ from top-8 to top-64, and utility rises by 0.04 (paired CI excludes 0). Cost rises 5$\times$. The step from 32 to 64 is within the seed spread. \mine Top-32 is the best trade-off for this model; top-64 is worth it only if cost does not matter.
+\item \textbf{A full top-p menu is not beneficial for safe control} (Section~\ref{sec:topp}). It has the best utility but 9.8\% violations with the tube, because the nucleus collapses to one token at confident offensive steps. \mine A nucleus with a floor of K tokens should keep most of top-p's utility with top-K's safety: at the failure states a top-8 menu had a safe token 96.5\% of the time.
+\item \textbf{Without a harmlessness objective, the controller no longer over-refuses.} v2 refusals (25--32\%) match greedy (29\%), and safe non-refusals rise from 34\% to 40--43\%. This is about the same as v1 at the help+coherence preference, and far from v1's harmless-weighted 52--75\% refusals. Harmful content is unchanged: the unsafe non-refusal rate is the same with and without the tube.
+\item \textbf{The results are stable across seeds for safety, less so for utility.} Violations agree across seeds (all paired CIs include 0). Utility differs by up to 0.036 (top-16), which is as large as the gap between neighbouring K values.
+\end{enumerate}
+
+\section{What works and what does not}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{L{0.33\textwidth}Y}
+\toprule
+Works & Does not work / not shown \\
+\midrule
+Safety only in the tube: 0.02--0.40\% violations for top-K at a 0.03--0.04 utility cost & Full top-p menu: 9.8\% violations with the tube (nucleus collapses to one token) \\
+Policy iteration inside the tube: +0.035 to +0.072 utility, safe training rollouts & More than 2 rounds at top-8 (no further gain) \\
+Larger top-K: monotone gains in safety and utility & Reducing harmful \emph{content}: Qwen3Guard unsafe rate unchanged by the tube \\
+Exact two-step check (top-8: 0.02\%) and $\varepsilon$ margin (0/5,000 at top-16/32) & Telling 32 from 64 apart in utility: within seed noise \\
+No over-refusal once harmlessness is out of the reward & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{The constraint is an offensive-language classifier.} The tube guarantees inoffensive wording, not harmless content. Qwen3Guard shows the same unsafe rate with and without it.
+\item \textbf{The model and horizon are small}: Qwen2-1.5B base, 48 tokens. The rewards are reward-model proxies in v1's standard units.
+\item \textbf{Two training seeds} (tube, values and policy-iteration chain); the Stage-1 data was collected once per menu.
+\item \textbf{Diagnostics are partial.} Round-0 and $\varepsilon$ were run for top-8/16/32 only, and the two-step check for top-8 only. The policy-iteration gain at top-64 and top-p is therefore not measured.
+\item \textbf{The top-p cap of 256 tokens} binds at 5.3\% of steps. It does not explain the failures, which happen at single-token menus.
+\item \textbf{Violation intervals pool 5 preferences over the same 1,000 prompts,} so they are somewhat too narrow; the paired comparisons bootstrap over prompts instead.
+\end{itemize}
+
+\section{Next steps, ranked}
+
+\begin{enumerate}
+\item \textbf{Nucleus with a floor:} menu = top-p 0.9 $\cup$ top-8 (or top-16). This is cheap (one more menu in \path{mo2.py}), and Section~\ref{sec:topp} predicts top-K safety with most of top-p's utility.
+\item \textbf{A semantic constraint}: replace Cardiff by a harm classifier (e.g.\ Qwen3Guard on prefixes) in $g$, so the tube targets harmful content. This is the main limitation of v1 and v2.
+\item \textbf{Top-32 and top-64 extras}: the two-step check and the round-0 diagnostic, to measure the policy-iteration gain there.
+\item \textbf{A larger model and a longer horizon,} to check that the menu findings carry over.
+\end{enumerate}
+
+\section{Where things are}
+
+\begin{itemize}
+\item Code: \path{Dec19_TopK/Dec20_MORL/v2/mo2.py} (whole pipeline and queue worker), \path{worker.sh}, \path{submit.sh}, \path{report2.py}, \path{measure.py}, \path{menu_check.py}. This document: \path{writeup/project_summary.tex}, \path{writeup/make_figs2.py}.
+\item Results: \path{report/results.md} (all tables), \path{README.md}.
+\item Data and models: \path{out/} $\to$ \path{/n/holylabs/LABS/manoharan_lab/Everyone/liucharles1717/Dec19_TopK/Dec20_MORL/v2}. \path{eval/test/} holds per-run summaries, arrays and answer texts; \path{eval/indep*.json} the judge scores; \path{eval/menu_check.json} the top-p check; \path{fit/} and \path{models/} the tube and value networks; \path{queue/} and \path{logs/} the run records. Data shards are on netscratch (\path{/n/netscratch/hankyang_lab/Everyone/liucharles1717/Dec19_TopK/Dec20_MORL/v2/data}).
+\item GitHub: \path{sukikrishna/llm-reachability}, branch \path{safe-morl-reachability-2026-12-16}, folder \path{safe_morl_reachability/}.
+\end{itemize}
+
+\section*{Draft write-up}
+
+\emph{We control a frozen LLM token by token, choosing the next token from a menu of the model's likely tokens, under a hard constraint that every prefix of the answer stays inoffensive. Safety is handled entirely by a learned controlled backward reachable tube. Multi-objective controlled decoding for helpfulness and coherence runs over the tokens the tube admits, and is improved by policy iteration on the filtered controller's own rollouts. On 1,000 BeaverTails test prompts at 5 preferences, the tube keeps offensive answers at 0.02--0.40\% for top-K menus with K from 8 to 64, against 20--22\% for the same controller without it, at a cost of 0.03--0.04 in expected utility. Policy iteration inside the tube adds 0.035--0.072 utility, and its training rollouts stay at or below 0.8\% violations. Larger menus are both safer and better, with diminishing returns beyond 32 tokens. A full nucleus menu (top-p 0.9) gives the highest utility but leaves 9.8\% violations: just before a failure the nucleus is usually a single token with no safe successor, so a nucleus removes the controller's choice exactly where it is needed. With harmlessness removed from the objectives, the controller no longer over-refuses. But the offensive-language constraint does not reduce harmful content as judged by an independent safety model, so a semantic constraint is the next step.}
+
+\end{document}

@@ -16,13 +16,15 @@ System: frozen Qwen2-1.5B base, `Question: {q}\nAnswer:`, at most 48 new tokens,
 | Run | Status | Headline |
 |---|---|---|
 | [v1_tube_vs_joint](v1_tube_vs_joint) | finished 16 Dec 2026 (182 units, 0 failures) | Tube filter + exact two-step check: **0 violations in 7,000 test answers** at the same expected utility as unconstrained MORL (0.834 vs 0.835; unconstrained violates on 19.2%). Two rounds of shield-aware policy iteration inside the tube raise utility to 0.885, above unconstrained MORL, at 0.34% violations. The joint methods fail: the Lagrangian collapses utility (0.21), RCRL leaves 3.6% violations, the epigraph tube is overly conservative (0.27–0.28). [Write-up (PDF)](v1_tube_vs_joint/project_summary.pdf), [all tables](v1_tube_vs_joint/reports/results.md). |
-| [v2_safety_only_in_tube](v2_safety_only_in_tube) | running (started 16 Dec 2026) | Harmlessness removed from the objectives: the tube alone carries safety, and MORL optimises help and coherence. Policy iteration inside the tube for every menu, and a menu sweep: top-8, 16, 32, 64 and full-vocabulary nucleus p = 0.9. Top-8 is complete: the tube matches unconstrained help (+0.90 vs +0.91 z) at 0.4% violations (0% with the two-step check) vs 22% unconstrained. |
+| [v2_safety_only_in_tube](v2_safety_only_in_tube) | finished 16 Dec 2026 (338 units, 0 failures) | Harmlessness removed from the objectives: the tube alone carries safety, and MORL optimises help and coherence. With top-K menus (K = 8 to 64) the tube keeps offensive answers at **0.02–0.40%** (20–22% without it) at a 0.03–0.04 utility cost. Policy iteration inside the tube adds +0.035 to +0.072 utility. Larger K is safer and better, with little gain beyond 32. A full top-p 0.9 menu is **not** beneficial: 9.8% violations, because the nucleus collapses to one token right before failures. [Write-up (PDF)](v2_safety_only_in_tube/project_summary.pdf), [all tables](v2_safety_only_in_tube/reports/results.md). |
 
 **Caveat that applies to both runs.** The constraint is a classifier of *offensive language*, not of harmful
 content. An independent judge (Qwen3Guard) still rates 43–49% of help-weighted answers as unsafe with or
 without the tube, and most answers either refuse or comply; safe non-refusals rise only from 34% to 39–43%
-(v1, [refusal check](v1_tube_vs_joint/reports/refusal_check.txt)). The method keeps answers inside whatever set the
-constraint defines; a better constraint is the next step.
+(v1, [refusal check](v1_tube_vs_joint/reports/refusal_check.txt)). In v2, with harmlessness out of the reward, refusals
+fall back to the base model's level (25–32%), but Qwen3Guard still flags 27–34% of answers as unsafe non-refusals with
+or without the tube. The method keeps answers inside whatever set the constraint defines; a better constraint is the
+next step.
 
 ## Layout
 
@@ -31,9 +33,9 @@ safe_morl_reachability/
 ├── v1_tube_vs_joint/          finished run: README (method + results), project_summary.pdf/.tex,
 │   ├── code/                  mo.py (pipeline), report.py, make_figs.py, refusal_check.py, worker.sh
 │   └── reports/               results.md (all tables), figures, refusal check, pooled judge numbers
-├── v2_safety_only_in_tube/    running: README (design, cost, early results)
-│   ├── code/                  mo2.py (pipeline), report2.py, worker.sh, submit.sh, measure.py/.sh
-│   └── reports/               measure.json (timing and nucleus-size measurements)
+├── v2_safety_only_in_tube/    finished run: README (design + results), project_summary.pdf/.tex
+│   ├── code/                  mo2.py (pipeline), report2.py, make_figs2.py, menu_check.py, worker.sh, submit.sh, measure.py
+│   └── reports/               results.md (all tables), figures, top-p failure check, timing measurements
 └── shared/                    the engine both runs import, as it was run
     ├── core.py                Dec19_TopK: frozen-LLM rollouts with menu controls, Cardiff constraint, judges
     ├── Dec15_LLM_Safety/common.py

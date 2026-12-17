@@ -986,6 +986,9 @@ def plan():
                 add(f"t_k8_tube2s_r{R}_{w}", lambda w=w, fin=fin: u_eval("k8", f"k8_tube2s_r{R}_{w}", {"w": w, "mode": "tube", "tube": "tube_k8_s0",
                                                                                                      "psi": fin, "look2": True}), [fin, tb])
     add("indep", u_indep, [n for n, _, _ in U if n.startswith("t_")])
+    # training units (data, tube, Psi, PI) before evaluations: the large menus' sequential chains start as early as
+    # possible and evaluations fill the gaps; stable, so the order within each group is unchanged
+    U.sort(key=lambda u: u[0].startswith("t_") and u[0] != "t_nominal")
     return U
 
 

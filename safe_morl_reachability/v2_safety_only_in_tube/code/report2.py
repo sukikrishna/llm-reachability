@@ -123,7 +123,7 @@ def main():
     if pc:
         r = pc["result"]
         P(f"Latent projection: top {r['dims']} principal components keep {100 * r['explained_variance']:.1f}% of the variance "
-          f"(256: {100 * r['explained_256']:.1f}%, 64: {100 * r['explained_64']:.1f}%).\n")
+          "(" + ", ".join(f"{k}: {100 * v:.1f}%" for k, v in r.get("explained_at", {}).items()) + ").\n")
     # Stage-1 data and fits
     P("## Stage-1 data and fits per menu\n")
     P("| Menu | Rollouts | Violations (Stage-1 policies) | Menu size mean | p90 | at cap | Successor offensive | "
