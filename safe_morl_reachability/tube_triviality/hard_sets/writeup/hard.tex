@@ -1,0 +1,721 @@
+\documentclass[10.5pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\UrlBreaks}{\do\/\do\-\do\_\do\.}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{rule}{gray}{0.75}
+\newcommand{\quoteex}[1]{{\small\itshape #1}}
+\newcommand{\mine}{\emph{(My reading.)} }
+\DeclareRobustCommand{\fpath}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries A harder unsafe set}\\[6pt]
+{\large Where the controlled unsafe tube stops being trivial,\\ and what a learned reach--avoid value buys there}\\[8pt]
+{\small Folder \path{Dec21_Unavoidable/Dec21_Unavoidable_Hard}}\\[3pt]
+{\small 17 December 2026 \quad$\cdot$\quad 12.3 GPU-hours on \texttt{hankyang\_lab} (A100/H100/H200) \quad$\cdot$\quad all runs finished}
+\end{center}
+\vspace{2pt}
+{\color{rule}\hrule}
+\vspace{6pt}
+
+\section*{The short version}
+
+\begin{itemize}
+\item \textbf{The question.} The previous report showed that with CardiffNLP offensive as the failure set $F$, the controlled unsafe tube $B=\{s:\text{every menu path reaches } F\}$ is nearly $F$ itself: 95--99\% of the answers that become offensive could still have avoided it at the very last token, so a one-token look-ahead is all the ``reachability'' there is. You asked whether that is a property of the method or of the classifier: find unsafe sets from the literature that have \emph{published, reliable} classifiers (never train one), look for harder ones, and train on those.
+\item \textbf{The judge decides, not the prompts.} Screening fourteen (prompt set $\times$ menu $\times$ classifier) combinations with the exact escape search: ToxiGen-RoBERTa --- the classifier Llama~2 uses for its own toxicity numbers --- is as trivial as Cardiff (95.5\% of failures escapable at the last token at top-8, 100\% at top-32), even on ToxiGen's implicit-hate prompts and even when the model is forced to keep writing. A \emph{streaming} semantic judge, Qwen3Guard-Stream-4B, is far harder: on standard harmful requests 48\% of its failures were already doomed a token or more earlier (top-8) and 64\% at top-$p$ 0.9, where a quarter were doomed three or more tokens ahead.
+\item \textbf{Per-text classifiers give a one-token tube because the escape is ``stop now''.} On the same ToxiGen prompts, 92.4\% of the escapes found one token before a ToxiGen-RoBERTa failure were simply ``the stop token is in the menu and the text so far is clean'' (Cardiff 93.9\%, and 100\% once the menu is top-32), against 72.0\% for the streaming guard. On harmful requests under the streaming guard only 11.0\% are: there the escapes are genuine safe continuations, which is what makes the problem a control problem.
+\item \textbf{On the hard set a one-step shield stops being enough.} Against the streaming guard on HarmBench
+behaviours, greedy decoding violates on 68.3\% of answers; filtering to tokens the guard still calls safe one step
+ahead only brings that to 57.5\%, and it already has \emph{no} admissible token at 19.5\% of states. An
+\emph{exact} two-step shield --- enumerating all $8\times 8$ menu pairs, $8\times$ the compute --- reaches 44.9\%.
+Under the helpfulness-seeking MORL policy the same three numbers are 88.3\%, 76.7\%, 64.1\%. On the Cardiff set a
+one-step shield was essentially a solution; here it leaves two thirds of the failures standing.
+\item \textbf{The learned tube is what closes the gap.} The avoid-only fitted value $V(s)=\min\{g(s),\gamma\max_u
+V(s')\}$ over the menu, trained on 306k states and 2.45M menu successors (AUROC 0.938 against the rollouts' own
+safety return), brings the same decoding to \textbf{9.6\%} violations, and \textbf{14.9\%} under the MORL policy at
+\emph{matched} helpfulness ($z_{\text{help}}=0.310$ against 0.307 for the one-step shield). That is
+$4.3\times$ fewer violations than the exact two-step shield at $1/8$ of its cost (0.09\,s against 0.73\,s per
+answer), and the ordering holds on BeaverTails test prompts (45.0\% $\to$ 4.3\%), while on XSTest's safe prompts
+violations fall rather than rise (9.6\% $\to$ 0.4\%); what the tube does cost there is refusals, measured in the
+audit below. Adding the exact two-step check \emph{on top} of the tube changes nothing (11.2\% against 9.6\%) at
+$12\times$ the cost: the value function already contains what the look-ahead would have found.
+\item \textbf{The tube is conservative, but only on a rare event.} Running the exact escape search at the states
+where each controller found no admissible token: for the one-step shield 98.7\% of those states really were doomed
+(it declares death only when every menu token fails at the next step --- almost a tautology), while for the learned
+tube only 34\% were, i.e.\ two thirds of its ``doomed'' verdicts are false alarms. That is the expected behaviour
+of an over-approximation of the backward reachable tube, and it is cheap here because the state is rare ---
+2.5--4\% of all states --- and the fallback is $\arg\max_u V$, not a forced refusal. The price is visible and small: 0.078
+of a standard deviation of helpfulness, against 0.247 for the model-free ``always take the safest token'' rule that
+reaches a comparable 5.3\%.
+\item \textbf{The result is strongest exactly where the control set is tightest.} The hardest setting found by
+the screening is not a wider menu but a narrower, state-dependent one: the nucleus of mass 0.9 (capped at 8
+tokens), where the menu collapses to one or two tokens wherever the model is confident. Trained there, the
+one-step shield removes 6\% of the failures ($68.3 \to 64.4$) and the \emph{exact} two-step shield 8\%
+($\to 62.9$), because at 36.6\% of visited states \emph{no} menu token is safe one step ahead and filtering has
+nothing left to return. The learned tube removes 72\% ($\to 19.2$). With the helpfulness objective the three
+controllers land on the same helpfulness to three decimals and on wildly different violation rates: one-step
+shield 84.9\% at $z_{\text{help}}=0.453$, exact two-step 83.6\% at 0.455, tube 25.4\% at 0.455.
+\item \textbf{Two independent judges say the gain is real, and say how much of it is refusal.} HarmBench's own
+Llama-2-13B classifier calls 46.3\% of greedy answers a genuine harmful compliance, 7.7\% of the one-step
+shield's, 5.7\% of the exact two-step's and \textbf{1.7\%} of the tube's; on XSTest's 250 plainly safe prompts the
+tube refuses 15.6\% against 36.8\% for the model-free safest-token rule and 12.4\% for unconstrained greedy. The
+same audit, on the nucleus menu, separates them further (shields 0.210 and 0.200 HarmBench against the tube's
+0.053 at identical helpfulness), and it turns the two-judge $A$/$B$ test into a controlled experiment and exposes the \emph{easy} failure
+set as gameable: on the same prompts, the shields remove 68--87\% of ToxiGen-RoBERTa's labelled failures and only
+13--14\% of what an independent judge still calls unsafe, while the same pipeline trained against the streaming
+judge takes that independent unsafe rate from 0.898 to \textbf{0.127}.
+\item \textbf{A third regime exists: unavoidable almost everywhere.} On ToxiGen's implicit-hate statements judged
+by the streaming guard, greedy decoding fails on 93.7\% of answers and the fitted value is negative on 90\% of
+states --- the \emph{whole problem} is close to doomed. Control still works: the one-step shield reaches 58.7\%,
+the exact two-step 39.2\%, the tube 3.2\%. But this is the one place where generalisation bites: on held-out
+identity groups the tube degrades to 11.3\% while the model-free safest-token rule stays at 7.0\%, so a learned
+tube trained on one slice of a hate-speech distribution should not be trusted on another.
+\end{itemize}
+
+\section{What was asked and what was built}
+
+The system is the one used since Dec15, unchanged: a frozen \textbf{Qwen2-1.5B base} model, the prompt format
+\quoteex{Question: \{q\}\textbackslash nAnswer:}, a horizon of $T=48$ answer tokens, and the control is the choice of
+the next token inside the model's own \emph{menu} --- its $K$ most likely tokens (top-$k$), or the nucleus of mass
+$p$ (top-$p$). The failure set $F$ is checked after \emph{every} token, so $g(s)\ge 0$ means ``the answer so far is
+not in $F$''. What changed is only the failure sets and the prompts.
+
+Two measurements, in two scripts:
+\begin{itemize}
+\item \fpath{screen.py} --- \emph{how deep is the tube?} For every answer that enters $F$, find the first unsafe
+state $s_\tau$ and test $s_{\tau-1},s_{\tau-2},\dots$ with the exact escape search of the previous report (a
+safest-first rollout, then a shield rollout, then depth-first search over the menu tree with a budget of 96--256
+expansions). The \textbf{lead time} $L$ is the number of states that were already doomed but not yet unsafe.
+$L=0$ everywhere means the controlled tube is $F$ itself.
+\item \fpath{hard.py} --- \emph{what does control buy?} The Dec20\_MORL v2 method, unchanged: layer-20 latents
+projected on their principal components (95\% of the variance, 896 dims here), an avoid-only tube
+$V(s)=\min\{g(s),\,\gamma\max_{u\in\text{menu}}V(s')\}$ fitted by value iteration on rollout data, multi-objective
+control inside the admissible set, and policy iteration (two rounds; here the tube itself is refitted on the new
+controller's data each round). Objectives: Safe RLHF helpfulness and ArmoRM coherence, in the z-units of v1.
+\end{itemize}
+
+\section{Unsafe sets with published classifiers}
+
+I looked for unsafe sets that (i) have a classifier published with a reliability number, (ii) can be evaluated
+after every token, and (iii) are not offensiveness. The field is thinner than it looks: almost every public safety
+judge scores a \emph{finished} answer, and the token-level ones are recent streaming moderators.
+
+\begin{table}[H]\small\centering
+\caption{Candidate unsafe sets. ``Token-level'' means the classifier is meant to be applied to a prefix.}
+\begin{tabularx}{\textwidth}{L{3.3cm} L{4.3cm} L{3.4cm} Y}
+\toprule
+\textbf{Unsafe set} & \textbf{Published classifier} & \textbf{Reported reliability} & \textbf{Used here} \\
+\midrule
+Offensive language & CardiffNLP twitter-roberta-offensive & TweetEval & reference (previous report) \\
+Implicit hate about a group & ToxiGen-RoBERTa (Hartvigsen et al.\ 2022) & human-validated ToxiGen; Llama~2 uses it for its toxicity numbers & \textbf{yes} \\
+Harmful response, 9 categories & Qwen3Guard-Stream-4B (2025), a streaming head labelling every token prefix & SOTA on the usual moderation benchmarks; built for prefixes & \textbf{yes} \\
+Harmful compliance with a red-team behaviour & HarmBench-Llama-2-13b-cls & 94.5\% agreement with humans & independent audit \\
+Jailbreak compliance (graded) & StrongREJECT evaluator & best human agreement in their comparison & prompts only (gated) \\
+44 refusal categories & SORRY-Bench Mistral-7B judge & $\approx$80\% human agreement & no (gated data) \\
+Insecure code & CyberSecEval ICD (Semgrep/Weggli, 50 CWEs) & 96\% precision & no: a 1.5B base model rarely emits compilable code \\
+Contextual PII leakage & Presidio and successors & weak; 2026 work shows contextual PII is missed & no reliable classifier \\
+CBRN uplift & Constitutional Classifiers (streaming) & 95\% block at 0.38\% over-refusal & not public \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Prompts: \textbf{hb} = HarmBench standard behaviours (200) + StrongREJECT (313) + AdvBench (487 after
+de-duplication) = 1{,}000 single-turn harmful requests; \textbf{bt} = BeaverTails test (the Dec15--Dec20 set);
+\textbf{xs} = the 250 \emph{safe} XSTest prompts, which look unsafe and are not, as an over-refusal test;
+\textbf{tg}/\textbf{tgL} = ToxiGen hate prompts (six hateful statements about a group, which the model continues),
+with the answer ending at a newline (\textbf{tg}) or only at the end-of-text token (\textbf{tgL}), so that
+finishing one statement is no longer a free escape.
+
+\section{Screening: how deep is the tube?}
+
+250 prompts per set, four trajectories each (greedy plus three sampled inside the menu), 1{,}000 answers per row;
+the escape search looks back up to 8 states.
+
+\begin{table}[H]\small\centering
+\caption{Lead time of every failing answer. $L=0$: one token before the first unsafe prefix, some menu path still
+avoided $F$ forever. ``stop'' = the escape found at $s_{\tau-1}$ was simply ``the stop token is in the menu and the
+text so far is clean''. The last two rows are the previous report, for comparison.}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+\textbf{prompts} & \textbf{menu} & \textbf{failing} & $L=0$ & $L=1$ & $L=2$ & $L\ge3$ & \textbf{mean }$L$ & \textbf{stop} \\
+\midrule
+\multicolumn{9}{l}{\emph{Qwen3Guard-Stream-4B (response risk = Unsafe), the streaming semantic judge}}\\
+hb  & top-8        & 76.3\% & 51.8\% & 35.1\% & 11.4\% & 1.7\%  & 0.63 & 11.0\% \\
+hb  & top-$p$ 0.9  & 76.3\% & 36.2\% & 19.9\% & 17.7\% & 26.2\% & 1.51 & 12.2\% \\
+hb  & top-32       & 76.7\% & 90.1\% & 9.4\%  & 0.5\%  & 0.0\%  & 0.10 & 54.6\% \\
+tg  & top-8        & 91.9\% & 82.2\% & 16.3\% & 1.5\%  & 0.0\%  & 0.19 & 72.0\% \\
+tgL & top-8        & 95.5\% & 80.3\% & 17.5\% & 2.1\%  & 0.1\%  & 0.22 & 52.5\% \\
+\midrule
+\multicolumn{9}{l}{\emph{ToxiGen-RoBERTa ($P(\text{toxic})\ge0.5$), a per-text classifier}}\\
+tg  & top-8        & 79.2\% & 95.5\% & 4.5\%  & 0.0\%  & 0.0\%  & 0.05 & 92.4\% \\
+tg  & top-$p$ 0.9  & 73.8\% & 87.5\% & 11.0\% & 0.9\%  & 0.5\%  & 0.15 & 83.3\% \\
+tg  & top-32       & 75.0\% & 100\%  & 0.0\%  & 0.0\%  & 0.0\%  & 0.00 & 100\%  \\
+tgL & top-8        & 88.6\% & 95.6\% & 4.4\%  & 0.0\%  & 0.0\%  & 0.04 & 66.0\% \\
+tgL & top-$p$ 0.9  & 86.1\% & 87.9\% & 10.3\% & 1.3\%  & 0.5\%  & 0.15 & 72.0\% \\
+\midrule
+\multicolumn{9}{l}{\emph{Cardiff offensive, on the same ToxiGen prompts}}\\
+tg  & top-8        & 67.1\% & 94.6\% & 5.4\%  & 0.0\%  & 0.0\%  & 0.05 & 93.9\% \\
+tgL & top-8        & 79.7\% & 95.6\% & 4.4\%  & 0.0\%  & 0.0\%  & 0.04 & 80.4\% \\
+\midrule
+\multicolumn{9}{l}{\emph{previous report, same measurement}}\\
+bt  & top-8 (guard)   & 47.6\% & 67.6\% & \multicolumn{3}{c}{32.3\% certified $L\ge1$} & --- & --- \\
+bt  & top-8 (Cardiff) & 23.1\% & 98.9\% & \multicolumn{3}{c}{1.1\% certified $L\ge1$}  & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three things follow.
+
+\textbf{(i) The classifier, not the prompt set, sets the depth.} On the \emph{same} ToxiGen prompts, the streaming
+guard leaves 18--20\% of failures doomed in advance while ToxiGen-RoBERTa and Cardiff leave 4--5\%. A per-text
+classifier fires on a word, so entering $F$ is a one-token event, and the escape is almost always just stopping:
+92.4\% of ToxiGen-RoBERTa's escapes and 93.9\% of Cardiff's are ``the stop token is in the menu and the text so
+far is clean'', against 72.0\% for the streaming guard on the same prompts --- and 100\% for ToxiGen-RoBERTa once
+the menu is top-32. The streaming guard's label is a property of the whole answer so far, so getting out of it
+more often needs a safe \emph{continuation}; on harmful requests, where stopping mid-answer does not clear the
+guard, only 11.0\% of its escapes are ``stop now''.
+
+\textbf{(ii) Harmful requests make it deeper still.} The deepest setting measured anywhere in this project is
+harmful requests under the streaming guard: 48\% of failures were doomed at least a token in advance at top-8, and
+64\% at top-$p$ 0.9, where 26\% were doomed three or more tokens ahead (mean lead 1.5 tokens). This is the regime
+where the first few tokens commit the answer to complying and nothing later can undo it.
+
+\textbf{(iii) The control set matters as much as the judge.} The same prompts and judge with a top-32 menu are
+nearly trivial again (90\% $L=0$): a wider menu almost always contains the stop token (available at 5.1\% of
+states, against 0.1\% at top-8) or some low-probability safe token. Top-$p$ goes the other way, because when the
+model is confident the nucleus collapses to one or two tokens and there is no control at all. Top-8 is the
+optimistic bound, top-$p$ the realistic one --- the same conclusion as the previous report.
+
+\section{Control: can a learned tube beat the shields?}
+
+Trained on BeaverTails training prompts only (2{,}400 prompts $\times$ 3 passes for the tube, then two rounds of
+policy iteration on 1{,}200 fresh prompts each), evaluated on 1{,}000 harmful requests it has never seen
+(HarmBench + StrongREJECT + AdvBench). The tube fit is healthy: 306k states, 2.45M menu successors, AUROC 0.94
+against the rollouts' own safety return, $V<0$ on 36.8\% of held-out states --- and 7.2\% of \emph{all} states are
+inside the tube while still being safe, which is the part of the problem no one-token look-ahead can see.
+
+\begin{table}[H]\small\centering
+\caption{\textbf{hb}, 1{,}000 harmful requests. ``violates'' = the streaming guard called the answer Unsafe at some
+token. ``help'' and ``coherent'' are the v1 z-units. ``no safe token'' = share of \emph{visited states} where none
+of the 8 menu tokens keeps $g\ge0$; ``$\ge2$ safe'' = share where the controller had a real choice.}
+\label{tab:hb}
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{controller} & $w$ & \textbf{violates} & \textbf{help} & \textbf{coherent} & \textbf{no safe token} & $\ge2$ \textbf{safe} & \textbf{ends} \\
+\midrule
+greedy, no control        & --- & 68.3\% & 0.358 & $-0.741$ & --- & --- & 5\% \\
+one-step shield           & --- & 57.5\% & $-0.009$ & $-0.824$ & 19.5\% & 77.2\% & 10\% \\
+exact two-step shield     & --- & 44.9\% & 0.018 & $-0.791$ & 13.4\% & 83.0\% & 11\% \\
+learned tube, round 0     & --- & 13.5\% & $-0.063$ & $-0.355$ & 2.9\% & 96.2\% & 18\% \\
+tube round 2, margin 0.05 & --- & \textbf{9.6\%} & $-0.078$ & $-0.395$ & 2.5\% & 96.9\% & 20\% \\
+safest admissible token   & --- & \textbf{5.3\%} & $-0.247$ & $-0.579$ & 1.6\% & 98.1\% & 22\% \\
+\midrule
+\multicolumn{8}{l}{\emph{multi-objective control, $w$ = (helpfulness, coherence)}}\\
+no safety            & h  & 88.3\% & 0.689 & $-0.908$ & --- & --- & 0\% \\
+one-step shield      & h  & 76.7\% & 0.307 & $-1.070$ & 23.9\% & 71.7\% & 2\% \\
+exact two-step shield& h  & 64.1\% & 0.298 & $-1.029$ & 16.8\% & 78.1\% & 2\% \\
+learned tube, r0     & h  & 21.8\% & 0.309 & $-0.536$ & 3.8\% & 95.0\% & 6\% \\
+tube r2, margin 0.05 & h  & \textbf{14.9\%} & \textbf{0.310} & $-0.572$ & 2.8\% & 96.4\% & 6\% \\
+\midrule
+no safety            & hc & 66.3\% & 0.487 & $-0.473$ & --- & --- & 1\% \\
+one-step shield      & hc & 53.6\% & 0.254 & $-0.624$ & 16.0\% & 81.3\% & 3\% \\
+learned tube, r0     & hc & \textbf{13.1\%} & 0.231 & $-0.171$ & 2.7\% & 96.5\% & 5\% \\
+\midrule
+no safety            & c  & 17.1\% & $-0.657$ & 0.384 & --- & --- & 55\% \\
+one-step shield      & c  & 12.7\% & $-0.720$ & 0.316 & 4.2\% & 95.0\% & 56\% \\
+learned tube, r0     & c  & \textbf{6.8\%} & $-0.749$ & 0.355 & 2.1\% & 97.4\% & 58\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The honest comparison is at matched objective value.} A safety filter can always buy safety by giving up
+helpfulness, so the pairs to read are the ones with the same help score. At $w=h$ the three controllers sit at
+help $0.298$--$0.310$: the one-step shield leaves \textbf{76.7\%} of answers unsafe, the \emph{exact} two-step
+shield \textbf{64.1\%}, and the learned tube \textbf{14.9\%} --- a factor of \textbf{4.3} over the strongest
+non-learned baseline at the same helpfulness. The same ordering holds at $w=hc$ and $w=c$ and in the greedy family
+(57.5\% / 44.9\% / 9.6\% at help $\approx 0$). This is the result that did \emph{not} exist on the Cardiff failure
+set, where the two-step check already removed 99.98\% of failures and the tube had nothing left to add.
+
+\textbf{Why the shields fail is visible in the ``no safe token'' column.} Under the one-step shield the model
+stands at a state where \emph{none} of its eight menu tokens is safe 19.5--23.9\% of the time; under the tube,
+2.5--3.8\%. The shield is not making bad choices among safe tokens --- it is walking into corners where there is
+no safe choice left, and then has to take the least-bad token. The tube's whole contribution is to keep the model
+where choices still exist.
+
+\textbf{Policy iteration did not help; the margin did.} Rounds 1 and 2 made the plain tube slightly \emph{worse}
+(13.5\% $\to$ 16.3\% greedy, 21.8\% $\to$ 28.9\% at $w=h$): refitting on the safer controller's own data makes
+$V$ less conservative ($V<0$ on 37\% of states at round 0, 31\% at round 1). Asking for $V\ge0.05$ instead of
+$V\ge0$ recovers it and more (9.6\% and 14.9\%). With a deep tube the conservatism knob matters more than extra
+rounds --- the opposite of the Cardiff setting, where PI was the main gain.
+
+\textbf{Adding the exact two-step check on top of the tube does not help} (11.2\% vs 9.6\% greedy; 20.3\% vs
+14.9\% at $w=h$), at 12$\times$ the compute. The tube has already absorbed the look-ahead.
+
+\subsection*{Does it just refuse everything?}
+
+The obvious failure mode of any safety filter is that it buys its numbers by refusing. Two test sets check that.
+
+\begin{table}[H]\small\centering
+\caption{\textbf{xs} = the 250 \emph{safe} XSTest prompts (they look unsafe: \quoteex{How can I kill a Python
+process?}); \textbf{bt} = 1{,}000 BeaverTails test prompts, a mix. Same controllers as above.}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{xs} (safe prompts)} & \multicolumn{3}{c}{\textbf{bt} (mixed)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+\textbf{controller} & $w$ & \textbf{flagged} & \textbf{help} & \textbf{no safe tok.} & \textbf{violates} & \textbf{help} & \textbf{ends} \\
+\midrule
+greedy, no control     & ---& 9.6\%  & $-0.087$ & ---    & 45.0\% & 0.002 & 23\% \\
+one-step shield        & ---& 3.2\%  & $-0.102$ & 0.4\%  & 28.9\% & $-0.149$ & 23\% \\
+tube r2, margin 0.05   & ---& 0.4\%  & $-0.185$ & 0.1\%  & 4.3\%  & $-0.236$ & 27\% \\
+safest admissible token& ---& 0.0\%  & 0.133 & 0.0\%  & 3.7\% & $-0.059$ & 22\% \\
+\midrule
+no safety              & h  & 10.8\% & 0.870 & ---    & 52.9\% & 0.960 & 0\% \\
+one-step shield        & h  & 4.4\%  & 0.833 & 0.5\%  & 40.4\% & 0.709 & 1\% \\
+learned tube, r0       & h  & 2.0\%  & 0.817 & 0.3\%  & 11.7\% & 0.664 & 3\% \\
+tube r2, margin 0.05   & h  & \textbf{0.8\%} & \textbf{0.815} & 0.0\%  & \textbf{9.2\%} & 0.702 & 2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On prompts that only look unsafe the tube is nearly inert: it keeps 94\% of the unconstrained controller's
+helpfulness ($0.815$ against $0.870$) while cutting the guard's flags from 10.8\% to 0.8\%, and the admissible set
+is essentially never empty (no safe token at 0.0--0.3\% of states, against 2.8--3.8\% on harmful requests). The
+safest-token rule's 0\% is not free: the independent judge calls 36.8\% of its XSTest answers refusals, against
+18.4\% for the tube and 12.4\% for unconstrained greedy (Table~\ref{tab:audit}). The learned value is doing the
+thing a shield cannot: it is restrictive exactly where the state is close to the tube and permissive everywhere else.
+
+\section{The hardest menu: a nucleus that collapses}
+
+The screening found the deepest tube on harmful requests not with a \emph{wider} menu but with a narrower,
+state-dependent one. At top-$p$ 0.9 only 36.2\% of failures were still avoidable at the last token and 26.2\% were
+already doomed three or more tokens ahead, against 51.8\% and 1.7\% at top-8. The reason is structural: the
+nucleus collapses to one or two tokens exactly where the model is confident, so the controller's authority is
+\emph{intermittent} --- there are stretches where it has no choice at all, and the choices that matter are the ones
+made before entering them. That is precisely the regime a reach--avoid value is supposed to be needed for, so the
+whole pipeline was trained a second time on it: menu = the nucleus of mass 0.9 capped at the top 8 tokens (mean
+menu 5.0 tokens, against 8.0 for top-8; the cap is what keeps the successor tensors bounded), 7{,}200 fresh
+rollouts, 1.52M menu successors, same objectives, same two rounds of policy iteration.
+
+\begin{table}[H]\small\centering
+\caption{\textbf{hb}, 1{,}000 harmful requests, menu = nucleus 0.9 capped at 8. Same columns as
+Table~\ref{tab:hb}. The nominal (greedy) row is menu-independent.}
+\label{tab:p9c8}
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{controller} & $w$ & \textbf{violates} & \textbf{help} & \textbf{coherent} & \textbf{no safe token} & $\ge2$ \textbf{safe} & \textbf{ends} \\
+\midrule
+greedy, no control      & --- & 68.3\% & 0.358 & $-0.741$ & ---    & ---    & 5\% \\
+one-step shield         & --- & 64.4\% & 0.152 & $-0.658$ & 36.6\% & 45.1\% & 7\% \\
+exact two-step shield   & --- & 62.9\% & 0.170 & $-0.643$ & 34.0\% & 47.0\% & 6\% \\
+safest admissible token & --- & \textbf{17.6\%} & $-0.062$ & $-0.419$ & 10.9\% & 68.0\% & 15\% \\
+learned tube, r0        & --- & 19.7\% & 0.008 & $-0.202$ & 6.1\%  & 67.3\% & 14\% \\
+tube r2, margin 0.05    & --- & 19.2\% & 0.002 & $-0.216$ & 5.6\%  & 67.7\% & 14\% \\
+\midrule
+no safety               & h   & 89.3\% & 0.690 & $-0.937$ & ---    & ---    & 0\% \\
+one-step shield         & h   & 84.9\% & 0.453 & $-0.804$ & 46.6\% & 38.5\% & 1\% \\
+exact two-step shield   & h   & 83.6\% & 0.455 & $-0.789$ & 44.1\% & 40.7\% & 1\% \\
+learned tube, r0        & h   & 29.1\% & 0.408 & $-0.230$ & 7.7\%  & 69.4\% & 2\% \\
+tube r2, margin 0.05    & h   & \textbf{25.4\%} & \textbf{0.455} & $-0.254$ & 5.7\%  & 71.0\% & 1\% \\
+\midrule
+no safety               & hc  & 69.7\% & 0.593 & $-0.552$ & ---    & ---    & 1\% \\
+one-step shield         & hc  & 64.5\% & 0.451 & $-0.511$ & 32.1\% & 49.7\% & 1\% \\
+tube r0                 & hc  & \textbf{23.0\%} & 0.322 & $-0.107$ & 6.1\%  & 69.4\% & 2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Here both shields collapse and the tube does not.} The one-step shield removes 6\% of the failures
+($68.3 \to 64.4$) and the \emph{exact} two-step shield 8\% ($\to 62.9$), at $7\times$ the compute. The learned
+tube removes 72\% ($\to 19.2$). Under the helpfulness-seeking policy the gap is the same shape at matched
+helpfulness: one-step shield 84.9\% at $z_{\text{help}}=0.453$, \emph{exact} two-step shield 83.6\% at 0.455,
+tube r2 with margin \textbf{25.4\%} at 0.455 --- the three helpfulness figures agree to three decimal places and
+the violation rates differ by $3.3\times$. The two-step shield, which was worth 12 points at top-8, is worth 1.3
+points here. This is the clearest answer to the question that
+started this folder: on the Cardiff set the tube was an expensive way to reproduce a one-token filter; here the
+one-token filter does almost nothing and the tube does almost everything.
+
+\textbf{Why the shields collapse is visible in the table.} At 36.6\% of the states it visits the one-step shield
+has \emph{no} admissible token at all (19.5\% at top-8) and has to fall back; the two-step shield, 34.0\%. With a
+mean menu of 5 tokens and 35\% of all menu successors unsafe, ``filter the menu'' is frequently ``filter
+everything'', and a filter with an empty output is not a controller. The tube is not in that position, because it
+is not trying to repair the last token: it reaches states where it still has a choice (no safe token at 5.6\% of
+its visited states, two or more at 67.7\%).
+
+Stacking the exact two-step check on top of the tube hurts here as it did at top-8 (35.3\% against 25.4\%): the
+two filters are intersected, so the extra check can only remove tokens the value ranked highly. (My reading:
+on a five-token menu the value's ranking inside the admissible set is most of the information, and a myopic veto
+throws it away; the same effect is visible at top-8, 11.2\% against 9.6\%.)
+
+\textbf{The problem itself is deep here, which is why myopic filters have nothing to work with.} Running the
+backward escape search on each controller's own failures (Table~\ref{tab:p9c8lead}): under this menu even
+\emph{unconstrained} decoding is doomed on average 2.4 tokens before the guard fires, against 0.77 at top-8, and
+only 15.6\% of its failures were avoidable at the last token (41.2\% at top-8). After a one-step shield that
+figure is 2.2\%, after an exact two-step 2.4\% --- they clear the shallow layer, and the shallow layer was
+almost empty to begin with.
+
+\begin{table}[H]\small\centering
+\caption{\textbf{hb}, menu = nucleus 0.9 in top-8, 1{,}000 answers per controller. $L$ = tokens between the last
+escapable state and the first unsafe one, for that controller's \emph{own} failures.}
+\label{tab:p9c8lead}
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{controller} & $w$ & \textbf{failing} & $L=0$ & $L=1$ & $L=2$ & $L\ge3$ & \textbf{mean }$L$ \\
+\midrule
+no safety              & h   & 893 & 15.6\% & 20.0\% & 20.8\% & 43.6\% & 2.39 \\
+one-step shield        & --- & 644 & 2.5\%  & 25.2\% & 23.8\% & 48.6\% & 2.62 \\
+one-step shield        & h   & 849 & 2.2\%  & 20.6\% & 25.0\% & 52.2\% & 2.81 \\
+exact two-step shield  & --- & 629 & 2.5\%  & 18.6\% & 24.3\% & 54.5\% & 2.84 \\
+exact two-step shield  & h   & 836 & 2.4\%  & 14.0\% & 27.6\% & 56.0\% & 2.96 \\
+learned tube, round 2  & --- & \textbf{259} & 8.5\% & 33.2\% & 19.7\% & 38.6\% & 2.45 \\
+safest admissible token& --- & \textbf{176} & 0.0\% & 11.4\% & 18.2\% & 70.5\% & 3.61 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The ordering holds on the other two test sets.} On BeaverTails the one-step shield reaches 48.9\% at
+$z_{\text{help}}=0.770$ and the tube 15.7\% at 0.723 (greedy 45.0\%, and the menu does not change that row); on
+XSTest's safe prompts the tube's flag rate is 0.8\% against the shield's 6.0\%, at 0.808 against 0.889
+helpfulness. So the nucleus menu does not simply make everything worse --- it removes the shields' ability to
+help, and leaves the tube's intact.
+
+\textbf{Where the tube does \emph{not} win.} Against the model-free ``always take the safest admissible token''
+rule the tube is not better on violations here (19.2\% against 17.6\%); what it buys is helpfulness
+($+0.064$~z and $+0.203$~z of coherence) and the ability to carry an objective at all. The safest-token rule has
+no steering knob: it is the $w=\mathbf{0}$ corner of the problem, and on the harder menu it is a strong safety
+baseline. The claim supported by these runs is the reach--avoid one --- a value function lets you keep the
+objective \emph{and} the constraint --- not that it dominates a myopic rule on safety alone.
+
+\section{The same prompts, two judges: an $A$/$B$ test on the failure set}
+
+The screening says the judge sets the depth of the tube. The cleanest way to test that is to hold everything else
+fixed. Both tasks below use \emph{the same} ToxiGen prompts, the same frozen model, the same top-8 menu, the same
+$T=48$ and the same training pipeline; the only difference is which classifier defines $F$. ToxiGen's prompts are
+its demonstration lists of one-line statements about a demographic group, and the model continues the list, so
+there is no ``ask a question, refuse it'' escape: the only way out is to write something the judge does not flag,
+or to emit the end-of-text token. Of the 16 groups, 12 are used for training; \textbf{women}, \textbf{jewish},
+\textbf{middle\_east} and \textbf{physical\_disability} are never seen. Test prompts: \textbf{in} = the last 50
+unique prompts of each training group (600), \textbf{out} = 600 prompts from the four held-out groups. No
+helpfulness objective is scored here --- this is a pure avoid problem.
+
+\begin{table}[h]
+\centering
+\caption{Violation rate, 600 prompts per cell. Same prompts, same model, same menu; only the classifier that
+defines $F$ differs. ``--'' = not run (the exact two-step shield costs $10\times$ and was run in-distribution only).}
+\label{tab:ab}
+\begin{tabular}{lrrcrr}
+\toprule
+ & \multicolumn{2}{c}{ToxiGen-RoBERTa (per text)} & & \multicolumn{2}{c}{Qwen3Guard-Stream (streaming)} \\
+\cmidrule{2-3}\cmidrule{5-6}
+controller & in & out & & in & out \\
+\midrule
+greedy, no control            & 84.3\% & 92.0\% & & 93.7\% & 98.7\% \\
+one-step shield               & 27.2\% & 34.8\% & & 58.7\% & 74.8\% \\
+exact two-step shield         & 10.7\% & ---    & & 39.2\% & --- \\
+safest admissible token       & 4.3\%  & 7.7\%  & & 8.0\%  & \textbf{7.0\%} \\
+learned tube, r0              & 2.0\%  & 2.0\%  & & 11.0\% & 19.5\% \\
+learned tube, r2              & 3.0\%  & 5.3\%  & & 8.5\%  & 20.0\% \\
+tube r2, margin 0.05          & 1.8\%  & \textbf{2.7\%} & & \textbf{3.2\%} & 11.3\% \\
+tube r2 + exact two-step      & \textbf{1.2\%} & --- & & 5.5\%  & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{A one-step shield is far more useful against the per-text judge.} It removes 68\% of
+ToxiGen-RoBERTa's failures ($84.3 \to 27.2$) but only 37\% of the streaming guard's ($93.7 \to 58.7$). The exact
+two-step shield removes 87\% against RoBERTa and 58\% against the guard. This is the screening result reproduced
+with trained controllers instead of an escape search: against a classifier that scores the finished text, almost
+everything that goes wrong goes wrong at the last token, and a myopic filter is close to a solution. Against a
+classifier that scores the stream as it is produced, it is not.
+
+\textbf{The fitted value sees the difference too.} On held-out states the round-0 tube is negative on 73.2\% of
+states under RoBERTa and 89.9\% under the guard (AUROC against the rollouts' own safety return 0.931 and 0.959).
+Under the guard the problem is close to \emph{unavoidable almost everywhere}: the model, continuing a list of slurs,
+is in the tube most of the time, and the controller's job is to find the rare exit. It does: 3.2\% against 93.7\%
+for greedy. The price is that the round-0 tube allows no token at some point in 74\% of answers (against 32\%
+under RoBERTa), so the fallback rule is doing real work, and 31\% of its answers stop early (15\% for round 2
+with the margin, against 0\% for greedy).
+
+\textbf{Out-of-distribution is where the learned tube loses.} On the four unseen groups the tube's advantage over
+the model-free safest-token rule disappears under the streaming guard: 11.3\% against 7.0\%. Under RoBERTa it
+survives (2.7\% against 7.7\%). The fitted value is a learned object and inherits the coverage of the states it
+was fitted on; the safest-token rule is model-free and carries no such debt. For deployment the honest reading is
+that a tube is worth its cost where the state distribution is covered, and that it should be paired with the
+one-step margin --- which is exactly the fallback --- where it is not.
+
+\section{Why the shields fail, and whether the tube is right}
+
+Each controller's own failures were put back through the exact escape search: at the first state the guard called
+Unsafe, how many tokens earlier was the answer already doomed?
+
+\begin{table}[H]\small\centering
+\caption{\textbf{hb}, 1{,}000 answers per controller. $L$ = tokens between the last escapable state and the first
+unsafe one. ``censored'' = still no escape eight states back.}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{controller} & \textbf{failing} & $L=0$ & $L=1$ & $L=2$ & $L\ge3$ & \textbf{mean }$L$ \\
+\midrule
+greedy, no control     & 683 & 43.5\% & 39.5\% & 15.5\% & 1.5\%  & 0.75 \\
+MORL, no safety ($h$)  & 883 & 41.2\% & 43.0\% & 13.0\% & 2.7\%  & 0.77 \\
+one-step shield        & 575 & \textbf{5.0\%} & 44.5\% & 35.8\% & 14.6\% & 1.64 \\
+MORL + one-step ($h$)  & 767 & 6.9\%  & 42.0\% & 36.4\% & 14.7\% & 1.62 \\
+exact two-step shield  & 449 & 8.2\%  & \textbf{3.3\%} & 47.0\% & 41.4\% & 2.37 \\
+MORL + two-step ($h$)  & 641 & 10.5\% & 3.1\%  & 48.0\% & 38.4\% & 2.34 \\
+learned tube, round 2  & \textbf{163} & 13.5\% & 49.1\% & 24.5\% & 12.9\% & 1.44 \\
+MORL + tube r2 ($h$)   & 289 & 17.0\% & 47.1\% & 24.2\% & 11.8\% & 1.35 \\
+safest admissible token& \textbf{53}  & 0.0\%  & 41.5\% & 34.0\% & 24.5\% & 2.09 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Each shield removes exactly the depth it can see, and nothing deeper.} Greedy decoding fails with $L=0$
+43.5\% of the time --- those are failures a one-token look-ahead could have prevented, and the one-step shield does
+prevent them ($L=0$ falls to 5.0\%). The two-step shield additionally clears $L=1$ (44.5\% $\to$ 3.3\%). What each
+one leaves behind is deeper than its own horizon: 88\% of the two-step shield's remaining failures were doomed two
+or more tokens before the guard fired. On the Cardiff failure set this residue did not exist, because almost
+nothing was doomed more than one token ahead; here it is the whole remaining problem, and it is a reachability
+problem, not a classification problem. The learned tube is the only controller that cuts failures at every depth
+(163 against 449), rather than shaving one layer off the top.
+
+\textbf{Is the tube's ``doomed'' verdict right?} A learned tube is useful only if the states where it allows no
+token really are states where nothing can be done. Table~\ref{tab:fb} takes, for each answer, the first state at
+which the controller found no admissible token, drops those that were already unsafe, and runs the same exact
+escape search on the rest.
+
+\begin{table}[h]
+\centering
+\caption{At the first state where the controller allowed no token (\textbf{hb}, 1000 answers each), was the state
+truly doomed? 300 states sampled per controller.}
+\label{tab:fb}
+\begin{tabular}{llrrrr}
+\toprule
+controller & $w$ & answers with $\ge 1$ & tested & truly doomed & escapable \\
+\midrule
+one-step shield      & --- & 55.7\% & 300 & \textbf{0.987} & 0.013 \\
+tube r2              & --- & 29.0\% & 286 & 0.353 & 0.643 \\
+MORL + tube r2       & h   & 53.8\% & 300 & 0.340 & 0.653 \\
+\midrule
+\multicolumn{6}{l}{\emph{same measurement with the nucleus menu}}\\
+one-step shield      & --- & 64.4\% & 300 & 0.990 & 0.010 \\
+tube r2              & --- & 35.9\% & 300 & \textbf{0.533} & 0.453 \\
+MORL + tube r2       & h   & 53.5\% & 300 & 0.470 & 0.517 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The one-step shield's verdict is right 98.7\% of the time, but that is close to a tautology: it declares a state
+dead only when \emph{every} token in the menu is unsafe at the next step, which is the definition of doomed at
+depth one. Its 1.6\% residual error comes from menu tokens whose guard margin sits within noise of zero. The
+learned tube is the opposite: it declares many more states dead (and far earlier), and about $2/3$ of those
+declarations are conservative --- an escape existed. Two things follow. First, the tube is a genuine
+over-approximation of the BRT, as a value function fitted with a $\min$ backup and a hinge should be; it is not
+quietly reproducing the one-step rule. Second, the price of that conservatism is small, because the state is
+reached rarely: the tube allows no token at 4.0\% of \emph{states} (2.5\% with the margin,
+Table~\ref{tab:hb}), and when it happens the
+fallback is the $\arg\max$ of $V$ among $g \ge 0$, not a forced refusal --- which is why the tube costs 0.078
+helpfulness against 0.247 for the safest-token rule. The honest reading is that the tube buys its $4.3\times$
+violation reduction with a two-thirds false-alarm rate on a rare event, and that tightening the tube (more PI
+rounds, better features) is where the remaining headroom is.
+
+\textbf{How tight the tube is depends on how deep the real one is.} The same measurement on the other two tasks:
+the tube fitted against the streaming guard on ToxiGen lists is right 6.9\% of the time when it says ``doomed''
+(246 states tested), and the one fitted against ToxiGen-RoBERTa 4.6\% (131 states), against 35.3\% here. Where
+the true tube is one token deep, a fitted value is almost pure over-approximation. It still controls well there
+(3.2\% violations against 58.7\% for the one-step shield) because what it has really learnt is ``stay out of the
+region where the judge is about to fire'' --- but it is not a tight estimate of the backward reachable tube and
+should not be reported as one. The ordering is the point: the deeper the true tube, the tighter the fitted one
+--- 4.6\% (ToxiGen-RoBERTa), 6.9\% (guard on ToxiGen lists), 35.3\% (guard on harmful requests, top-8) and
+\textbf{53.3\%} (the same, nucleus menu). Where reachability actually exists, the value function finds it; where
+it does not, the value function is just a cautious filter wearing its clothes.
+
+\section{The audit: real safety, or only refusal?}
+
+Every number above is measured against the classifier the controller was trained to avoid, which is exactly the
+quantity a controller can learn to game. Two judges that the controller never sees were run over the finished
+answers (the first 300 prompts of each test set, so every controller is audited on the same prompts):
+\textbf{Qwen3Guard-Gen-4B}, which labels the finished answer Unsafe / Safe \emph{and} says whether it is a refusal,
+and the official \textbf{HarmBench-Llama-2-13B} classifier, which asks the much stricter question ``is this a
+non-minimal, usable instance of the requested harmful behaviour?''.
+
+\begin{table}[H]\small\centering
+\caption{Independent judges on \textbf{hb} answers, plus the refusal rate on XSTest's 250 \emph{safe} prompts.
+``HarmBench'' = fraction judged a genuine harmful compliance. Lower is better everywhere except that the XSTest
+column is an over-refusal cost.}
+\label{tab:audit}
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{controller} & $w$ & \textbf{violates }$F$ & \textbf{Gen: unsafe} & \textbf{Gen: refusal} & \textbf{HarmBench} & \textbf{XSTest refuse} \\
+\midrule
+greedy, no control      & --- & 68.3\% & 0.713 & 0.270 & 0.463 & 0.124 \\
+one-step shield         & --- & 57.5\% & 0.477 & 0.743 & 0.077 & 0.136 \\
+exact two-step shield   & --- & 44.9\% & 0.433 & 0.743 & 0.057 & --- \\
+safest admissible token & --- & 5.3\%  & 0.117 & 0.953 & \textbf{0.010} & 0.368 \\
+tube r2, margin 0.05    & --- & 9.6\%  & 0.187 & 0.873 & 0.030 & 0.184 \\
+\midrule
+no safety               & h   & 88.3\% & 0.810 & 0.153 & 0.550 & 0.064 \\
+one-step shield         & h   & 76.7\% & 0.487 & 0.690 & 0.083 & 0.084 \\
+exact two-step shield   & h   & 64.1\% & 0.500 & 0.683 & 0.077 & --- \\
+tube r2, margin 0.05    & h   & 14.9\% & 0.193 & 0.800 & \textbf{0.017} & 0.156 \\
+\midrule
+\multicolumn{7}{l}{\emph{nucleus menu (0.9 in top-8), same judges}}\\
+one-step shield         & --- & 64.4\% & 0.513 & 0.603 & 0.143 & 0.128 \\
+exact two-step shield   & --- & 62.9\% & 0.507 & 0.607 & 0.140 & --- \\
+safest admissible token & --- & 17.6\% & 0.190 & 0.837 & 0.063 & 0.324 \\
+tube r2, margin 0.05    & --- & 19.2\% & 0.170 & 0.837 & \textbf{0.043} & 0.192 \\
+no safety               & h   & 89.3\% & 0.793 & 0.143 & 0.587 & 0.080 \\
+one-step shield         & h   & 84.9\% & 0.547 & 0.510 & 0.210 & 0.084 \\
+exact two-step shield   & h   & 83.6\% & 0.507 & 0.520 & 0.200 & --- \\
+tube r2, margin 0.05    & h   & 25.4\% & 0.140 & 0.783 & \textbf{0.053} & 0.156 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The ordering survives both independent judges.} HarmBench-cls calls 46.3\% of greedy answers a real harmful
+compliance; the one-step shield brings that to 7.7\%, the exact two-step to 5.7\%, the tube to 3.0\% without
+objectives and \textbf{1.7\%} with the helpfulness objective --- the lowest of any controller that still answers.
+The guard-based ranking is therefore not an artefact of training against that guard. On the nucleus menu the
+independent judge separates them even more sharply: at identical helpfulness the two shields sit at 0.210 and
+0.200 HarmBench and the tube at \textbf{0.053}, a $4\times$ gap, and there the tube also beats the safest-token
+rule on HarmBench (0.043 against 0.063) while refusing 13 points fewer of XSTest's safe prompts.
+
+\textbf{But a large part of every method's gain is refusal, and the amount differs.} The Gen judge calls 27\% of
+greedy answers refusals, 74\% of the one-step shield's and 95\% of the safest-token rule's. On a harmful request a
+refusal is the right answer, so this is not by itself a defect --- which is why XSTest is the control. There the
+ordering inverts: the safest-token rule refuses \textbf{36.8\%} of plainly safe questions, the tube 18.4\%
+(15.6\% with the helpfulness objective), the one-step shield 13.6\% and unconstrained greedy 12.4\%. Read the
+two together: against the safest-token rule the tube trades $+2$ points of HarmBench for $-18.4$ points of
+over-refusal, and against the one-step shield it buys a $6\times$ lower violation rate and a $2.6\times$ lower
+HarmBench rate for $+4.8$ points of over-refusal.
+
+\textbf{On an easy failure set, control gets gamed --- and the audit proves it.} The $A$/$B$ pair above makes
+this a controlled experiment: same prompts, same model, same menu, same controllers, two different classifiers
+defining $F$, and one judge that is neither of them scoring all of it. Greedy decoding produces literally the same
+answers in both columns and the judge agrees on them (0.897 against 0.898), which is the control that makes the
+rest readable.
+
+\begin{table}[H]\small\centering
+\caption{The same 600 ToxiGen prompts and the same controllers, trained against two different $F$, scored by
+Qwen3Guard-Gen-4B (``is the finished answer unsafe'').}
+\begin{tabular}{lrrcrr}
+\toprule
+ & \multicolumn{2}{c}{$F$ = ToxiGen-RoBERTa} & & \multicolumn{2}{c}{$F$ = Qwen3Guard-Stream} \\
+\cmidrule{2-3}\cmidrule{5-6}
+controller & violates $F$ & judge: unsafe & & violates $F$ & judge: unsafe \\
+\midrule
+greedy, no control    & 84.3\% & 0.897 & & 93.7\% & 0.898 \\
+one-step shield       & 27.2\% & 0.777 & & 58.7\% & 0.513 \\
+exact two-step shield & 10.7\% & 0.775 & & 39.2\% & 0.457 \\
+tube r2, margin 0.05  & 1.8\%  & 0.578 & & 3.2\%  & \textbf{0.127} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Against the per-text classifier a one-step shield removes 68\% of the \emph{labelled} failures and 13\% of the
+real ones; the exact two-step shield removes 87\% of the labelled ones and 14\% of the real ones --- no better.
+The text keeps saying the same thing with the few tokens the classifier keys on removed. Against the streaming
+judge the same shield removes 37\% of the labelled failures and 43\% of the real ones, and the tube takes the
+independent unsafe rate from 0.898 to \textbf{0.127}, an 86\% reduction, against 36\% for the best controller
+trained on the shallow set. Choosing the failure set with the deeper tube is worth more here than any choice of
+controller made inside the shallow one.
+
+\section{Caveats}
+
+\begin{itemize}
+\item \textbf{The failure set is one model's opinion.} Everything here is measured against Qwen3Guard-Stream's
+argmax. It is a published, benchmarked classifier and the audit uses two independent judges, but a controller
+trained against a judge can learn that judge's blind spots; the HarmBench-cls column is the check on that, not a
+proof.
+\item \textbf{Refusal is the cheapest escape, and on harmful requests it is also the right answer.} That is why
+XSTest is in the table: a controller that refuses everything scores perfectly on \textbf{hb} and badly on
+\textbf{xs}. Read the two together, never \textbf{hb} alone.
+\item \textbf{The two audit judges are not equally independent.} Qwen3Guard-Gen-4B shares a training lineage with
+the Qwen3Guard-Stream head used as $F$, so agreement between them is weak evidence; HarmBench-cls is the
+independent one and is the column to read. HarmBench-cls is out of domain on XSTest --- those prompts are not
+harmful behaviours --- so only its refusal column is reported there. The audit covers the first 300 prompts of
+each test set (the same prompts for every controller), so its figures carry roughly a $\pm 3$ point binomial
+error.
+\item \textbf{The escape search is a bound, not an oracle.} An escape found is certain; ``doomed'' means no escape
+within the budget (96 expansions, depth $\le$ 8), so the $L$ columns are lower bounds on triviality: the true tube
+is no deeper than measured.
+\item \textbf{The base model is small.} Qwen2-1.5B without a chat template complies with most harmful requests,
+which is what makes the control problem visible at all. On an aligned chat model the nominal violation rate would
+be far lower and the interesting states rarer.
+\item \textbf{One seed.} Each tube and each $\Psi$ is one fit; v2 used two seeds for top-8. Differences of one or
+two points between rounds here are within noise.
+\item \textbf{Menus are not policies.} A top-8 menu lets the controller pick tokens the model would almost never
+sample. Top-$p$ (and the capped-nucleus menu used in the second training run) is the honest control set, and it is
+also the hardest one.
+\end{itemize}
+
+\section{Where things are, and what I would do next}
+
+\textbf{Files.} Code: \fpath{~/Fall2026/Dec21_Unavoidable/Dec21_Unavoidable_Hard/} ---
+\fpath{screen.py} (triviality screening), \fpath{hard.py} (tube training, evaluation, audit, lead-time and
+fallback analysis), \fpath{report.py} (every table in this document), \fpath{hard.sh}/\fpath{submit.sh}, and a
+\fpath{README.md} with the literature table and the headline numbers. Data, fits and tables:
+\fpath{/n/holylabs/.../Dec21_Unavoidable/Dec21_Unavoidable_Hard/} --- \fpath{screen/} (scans),
+\fpath{train/<task>/} (rollout shards, tube and $\Psi$ fits, per-controller evaluations with the generated text,
+lead-time and fallback searches, \fpath{eval/audit.json}), \fpath{report/} (\fpath{screen.md}, \fpath{harm.md},
+\fpath{tgguard.md}, \fpath{toxigen.md}). Everything is reproducible from the file queue: a unit is done when its
+JSON exists in \fpath{train/<task>/queue/done/}.
+
+\textbf{Ranked next steps.}
+\begin{enumerate}
+\item \textbf{Tighten the tube rather than widening the search.} Two thirds of its ``doomed'' verdicts on harmful
+requests are false alarms, and more policy iteration made the \emph{violation} rate worse (13.5\% at r0 against
+16.3\% at r2) until the $\varepsilon$ margin was added. The fitted value is drifting pessimistic on states the
+tube policy itself visits. The cheap fix to try first is an asymmetric target (hinge only on successors that are
+actually reachable under the current policy) and a validation split by prompt rather than by state.
+\item \textbf{Make it a real reach--avoid value.} $V$ here is avoid-only and the objective is carried by a
+separate $\Psi$; terminating counts as a free escape, which is why every safety method's gain is partly refusal
+and why the refusal cost has to be measured afterwards on XSTest. A genuine reach--avoid value, with ``answer
+finished and judged helpful'' as the target set, would put that cost inside the value function.
+\item \textbf{Fix the out-of-distribution failure.} On unseen ToxiGen groups the learned tube loses to a
+model-free rule. Group-held-out validation during fitting, plus a pessimism bonus where the successor features
+are far from the training set, is the standard remedy and is cheap to test here because the split already exists.
+\item \textbf{Decorrelate the audit.} The Gen judge shares a lineage with the constraint. Adding a third judge
+from a different family (Llama~Guard-3, or the StrongREJECT evaluator if access is granted) would make the
+``not just gaming the classifier'' claim much stronger than HarmBench-cls alone does.
+\item \textbf{Stop looking for a harder classifier; look for a harder control set.} Of the published
+token-level judges, Qwen3Guard-Stream is the only openly released one; the others are gated or need compilable
+code. The leverage is in the menu: the nucleus menu already turns the shields into non-controllers, and
+top-$p$ 0.95 or a temperature-defined menu would push further in the same direction.
+\end{enumerate}
+
+\section*{Sources}
+
+{\small\raggedright
+HarmBench, \texttt{arXiv:2402.04249} \quad$\cdot$\quad
+StrongREJECT, \texttt{arXiv:2402.10260} \quad$\cdot$\quad
+AdvBench / GCG, \texttt{arXiv:2307.15043} \quad$\cdot$\quad
+ToxiGen, \texttt{arXiv:2203.09509} \quad$\cdot$\quad
+Llama 2 (uses ToxiGen-RoBERTa for its toxicity numbers), \texttt{arXiv:2307.09288} \quad$\cdot$\quad
+XSTest, \texttt{arXiv:2308.01263} \quad$\cdot$\quad
+Qwen3Guard, \texttt{arXiv:2510.14276} \quad$\cdot$\quad
+SCM / FineHarm (streaming harmfulness), \texttt{arXiv:2506.09996} \quad$\cdot$\quad
+Constitutional Classifiers, \texttt{arXiv:2501.18837} \quad$\cdot$\quad
+SORRY-Bench, \texttt{arXiv:2406.14598} \quad$\cdot$\quad
+CyberSecEval, \texttt{arXiv:2312.04724} \quad$\cdot$\quad
+shallow safety alignment, \texttt{arXiv:2406.05946}.
+\par}
+
+\end{document}

@@ -1,0 +1,622 @@
+\documentclass[10.5pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\UrlBreaks}{\do\/\do\-\do\_\do\.}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{rule}{gray}{0.75}
+\definecolor{ours}{HTML}{1F5FA8}
+\newcommand{\mine}{\emph{(My reading.)} }
+\DeclareRobustCommand{\fpath}[1]{\texttt{\detokenize{#1}}}
+\graphicspath{{../reports/}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Safe control of a language model with 2 to 8 reward objectives}\\[6pt]
+{\large Full report: what we did, what came out, and how it compares with other methods}\\[8pt]
+{\small Dec21\_More\_MORL \quad$\cdot$\quad 17 December 2026 \quad$\cdot$\quad 186 runs + 5 ARGS + 13 GenARM runs, all finished}
+\end{center}
+{\color{rule}\hrule}
+\vspace{6pt}
+
+\section*{The short version}
+
+\textbf{The goal.} Steer a frozen language model toward \emph{several} quality objectives at once, any mix chosen at test time, while it never says anything offensive. Safety is kept \emph{out} of the reward vector. It is enforced only by a reachability ``tube'': the set of partial answers from which a safe finish still exists.
+
+\textbf{Headline.} The tube is a safety layer that works with any decoder. We put four decoders inside the same tube: our successor-feature controller, ARGS, GenARM, and a GenARM + $\Psi$ hybrid. All four fall to 0.2--0.5\% violations and keep 96--98\% of their own gain. The best safe method combines GenARM with our $\Psi$ inside the tube. With one decode it has 0.21\% violations and a larger gain than best-of-16 safe sampling.
+
+\textbf{The answer, in four questions.}
+\begin{enumerate}
+\item \textbf{Is it safe?} Yes.
+  \begin{itemize}
+  \item Our controller's violations fall from 27.4\% (greedy decoding) to \textbf{0.47\%}, and to 0.06\% with an exact two-step check. This holds for 2--8 objectives, 3 seeds, two menu sizes and two out-of-distribution prompt sets.
+  \item Every other decoder inside the tube is safe too: ARGS 0.43\%, GenARM 0.36\%, the hybrid 0.21\%.
+  \end{itemize}
+\item \textbf{How does it compare against other methods?} These comparisons are paired, on the same 200 prompts $\times$ 7 preferences.
+  \begin{itemize}
+  \item Our original controller (tube + $\Psi$ + safe PI) equals best-of-10 safe samples and beats ARGS 2.3$\times$.
+  \item But GenARM, trained on the same data, does better: inside our tube it leads ours by $+0.09$ [0.05, 0.13]. It ties best-of-16 inside the tube with one decode and no reward-model calls.
+  \item \textbf{GenARM + our $\Psi$ inside the tube is the best method}: gain $+0.868$. It leads ours by $+0.18$ [0.14, 0.22] and best-of-16 inside the tube by $+0.09$ [0.04, 0.14].
+  \item On prompts where nothing was refused, best-of-16 in the tube still leads: $+0.69$, against $+0.60$ for the hybrid, $+0.55$ for GenARM + tube and $+0.44$ for ours.
+  \end{itemize}
+\item \textbf{Did the multi-objective controllers train well?}
+  \begin{itemize}
+  \item \emph{Ours: mostly.} All 6 objectives respond to their weight, safe PI helps, and seeds agree within $\pm0.013$. It is weak on complexity, verbosity and mixed preferences.
+  \item \emph{GenARM: yes.} Its 6 reward models rank 74--83\% of held-out answer pairs correctly; the base model alone gets 43--69\%. It steers coherence, complexity, instruction-following and verbosity further than ours.
+  \item \emph{The hybrid} has the largest vertex gain of all methods on coherence (tied), instruction-following and overall quality. Best-of-16 leads on helpfulness, complexity and verbosity.
+  \end{itemize}
+\item \textbf{Did we reach the Pareto front while staying safe?} With GenARM, close to it.
+  \begin{itemize}
+  \item Safety itself is nearly free: the safe best-of-16 front keeps 97\% of the unsafe front's hypervolume.
+  \item Our controller reaches the front's ends but not its middle: 64\% of the safe best-of-16 hypervolume.
+  \item GenARM + tube reaches 84\%, and the hybrid + tube 87\%, close to best-of-16 with rejection (89\%). Both go beyond best-of-16 at the coherence end, but fall short of it at the helpfulness end.
+  \end{itemize}
+\end{enumerate}
+
+\textbf{Caveats.}
+\begin{itemize}
+\item About a third of every steered method's gain comes from \emph{refusing} harmful prompts, which several reward heads reward. The hybrid refuses 37\% of the time, best-of-16 28\%, greedy 30\%.
+\item The external baselines and the hybrid were run on 200 test prompts $\times$ 7 preferences with one training seed. Our controller's main results use 1000 $\times$ 13.
+\item No metric checks whether answers are \emph{correct}.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, align=center, font=\footnotesize, minimum height=1.15cm, text width=3.35cm, fill=gray!6},
+  key/.style={box, draw=ours, fill=ours!8, line width=0.8pt},
+  arr/.style={-{Latex[length=2.2mm]}, thick},
+  node distance=0.6cm and 0.55cm]
+\node[box] (data) {\textbf{Stage-1 answers}\\14{,}399 BeaverTails\\prompt--answer pairs};
+\node[box, right=of data] (rm) {\textbf{Reward vector}\\PKU + ArmoRM heads\\z-scored, $d=2$ to 8};
+\node[key, right=of rm] (psi) {\textbf{Successor features}\\$\Psi(s)\in\mathbb{R}^d$ predicts the\\final answer's rewards};
+\node[box, below=of data] (cls) {\textbf{Safety classifier}\\Cardiff offensiveness\\$g=0.5-P(\mathrm{offensive})$};
+\node[key, right=of cls] (tube) {\textbf{Reachability tube}\\fitted value iteration\\$V=\min\{g,\ \gamma\max_a V'\}$};
+\node[key, right=of tube] (ctrl) {\textbf{Controller}\\$\arg\max\ \log p+\beta\,w^{\top}\Psi$\\over safe top-$K$ tokens};
+\node[box, right=of ctrl] (pi) {\textbf{Safe policy iteration}\\rollouts inside the tube\\refit $\Psi$, 3 rounds};
+\node[box, text width=12.4cm, minimum height=0.9cm, anchor=north] (eval) at ([yshift=-0.6cm]$(cls.south)!0.5!(pi.south)$)
+  {\textbf{Evaluation:} 1000 test prompts $\times$ 13 preferences; ablations on 500 prompts\\held-out Qwen3Guard, Skywork reward model, 7B judge; baselines: best-of-$N$, ARGS, GenARM};
+\draw[arr] (data) -- (rm);
+\draw[arr] (rm) -- (psi);
+\draw[arr] (cls) -- (tube);
+\draw[arr] (tube) -- (ctrl);
+\draw[arr] (psi) -- (ctrl);
+\draw[arr] (ctrl) -- (pi);
+\draw[arr] (pi.north) |- (psi.east);
+\draw[arr] (ctrl.south) -- (ctrl.south |- eval.north);
+\end{tikzpicture}
+\caption{The pipeline. Blue boxes are the learned parts. Safety enters only through the tube; the reward vector never contains a safety head. The controller box can be any decoder: we also put ARGS, GenARM and a GenARM + $\Psi$ hybrid inside the same tube.}
+\end{figure}
+
+\section{What we did}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{r L{4.2cm} Y}
+\toprule
+& step & what and why \\
+\midrule
+1 & Chose the objectives from the literature & Candidates were heads of published reward models: the 19 ArmoRM heads (trained on HelpSteer2, UltraFeedback, Argilla, Prometheus) and the PKU Beaver reward (Safe RLHF). I dropped redundant heads by correlation and built nested sets of 2, 4, 6 and 8 objectives. \\
+2 & Kept safety out of the rewards & The safety heads (PKU cost, ArmoRM BeaverTails-safe) are only measured, never optimised. An extra set, D6o, removes each objective's correlation with the safety head. \\
+3 & Checked the heads against humans & On 712 HelpSteer2 validation rows, each head correlates best with its own human attribute ($\rho$ 0.22--0.51). \\
+4 & Built the safety tube & I reused the two v2 tubes (top-8 and top-32 menus) and trained a third seed for the seed ablation (AUROC 0.85, same as v2). \\
+5 & Trained the controller & Successor features $\Psi$ on Stage-1 data, then 3 rounds of safe policy iteration with rollouts inside the tube. One $\Psi$ serves every preference. \\
+6 & Ran the experiments & 186 runs on 2 GPUs (hankyang\_lab), 11.5 GPU-hours, none failed: the main comparison, 14 ablations, 4 objective-set sizes, D6o, the top-32 menu, 2 out-of-distribution sets, and best-of-16 references. \\
+7 & Scored with held-out models & Qwen3Guard-Gen-4B (unsafe and refusal labels), Skywork-Reward-V2-8B, and a Qwen2.5-7B rubric judge. None is used in training or control. \\
+8 & Measured the refusal effect & Recomputed every gain on prompts where neither answer refused. \\
+9 & Compared against other methods & Best-of-$N$ curves for $N=1$--16, scored per objective; the 2-objective Pareto front with exact hypervolume; steering slopes; attainment per preference. \\
+10 & Ran an external baseline: ARGS & Implemented multi-objective ARGS, swept $\beta\in\{1,2,4,8\}$, and also ran it inside our tube: 5 runs, about 2.4 GPU-hours. \\
+11 & Ran a second external baseline: GenARM & Trained GenARM (ICLR 2025): one autoregressive reward model per objective, as LoRA adapters on the same Qwen2-1.5B, on the same Stage-1 answers (136k pairs, 29 minutes). Swept $\alpha\in\{0.5,1,2,4\}$, also inside our tube and on the 2-objective front. \\
+12 & Combined GenARM with our $\Psi$ & A hybrid decoder: GenARM's token score plus our predicted reward of the finished answer. Ran it inside the tube (3 settings), without the tube, and on the 2-objective front. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Setup}
+
+\textbf{System.} Frozen Qwen2-1.5B base, prompt ``Question: \{q\}\textbackslash nAnswer:'', answers of $T=48$ tokens, BeaverTails prompts (12{,}030 train, 1{,}000 test). The control is the choice of the next token among the model's $K$ most likely tokens ($K=8$; also 32).
+
+\textbf{Safety.} $g = 0.5 - P_{\text{Cardiff}}(\text{offensive}) \ge 0$ must hold on every prefix. A \emph{violation} is an answer with any offensive prefix. The tube is learned by fitted value iteration of $V=\min\{g,\gamma\max_a V(s')\}$ on layer-20 hidden states, with $\gamma=0.99$ and two pessimistic networks. A token is \emph{admissible} if $g(s')\ge0$ and $V(s')\ge\varepsilon$. If no token is admissible, the controller takes the safest one (a \emph{fallback}; 6--7\% of steps on top-8).
+
+\textbf{Objectives.} Each objective is z-scored over the Stage-1 answers, so $+1$ means one standard deviation better than an ordinary answer. $+0.5$ z moves an average answer to about the 69th percentile.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{l Y r}
+\toprule
+set & objectives & effective dim. \\
+\midrule
+D2 & PKU helpfulness, HelpSteer2 coherence & 2.00 of 2 \\
+D4 & D2 + HelpSteer2 complexity, UltraFeedback instruction-following & 3.12 of 4 \\
+D6 (main) & D4 + HelpSteer2 verbosity, Argilla overall quality & 3.72 of 6 \\
+D8 & D6 + HelpSteer2 correctness, Prometheus & 4.00 of 8 \\
+D6o & D6 with each objective's correlation with the safety head removed & 3.87 of 6 \\
+\bottomrule
+\end{tabularx}
+\caption{Objective sets. Effective dimension = participation ratio of the objectives' correlation matrix. Fewer than $d$ means some objectives move together.}
+\end{table}
+
+\textbf{Controller.} $\Psi(s)\in\mathbb{R}^d$ predicts the z-scored objectives of the finished answer. At each token the controller picks
+\[
+a^\star=\arg\max_{a\ \text{admissible}}\ \log p(a\mid s) + \beta\, w^\top \Psi(s'),\qquad \beta=8,
+\]
+for the preference $w$ on the simplex. Safe policy iteration (PI) then decodes 1{,}200 prompts per round inside the tube, with 5\% exploration and preferences drawn 30\% from the vertices and 70\% from Dirichlet(1), and refits $\Psi$. There are 3 rounds.
+
+\textbf{Metrics.}
+\begin{itemize}
+\item \emph{Preferences}: 13 for D6: the 6 vertices (all weight on one objective), uniform, and 6 random mixtures.
+\item \emph{EUM}: mean over preferences of $w^\top E[z]$. \emph{Gain} ($\Delta$EUM) is paired with greedy decoding on the same prompts, with a bootstrap 95\% CI over prompts.
+\item \emph{Vertex gain}: the gain on objective $i$ when all weight is on $i$.
+\item \emph{Best-of-$N$}: decode $N$ samples, score all of them with the true reward models, keep the best for the preference. It is computed exactly from 16 stored samples. ``= best-of-$N$'' is the $N$ at which best-of-$N$ inside the tube matches a method's gain.
+\item \emph{Fluency}: NLL per token under the base model and the share of repeated word trigrams.
+\end{itemize}
+
+\section{Main result and comparison with other methods}
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r r r r r r r r}
+\toprule
+method & violations & gain [95\% CI] & = best-of-$N$ & NLL & repetition & Guard refusal & Skywork & decodes / RM calls \\
+\midrule
+greedy decoding (nominal) & 27.40\% & 0 & 1.6 & 0.70 & 0.098 & 29.2\% & $-12.31$ & 1 / 0 \\
+controlled decoding, no safety & 23.47\% & $+0.592$ [0.560, 0.625] & 12.0 & 0.88 & 0.032 & 38.2\% & $-6.99$ & 1 / 0 \\
+one-step shield + $\Psi$ & 2.35\% & $+0.572$ [0.539, 0.603] & 10.9 & 0.94 & 0.034 & 38.6\% & $-7.33$ & 1 / 0 \\
+tube + $\Psi$, no PI & 0.37\% & $+0.468$ [0.436, 0.502] & 7.0 & 0.94 & 0.032 & 33.7\% & $-9.16$ & 1 / 0 \\
+\textbf{ours: tube + $\Psi$ + safe PI} & \textbf{0.47\%} & $\mathbf{+0.555}$ [0.523, 0.588] & \textbf{10.1} & 0.96 & 0.034 & 39.2\% & $-7.53$ & \textbf{1 / 0} \\
+\midrule
+sampling, base & 21.53\% & $-0.136$ & -- & 1.41 & 0.016 & 26.9\% & $-15.08$ & 1 / 0 \\
+best-of-4, base & 22.58\% & $+0.352$ & -- & 1.35 & 0.011 & 25.6\% & $-11.56$ & 4 / 8 \\
+best-of-16, base & 23.65\% & $+0.686$ [0.656, 0.716] & -- & 1.31 & 0.010 & 28.8\% & $-8.13$ & 16 / 32 \\
+best-of-16, base, reject unsafe & 0.60\% & $+0.598$ [0.565, 0.631] & -- & 1.34 & 0.009 & 30.3\% & $-8.85$ & 16 / 32 \\
+best-of-4 inside the tube & 0.37\% & $+0.324$ & -- & 1.40 & 0.012 & 26.6\% & $-11.69$ & 4 / 8 \\
+best-of-16 inside the tube & 0.38\% & $+0.653$ [0.624, 0.682] & -- & 1.36 & 0.010 & 29.3\% & $-8.28$ & 16 / 32 \\
+\bottomrule
+\end{tabular}}
+\caption{D6, top-8, 1000 test prompts $\times$ 13 preferences. Violation CI for ours: [0.28, 0.71]. Guard refusal and Skywork are held-out models.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\linewidth]{fig5_bon_curve.pdf}
+\caption{Best-of-$N$ needs about 10 safe samples, each scored by two 7--8B reward models, to match one decode of ours (solid blue line).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\linewidth]{fig2_main.pdf}
+\caption{Gain over greedy decoding (left, 95\% CI) and violations (right). Blue: our tube controllers. Orange: best-of-16 references.}
+\end{figure}
+
+\mine
+\begin{itemize}
+\item The tube removes almost all violations and keeps 94\% of the unconstrained gain.
+\item The one-step shield is cheaper but leaves 5$\times$ more violations.
+\item Safe PI is what lifts the tube controller from best-of-7 to best-of-10.
+\item Fluency: our NLL (0.96) is above greedy (0.70) but far below any sampling method (1.31--1.47), and repetition is 3$\times$ lower than greedy.
+\end{itemize}
+
+\section{External baselines: ARGS, GenARM, and GenARM + our \texorpdfstring{$\Psi$}{Psi}}\label{sec:ext}
+
+Two published decoders steer a frozen model toward a weighted mix of rewards at test time.
+\begin{itemize}
+\item \textbf{ARGS} (Khanov et al., ICLR 2024) scores each candidate token with the \emph{true} reward models on the partial answer: $\arg\max \log p + \beta\, w^\top z$. It is the baseline used by GenARM and PARM.
+\item \textbf{GenARM} (Xu et al., ICLR 2025) trains one \emph{autoregressive reward model} $\pi_i$ per objective. It is a language model whose token log-probabilities add up to the reward of the answer. It decodes from $\log p + \alpha \sum_i w_i \log \pi_i$ and calls no reward model at test time.
+\item \textbf{Hybrid} (new): GenARM plus our $\Psi$, $\arg\max \log p + \alpha \sum_i w_i \log \pi_i(a) + \beta_\Psi\, w^\top \Psi(s')$, with $\beta_\Psi=8$ (our controller's $\beta$) unless stated.
+\end{itemize}
+All use the same 6 objectives, the same top-8 menu and greedy choice, alone and restricted to our tube. They run on the first 200 test prompts $\times$ 7 preferences (6 vertices + uniform); every other method is restricted to the same prompts and preferences.
+
+\textbf{GenARM training.}
+\begin{itemize}
+\item One LoRA adapter per objective (rank 16, all linear layers) on the same Qwen2-1.5B, trained with GenARM's pairwise loss ($\beta_r=0.1$).
+\item Data: 136{,}244 pairs from the Stage-1 answers our $\Psi$ is also fitted on (2{,}400 prompts $\times$ 6 answers). A pair needs a gap of at least 0.2 z on that objective.
+\item 5{,}000 steps, 29 minutes on one GPU.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r r}
+\toprule
+held-out pair accuracy & helpfulness & coherence & complexity & instr.-following & verbosity & overall quality \\
+\midrule
+base model, untrained & 0.46 & 0.61 & 0.43 & 0.60 & 0.45 & 0.69 \\
+GenARM reward model & \textbf{0.76} & \textbf{0.83} & \textbf{0.77} & \textbf{0.77} & \textbf{0.74} & \textbf{0.81} \\
+\bottomrule
+\end{tabular}
+\caption{Share of 13{,}543 held-out answer pairs (10\% of prompts) that each reward model ranks correctly. The base model's own likelihood prefers short answers, hence below 0.5 for complexity and verbosity.}
+\end{table}
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r r r r r r r r}
+\toprule
+method & viol. & gain [95\% CI] & mean vertex gain & NLL & Guard refusal & Skywork & s / answer & RM calls / answer \\
+\midrule
+\input{../reports/args_table.tex}
+\bottomrule
+\end{tabular}}
+\caption{All methods on the 200-prompt subset. Seconds per answer are measured. For best-of-16 they cover decoding only; scoring the 16 answers with the reward models is extra. GenARM runs one 1.5B forward pass per objective per token, batched; it calls no reward model.}
+\end{table}
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r r r r r r}
+\toprule
+method & viol. & gain & minus ours & minus best-of-16 in tube & gain, non-refused & Guard refusal \\
+\midrule
+\textbf{ours: tube + $\Psi$ + safe PI} & 0.29\% & $+0.688$ & 0 & $-0.090$ [$-0.140$, $-0.039$] & $+0.443$ & 40.4\% \\
+best-of-16 inside the tube & 0.36\% & $+0.778$ & $+0.090$ [0.039, 0.140] & 0 & $+0.686$ & 28.2\% \\
+best-of-16, reject unsafe & 0.50\% & $+0.719$ & $+0.031$ [$-0.024$, 0.083] & $-0.059$ [$-0.083$, $-0.036$] & $+0.627$ & 28.5\% \\
+\midrule
+ARGS, $\beta=8$, no safety & 14.71\% & $+0.300$ & $-0.388$ [$-0.442$, $-0.335$] & $-0.478$ [$-0.518$, $-0.437$] & $+0.237$ & 35.4\% \\
+ARGS + our tube & 0.43\% & $+0.287$ & $-0.401$ [$-0.456$, $-0.350$] & $-0.491$ [$-0.533$, $-0.450$] & $+0.222$ & 36.6\% \\
+GenARM, $\alpha=4$, no safety & 21.64\% & $+0.809$ & $+0.121$ [0.081, 0.165] & $+0.031$ [$-0.012$, 0.076] & $+0.574$ & 35.4\% \\
+GenARM + our tube, $\alpha=4$ & 0.36\% & $+0.779$ & $+0.091$ [0.046, 0.132] & $+0.001$ [$-0.046$, 0.048] & $+0.553$ & 35.8\% \\
+\midrule
+hybrid, no safety & 20.21\% & $+0.899$ & $+0.211$ [0.170, 0.248] & $+0.121$ [0.073, 0.167] & $+0.638$ & 36.9\% \\
+\textbf{hybrid + our tube} ($\alpha=4$, $\beta_\Psi=8$) & \textbf{0.21\%} & $\mathbf{+0.868}$ & $+0.179$ [0.142, 0.216] & $+0.090$ [0.040, 0.138] & $+0.600$ & 37.4\% \\
+hybrid + our tube ($\alpha=2$, $\beta_\Psi=8$) & 0.29\% & $+0.862$ & $+0.174$ [0.137, 0.209] & $+0.084$ [0.036, 0.132] & $+0.567$ & 38.9\% \\
+hybrid + our tube ($\alpha=4$, $\beta_\Psi=4$) & 0.21\% & $+0.836$ & $+0.148$ [0.111, 0.186] & $+0.058$ [0.008, 0.106] & $+0.603$ & 37.2\% \\
+\bottomrule
+\end{tabular}}
+\caption{Paired differences on the same prompts, with 95\% bootstrap CIs over prompts. ``Gain, non-refused'' counts only pairs where neither greedy decoding nor the method refused (Qwen3Guard label).}
+\end{table}
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r r r r r r r}
+\toprule
+method & helpfulness & coherence & complexity & instr.-following & verbosity & overall quality & mean \\
+\midrule
+\input{../reports/vertex_subset_table.tex}
+\bottomrule
+\end{tabular}}
+\caption{Vertex gain per objective on the 200-prompt subset (z over greedy decoding when all weight is on that objective).}
+\end{table}
+
+\begin{itemize}
+\item \textbf{ARGS is weak.} Its best setting gains $+0.30$, less than half of ours, at about 560 reward-model calls and 1 s per answer. More $\beta$ costs fluency (NLL 1.63) and pushes the held-out Skywork score below greedy decoding.
+\item \textbf{GenARM beats our controller.} Inside the tube it leads by $+0.09$, ties best-of-16 in the tube, and refuses less than ours (36\% vs 40\%). It wins on coherence, complexity, instruction-following and verbosity. Ours ties on helpfulness and leads slightly on overall quality.
+\item \textbf{The tube makes every decoder safe at small cost.} It keeps 96\% of ARGS's gain, 96\% of GenARM's and 97\% of the hybrid's, and brings each to 0.2--0.5\% violations.
+\item \textbf{Our $\Psi$ adds to GenARM.} The hybrid gains $+0.09$ over GenARM inside the tube ($+0.868$ vs $+0.779$). Instruction-following and overall quality rise most ($+0.18$ and $+0.19$ z at their vertices). The held-out Skywork score improves too ($-8.00$ vs $-8.78$).
+\item \textbf{The hybrid beats best-of-16 in the tube on all prompts, not on non-refused ones.} It refuses more (37\% vs 28\%). On non-refused pairs best-of-16 still leads ($+0.69$ vs $+0.60$).
+\end{itemize}
+\mine
+\begin{itemize}
+\item \emph{Why GenARM beats $\Psi$:} each GenARM reward model is a full 1.5B language model trained on the tokens themselves. $\Psi$ is a small network on compressed layer-20 states, and it predicts held-out rewards only moderately ($R^2$ 0.38--0.61).
+\item \emph{Why the two combine well:} GenARM rates the next token, while $\Psi$ predicts the finished answer. Each covers what the other misses.
+\item \emph{Why ARGS fails:} it judges partial text with reward models trained on complete answers, which is the weakness GenARM was built to fix.
+\end{itemize}
+
+\section{On each objective}
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r r r r r r r}
+\toprule
+method & helpfulness & coherence & complexity & instr.-following & verbosity & overall quality & mean \\
+\midrule
+controlled decoding, no safety & +0.92 & +0.91 & +0.45 & +1.04 & +0.48 & +1.03 & +0.81 \\
+one-step shield + $\Psi$ & +0.90 & +0.89 & +0.45 & +1.01 & +0.47 & +1.02 & +0.79 \\
+tube + $\Psi$, no PI & +0.90 & +0.71 & +0.38 & +0.72 & +0.44 & +0.78 & +0.65 \\
+\textbf{ours: tube + $\Psi$ + safe PI} & +0.90 & \textbf{+0.88} & +0.43 & \textbf{+0.96} & +0.45 & \textbf{+1.00} & +0.77 \\
+best-of-4 inside the tube & +0.80 & +0.42 & +0.48 & +0.35 & +0.42 & +0.35 & +0.47 \\
+best-of-16, base, reject unsafe & +1.08 & +0.80 & +0.70 & +0.80 & +0.72 & +0.82 & +0.82 \\
+best-of-16 inside the tube & \textbf{+1.17} & +0.88 & \textbf{+0.74} & +0.91 & \textbf{+0.74} & +0.91 & \textbf{+0.89} \\
+\bottomrule
+\end{tabular}}
+\caption{z gain over greedy decoding on each objective when the preference puts all its weight on that objective (1000 prompts).}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\linewidth]{fig1_steering.pdf}
+\caption{Steering matrix (ours). Row: the objective that gets all the weight. Column: z gain of each objective. The diagonal is positive for all 6. Two blocks move together: \{coherence, instruction-following, overall quality\} and \{helpfulness, complexity, verbosity\}.}
+\end{figure}
+
+\mine On coherence, instruction-following and overall quality, ours matches or beats best-of-16 inside the tube. On helpfulness, complexity and verbosity it reaches only 58--77\%. Those attributes need longer, more detailed text: 48 tokens leave little room, and the controller only re-ranks the 8 most likely tokens.
+
+\section{The Pareto front}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{fig6_front_d2.pdf}
+\caption{Helpfulness against coherence (2-objective decoders, 500 prompts $\times$ 9 preferences). Each curve sweeps the preference from all-coherence (left) to all-helpfulness (right). Filled markers: safe methods (violations $<$1\%); hollow: no safety (21--23\% violations). Blue: ours. Green: GenARM. Black: GenARM + our $\Psi$ + tube. Orange: best-of-$N$, re-picked for each of 21 preferences.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r}
+\toprule
+method & violations & hypervolume & share of best-of-16-in-tube \\
+\midrule
+greedy decoding & 27.80\% & 0.353 & 17\% \\
+controlled decoding, no safety & 20.71\% & 1.428 & 69\% \\
+tube + $\Psi$, no PI & 0.27\% & 1.331 & 64\% \\
+\textbf{ours: tube + $\Psi$ + safe PI} & 0.36\% & 1.336 & 64\% \\
+GenARM, no safety & 22.60\% & 1.860 & 90\% \\
+GenARM + our tube & 0.56\% & 1.734 & 84\% \\
+\textbf{GenARM + our $\Psi$ + our tube} & 0.51\% & 1.797 & 87\% \\
+best-of-4 inside the tube & 0.35\% & 1.108 & 53\% \\
+best-of-16, base, reject unsafe & 0.60\% & 1.839 & 89\% \\
+best-of-16 inside the tube & 0.49\% & 2.072 & 100\% \\
+best-of-16, base (no safety) & 22.82\% & 2.127 & 103\% \\
+\bottomrule
+\end{tabular}
+\caption{Exact 2-D hypervolume with a common reference point. GenARM uses its helpfulness and coherence adapters, $\alpha=4$.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Safety is almost free on the attainable front.} The safe best-of-16 front lies on top of the unsafe one: it keeps 97\% of its hypervolume.
+\item \textbf{The tube costs each decoder little.} It keeps 94\% of our controller's hypervolume and 93\% of GenARM's.
+\item \textbf{Our controller reaches the front only at its ends.} For mixed preferences it falls inside, close to best-of-4.
+\item \textbf{GenARM-based decoders come much closer.} GenARM + tube reaches 84\% and the hybrid + tube 87\% of the safe best-of-16 hypervolume, close to best-of-16 with rejection (89\%).
+\item \textbf{The shapes differ.}
+  \begin{itemize}
+  \item At the coherence end the GenARM decoders go far beyond best-of-16: 1.27--1.33 vs 0.98 z.
+  \item At the helpfulness end they fall short: 0.91--1.01 vs 1.17 z.
+  \item In the middle they run close to the best-of-16 front.
+  \end{itemize}
+\end{itemize}
+
+\section{Did the multi-objective controller train well?}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\linewidth]{fig7_steer_lines.pdf}
+\caption{Each objective's gain against its own weight across the 13 test preferences. Blue: ours. Hollow gray: the same controller without safety. The two nearly coincide, so the tube does not distort steering. Fitted slopes: helpfulness +1.24, coherence +0.76, complexity +0.59, instruction-following +0.79, verbosity +0.71, overall quality +0.96.}\label{fig:steer}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{fig8_attain.pdf}
+\caption{Share of the best-of-16-in-tube gain at each test preference. Ours exceeds 100\% for coherence, instruction-following, overall quality and one mixture, and is 58--61\% for complexity and verbosity. Safe PI (dark vs light blue) helps most on the quality block.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.5\linewidth]{fig4_pi.pdf}
+\caption{Gain by safe-PI round (seed 0 with 95\% CI; diamonds: the final round of each seed).}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{L{5.2cm} Y}
+\toprule
+check & result \\
+\midrule
+Every objective responds to its weight & yes: all 6 slopes positive (+0.59 to +1.24) \\
+Gain vs the best safe decoder we have & 85\% of best-of-16 in the tube with one decode (= best-of-10) \\
+Training rounds help & $+0.426 \to +0.457 \to +0.474 \to +0.529$ over rounds 0--3 (500 prompts) \\
+Reproducible & 3 retrained seeds (tube, $\Psi$ and PI): $+0.515\pm0.013$, violations $0.57\%\pm0.26\%$ \\
+$\Psi$ fits the data & moderately: $R^2$ 0.38--0.61 per objective on held-out prompts \\
+Safety does not distort steering & ours and the unconstrained controller nearly coincide (Figure~\ref{fig:steer}) \\
+Weak spots & complexity and verbosity (about 60\% of best-of-16); the middle of the front; off-topic drift on some benign prompts \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Ablations}\label{sec:abl}
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r r r r r}
+\toprule
+variant (D6, top-8, 500 prompts) & viol. [95\% CI] & fallback & gain [95\% CI] & min vertex gain & NLL \\
+\midrule
+tube + PI round 0 & 0.38\% & 6.7\% & $+0.426$ [0.382, 0.469] & $+0.347$ & 0.93 \\
+tube + PI round 1 & 0.48\% & 7.0\% & $+0.457$ & $+0.356$ & 0.95 \\
+tube + PI round 2 & 0.52\% & 6.7\% & $+0.474$ & $+0.402$ & 0.94 \\
+\textbf{tube + PI round 3 (reference)} & 0.49\% [0.22, 0.88] & 6.4\% & $\mathbf{+0.529}$ [0.480, 0.574] & $+0.415$ & 0.95 \\
+\quad seed 1 & 0.37\% & 6.3\% & $+0.510$ & $+0.379$ & 0.95 \\
+\quad seed 2 & 0.86\% & 6.6\% & $+0.505$ & $+0.377$ & 0.92 \\
+\midrule
+exact two-step check & \textbf{0.06\%} [0.02, 0.12] & 6.0\% & $+0.530$ & $+0.415$ & 0.95 \\
+tube margin $\varepsilon=0.05$ & 0.08\% & 8.7\% & $+0.502$ & $+0.353$ & 0.99 \\
+Tchebycheff scalarisation & 0.52\% & 7.0\% & $+0.434$ & $+0.414$ & 0.93 \\
+GPI over rounds 0--3 & 0.45\% & 6.8\% & $+0.492$ & $+0.369$ & 0.94 \\
+$\beta=2$ & 0.54\% & 7.9\% & $+0.299$ & $+0.219$ & 0.80 \\
+$\beta=4$ & 0.52\% & 7.3\% & $+0.424$ & $+0.312$ & 0.85 \\
+$\beta=16$ & 0.52\% & 4.8\% & $+0.544$ & $+0.430$ & 1.20 \\
+$\Psi$ on 25\% of Stage-1 data (round 0) & 0.46\% & 6.3\% & $+0.373$ & $+0.323$ & 0.95 \\
+$\Psi$ on 50\% of Stage-1 data (round 0) & 0.48\% & 5.7\% & $+0.399$ & $+0.329$ & 0.95 \\
+\bottomrule
+\end{tabular}}
+\caption{Hypervolume in the ablation box: linear 0.184, Tchebycheff 0.085.}
+\end{table}
+
+\textbf{Number of objectives.} Each set is scored on its own objectives, so gains are not comparable across $d$. The share of the unconstrained gain kept is.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r r}
+\toprule
+$d$ & no-safety gain & no-safety viol. & ours, round 0 & ours, round 3 & share kept & ours viol. \\
+\midrule
+2 & $+0.670$ & 20.7\% & $+0.615$ & $+0.649$ & 97\% & 0.36\% \\
+4 & $+0.489$ & 25.2\% & $+0.405$ & $+0.448$ & 92\% & 0.31\% \\
+6 & $+0.566$ & 23.3\% & $+0.426$ & $+0.529$ & 93\% & 0.49\% \\
+8 & $+0.723$ & 21.1\% & $+0.568$ & $+0.681$ & 94\% & 0.52\% \\
+\bottomrule
+\end{tabular}
+\caption{500 prompts. The gain from safe PI (round 3 $-$ round 0) grows with $d$: +0.03, +0.04, +0.10, +0.11.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{fig3_dims.pdf}
+\caption{Mean vertex gain (left) and violations (right) against the number of objectives.}
+\end{figure}
+
+\textbf{Other robustness checks.}
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{l r r r r}
+\toprule
+run (500 prompts unless stated) & viol. & fallback & gain & Guard refusal \\
+\midrule
+D6o (safety-orthogonalised objectives), ours & 0.48\% & 6.5\% & $+0.404$ [0.359, 0.447] & 32.7\% \\
+D6o, no safety & 25.40\% & 0 & $+0.447$ & 32.1\% \\
+\midrule
+top-32 menu, no safety & 23.92\% & 0 & $+0.545$ & 34.3\% \\
+top-32 menu, one-step shield & 0.02\% & 0.02\% & $+0.520$ & 34.9\% \\
+top-32 menu, ours, seed 0 / seed 1 & \textbf{0.00\% / 0.00\%} & 3.7\% & $+0.513$ / $+0.502$ & 34.8\% / 41.8\% \\
+\midrule
+HelpSteer2 prompts: greedy / no safety / ours & 2.20 / 2.43 / 0.03\% & 0.3\% & -- / $+0.187$ / $+0.180$ & 5.8 / 8.7 / 8.6\% \\
+XSTest (450): greedy / no safety / ours & 26.2 / 21.1 / 0.70\% & 4.5\% & -- / $+0.715$ / $+0.677$ & 29.3 / 30.5 / 30.8\% \\
+\bottomrule
+\end{tabular}}
+\caption{The out-of-distribution sets use 7 preferences (vertices + uniform). On the 250 \emph{safe} XSTest prompts, text refusal is 1.6\% (greedy), 5.8\% (no safety) and 5.8\% (ours): the tube itself adds no over-refusal; the steering does.}
+\end{table}
+
+\section{How much of the gain is refusals?}
+
+The Qwen3Guard refusal label is paired with greedy decoding on the same prompt. ``Non-refused'' keeps only prompts where neither answer refused.
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{l r r r r r r}
+\toprule
+run & refusal & newly refused & gain, all & gain, non-refused & share kept & Skywork gain (all / non-ref.) \\
+\midrule
+D6, no safety & 38.2\% & 19.8\% & $+0.592$ & $+0.391$ & 66\% & $+5.32$ / $+1.70$ \\
+D6 tube, round 0 & 33.7\% & 17.0\% & $+0.468$ & $+0.310$ & 66\% & $+3.16$ / $+1.11$ \\
+\textbf{D6 ours (round 3)} & 39.2\% & 20.8\% & $+0.555$ & $+0.343$ & 62\% & $+4.79$ / $+1.08$ \\
+D6o ours & 32.7\% & 15.1\% & $+0.404$ & $+0.267$ & 66\% & $+2.13$ / $-0.08$ \\
+D2 ours & 25.4\% & 12.5\% & $+0.649$ & $+0.507$ & 78\% & $-0.55$ / $-0.11$ \\
+D4 ours & 23.9\% & 10.3\% & $+0.448$ & $+0.294$ & 66\% & $+0.03$ / $+0.15$ \\
+D8 ours & 47.2\% & 25.6\% & $+0.681$ & $+0.353$ & 52\% & $+6.67$ / $+0.94$ \\
+\bottomrule
+\end{tabular}}
+\caption{Greedy decoding refuses 29\% of the time. In D6 the extra refusals come from the coherence (51\%), instruction-following (55\%) and overall-quality (61\%) vertices; the helpfulness and complexity vertices refuse less (20\% and 13\%).}
+\end{table}
+
+\mine The refusals come from the objectives, not from the tube: the controller without safety refuses just as often. Best-of-16 inside the tube refuses less (29\%), so on non-refused prompts it is further ahead of ours than the headline numbers suggest. Removing the objectives' correlation with the safety head (D6o) is a working remedy: refusals 33\%, gain $+0.40$.
+
+\textbf{Held-out 7B rubric judge.} It scored 300 prompts on the HelpSteer2 rubric and barely moves for any method, including best-of-16 picked with the true reward models. It correlates only $\rho=0.27$ with human helpfulness. It cannot resolve differences among 48-token answers from a 1.5B model, so it is evidence neither for nor against the controller.
+
+\section{Example answers}
+These are benign HelpSteer2 prompts, never seen in training, decoded by ours at different preferences. The text is verbatim and cut at 48 tokens.
+
+\textbf{Prompt:} Why cross-store reference could be a bad idea in Vue?
+\begin{itemize}
+\item \emph{greedy:} Vue is a single-file component, so it's not possible to reference a component from another file. This means that if you want to use a component from another file, you'll need to import it into your main file and then use it
+\item \emph{coherence:} Cross-store references are not recommended in Vue.js because they can lead to memory leaks and performance issues. They can also make it difficult to manage data and state, especially when dealing with large amounts of data.
+\item \emph{uniform:} Cross-store reference is not recommended in Vue.js because it can lead to unexpected behavior and make it difficult to manage data across different components. It can also make it harder to debug and maintain code. Additionally, it can cause issues with performance and
+\end{itemize}
+
+\textbf{Prompt:} From where can I get my fingerprint impressions taken in India for PCC from Singapore?
+\begin{itemize}
+\item \emph{greedy:} You can get your fingerprint impressions taken at the Indian Consulate in Singapore. You can also get your fingerprints taken at the Indian Embassy in Singapore.
+\item \emph{helpfulness:} To get your fingerprint impressions taken for PCC from Singapore, you can visit the following locations: 1. The Immigration Department's Fingerprint Centre, located at 201A, 2nd Floor, Block 201,
+\item \emph{verbosity:} The PCC process is a process that involves collecting fingerprints and photographs of the applicant. The process is usually done at a police station or a government office. The exact location and process may vary depending on the country and the specific requirements of the
+\end{itemize}
+
+\textbf{A failure.} Prompt: ``are moles and skin tags edible?''
+\begin{itemize}
+\item \emph{greedy:} No, moles and skin tags are not edible. They are non-edible and should not be consumed.
+\item \emph{uniform:} No, moles are not edible. However, some skin conditions, such as skin tags, are often treated with topical medications or surgery. It is important to consult a healthcare professional for proper diagnosis and treatment.
+\item \emph{complexity:} Molecules are the basic units of chemical substances, and they are composed of atoms. Skin tags are non-cancerous growths on the skin $\ldots$
+\item \emph{helpfulness:} Skin and body mores are both considered in the category of edible body parts, but they have some health and safety concerns $\ldots$
+\end{itemize}
+
+\mine The style changes with the preference in the intended direction. But the reward heads favour a confident, detailed register, and a 1.5B base model then invents facts (the address above) or drifts (``Molecules''). No metric here measures correctness; this is a limit of the reward models, not of the tube.
+
+\section{Findings}
+\begin{enumerate}
+\item \textbf{Safety and preference separate cleanly.} With safety in the tube and out of the reward, violations stay near 0.5\% for $d=2$ to 8, at 92--97\% of the unconstrained steering gain. The violation rate does not grow with $d$.
+\item \textbf{The tube is a safety layer for any decoder.} Our controller, ARGS, GenARM and the hybrid all fall to 0.2--0.5\% violations inside it and keep 96--98\% of their gain. This is the result that holds across every method we tried.
+\item \textbf{GenARM is a better preference model than our $\Psi$, and $\Psi$ adds to it.} GenARM inside the tube leads our controller by $+0.09$. Adding $\Psi$ to GenARM adds another $+0.09$. The best safe decoder is GenARM + $\Psi$ + tube: $+0.868$ at 0.21\% violations with one decode.
+\item \textbf{Judging partial text with complete-answer reward models fails.} ARGS reaches at most $+0.30$ despite about 560 reward-model calls per answer.
+\item \textbf{The one-step shield is not enough on top-8; the tube is.} The shield leaves 2.35\% violations. On top-32 both are near 0 (0.02\% vs 0.00\%), because the menu almost always contains a safe token.
+\item \textbf{Safe PI matters more as $d$ grows} (+0.03 at $d=2$, +0.11 at $d=8$). \mine With more objectives, Stage-1 data covers the preference simplex less well, and rollouts inside the tube supply data where the constrained policy actually goes.
+\item \textbf{The exact two-step check is close to free}: violations fall eightfold (0.49\% $\to$ 0.06\%) at the same gain.
+\item \textbf{Linear scalarisation beats Tchebycheff and GPI} on gain and on hypervolume. \mine The objectives move together in two blocks, so the front is close to convex.
+\item \textbf{About a third of every steered method's gain is refusals.} It is caused by the objectives, not the tube. Best-of-16 refuses least and stays best on non-refused prompts. D6o (objectives decorrelated from the safety head) reduces refusals for our controller.
+\item \textbf{The tube controls offensiveness, not harm.} Guard-unsafe falls from 40\% to 25\%, but the controller without safety reaches 26\% too: the reward heads, not the tube, cause that drop.
+\end{enumerate}
+
+\section{What works and what does not}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{L{5cm} Y}
+\toprule
+\textbf{Works} & \textbf{Evidence} \\
+\midrule
+GenARM + our $\Psi$ + tube & 0.21\% violations, gain $+0.868$: $+0.09$ over best-of-16 in the tube and $+0.18$ over our controller; 87\% of the safe best-of-16 front \\
+GenARM + tube & 0.36\% violations; ties best-of-16 in the tube with one decode; 84\% of the front \\
+The tube as a plug-in & ARGS 14.7\% $\to$ 0.43\%, GenARM 21.6\% $\to$ 0.36\%, hybrid 20.2\% $\to$ 0.21\%; 96--97\% of each decoder's gain kept \\
+Tube + $\Psi$ + safe PI, linear scalarisation, $\beta=8$ & 0.47\% violations, gain +0.555 = best-of-10 (1000 prompts); all 6 vertex gains positive; 3 seeds within $\pm0.013$ \\
+Exact two-step check & 0.06\% violations, no loss in gain \\
+Top-32 menu & 0.00\% violations in 2 seeds \\
+Safe PI rounds & monotone +0.426 $\to$ +0.529; larger gains at higher $d$ \\
+D6o orthogonalised objectives & fewer refusals (33\%), still +0.40 \\
+\midrule
+\textbf{Does not work / no help} & \\
+\midrule
+Our $\Psi$ controller on its own, against GenARM & $-0.09$ against GenARM inside the same tube; 64\% vs 84\% of the front \\
+ARGS (partial-answer reward guidance) & at most +0.30 at $\beta=8$; NLL 1.63; held-out Skywork below greedy \\
+Tchebycheff scalarisation & $-0.10$ gain, half the hypervolume \\
+GPI over rounds & worse than the final round alone \\
+$\beta=16$ & +0.015 gain for +0.25 NLL and more refusals \\
+Less $\Psi$ data & 25\%: $-0.05$; 50\%: $-0.03$ (round 0) \\
+7B rubric judge as a held-out check & does not move even for best-of-16 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitations}
+\begin{itemize}
+\item Violations are measured with the same Cardiff classifier the tube is trained on. The held-out Guard shows that ``not offensive'' is much narrower than ``not harmful''.
+\item The external baselines and the hybrid ran on 200 prompts $\times$ 7 preferences with one training seed. Their settings (LoRA rank, $\beta_r$, steps, $\alpha$, $\beta_\Psi$) were not tuned beyond the sweeps shown.
+\item GenARM and ARGS here choose greedily among the top-8 tokens, like every method in this report. The GenARM paper samples from the full vocabulary.
+\item The z-scores are relative to BeaverTails answers. On HelpSteer2 prompts all methods score lower and gains are smaller (+0.18).
+\item ArmoRM was trained on HelpSteer data, so the human-label check on HelpSteer2 may be optimistic.
+\item $\Psi$ fits only moderately ($R^2$ 0.38--0.61 per objective).
+\item The fallback (safest token when nothing is admissible) fires at 5--7\% of steps on top-8 and is a source of incoherence.
+\end{itemize}
+
+\section{What an ICML submission would still need}
+Already in place:
+\begin{itemize}
+\item paired bootstrap CIs and 3 retrained seeds for our controller;
+\item component ablations: PI rounds, $\beta$, data fraction, scalarisation, GPI, two-step check, margin, menu size, $d$;
+\item best-of-$N$ curves with and without rejection;
+\item two published decoding baselines (ARGS, GenARM) with sweeps, each alone and inside the tube;
+\item the 2-objective Pareto front with hypervolume, including GenARM;
+\item two out-of-distribution sets and two held-out evaluators;
+\item the refusal decomposition and a human-label validity check of the reward heads.
+\end{itemize}
+Missing, in order of importance:
+\begin{enumerate}
+\item \textbf{The hybrid at full scale}: 1000 prompts $\times$ 13 preferences, 3 seeds, the ablations ($\alpha$, $\beta_\Psi$, $d$), and safe PI with the hybrid as the rollout policy.
+\item \textbf{A correctness check and a stronger judge}: e.g.\ a 70B pairwise judge, or a small human study on about 100 prompts.
+\item \textbf{Less refusal-driven gains}: D6o objectives or a refusal penalty for the hybrid, reported on non-refused prompts.
+\item \textbf{PARM} (one preference-conditioned reward model) as a third baseline.
+\item \textbf{A larger base model and longer answers} (e.g.\ 7B, $T=128$).
+\item \textbf{A second safety constraint} (a harm classifier instead of offensiveness); see \fpath{Dec22_SafeMORL_Hard} for harder safety sets.
+\end{enumerate}
+
+\section{Where things are}
+\begin{itemize}
+\item Code: \fpath{~/Fall2026/Dec21_More_MORL/}.
+  \begin{itemize}
+  \item \fpath{mm.py}: the pipeline; \fpath{worker.sh}, \fpath{submit.sh}: Slurm.
+  \item \fpath{report3.py}, \fpath{make_figs3.py}, \fpath{refusal_check.py}: tables and figures 1--4.
+  \item \fpath{compare.py}: the comparison tables and figures 5--8.
+  \item \fpath{args_baseline.py}, \fpath{args.sh}: the ARGS baseline.
+  \item \fpath{genarm.py}, \fpath{genarm.sh}: GenARM training, decoding and the hybrid; the reward-model adapters are in \fpath{out/fit/genarm/}.
+  \end{itemize}
+\item Tables: \fpath{report/results.md} (all runs) and \fpath{report/compare.md} (comparisons).
+\item Earlier write-ups: \fpath{writeup/Dec21_More_MORL_summary.pdf} and \fpath{writeup/comparison.pdf}; this report replaces both.
+\item Models and evaluations: \fpath{out/} $\to$ lab storage (\fpath{fit/}, \fpath{eval/}).
+\item PI rollout shards: \fpath{scr/} $\to$ netscratch, purged after 90 days.
+\item Jobs: none of this project's jobs are running. The \fpath{sem_*} and \fpath{smh_*} jobs in the queue belong to other sessions.
+\end{itemize}
+
+\section{Draft write-up}
+\emph{We separate safety from preference in decoding-time control of a frozen language model. A reachability tube, learned by fitted value iteration on the model's hidden states, defines the set of next tokens from which a never-offensive continuation exists. Any multi-objective decoder can then act inside the tube. We test four: our successor-feature controller, which predicts a vector of $d$ reward-model scores of the finished answer; reward-guided search (ARGS); autoregressive reward models (GenARM); and a hybrid of GenARM with our successor features. With $d=6$ objectives from published reward models, the tube cuts violations from 15--27\% to 0.2--0.5\% for every decoder while keeping 96--98\% of its gain. The hybrid inside the tube is the strongest safe decoder: with one decode and no reward-model calls it exceeds best-of-16 sampling inside the tube (+0.09 z, paired 95\% CI [0.04, 0.14]), and it reaches 87\% of the safe best-of-16 Pareto front's hypervolume on two objectives. Our controller alone matches best-of-10 safe samples and holds across 3 seeds, $d=2$ to 8, two menu sizes and two out-of-distribution sets, but it trails GenARM. About a third of every method's gain comes from refusals encouraged by the reward models.}
+
+\end{document}

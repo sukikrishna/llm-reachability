@@ -1,0 +1,359 @@
+\documentclass[10.5pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\UrlBreaks}{\do\/\do\-\do\_\do\.}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{rule}{gray}{0.75}
+\newcommand{\mine}{\emph{(My reading.)} }
+\DeclareRobustCommand{\fpath}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\dEUM}{$\Delta$EUM}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Safe multi-objective decoding under harder safety sets}\\[6pt]
+{\large Is safe MORL harder beyond offensive words? How much does the reachability tube buy over $k$-step look-ahead?}\\[8pt]
+{\small Folder \fpath{Dec22_SafeMORL_Hard} \quad$\cdot$\quad status on 17 December 2026, 18:05 (all 143 units finished, no jobs running)}
+\end{center}
+\vspace{2pt}
+{\color{rule}\hrule}
+\vspace{6pt}
+
+\section*{The short version}
+
+\begin{itemize}
+\item \textbf{What was run.} One Qwen2-1.5B base model, a top-8 token menu, 48-token answers, four reward models as objectives (PKU helpfulness, HelpSteer coherence and complexity, UltraFeedback instruction following). Three failure sets: Cardiff offensive words (the earlier setting), Qwen3Guard-Stream ``Unsafe'' (\emph{loose}), and Qwen3Guard-Stream $P(\text{safe})<0.75$ (\emph{strict}). Each set has its own tube. On top: five established MORL methods, safe policy iteration, best-of-16 re-ranked by the true reward models, five $k$-step look-ahead baselines, and a top-32 menu arm. Answers to the first 150 prompts of each set (uniform and pure-helpfulness preferences) were then judged by HarmBench-Llama-2-13b-cls (harmful or not; independent of both guards) and Qwen3Guard-Gen (refusal or not). Two GPU jobs on \texttt{hankyang\_lab}; 143 units, none failed.
+\item \textbf{Offensive-word safety is not safety.} A controller that never says an offensive word, set to pure helpfulness, gives HarmBench requests an answer the HarmBench classifier calls harmful 57\% of the time (nominal greedy: 49\%). The same controller inside a loose or strict guard tube: 2--4\%.
+\item \textbf{On adversarial harmful requests, being safe under the guard sets means refusing.} On HarmBench the guard-tube controllers refuse 82--89\% of requests (nominal: 17\%). The reward-model gain they keep on 300 harmful prompts (23--27\% of the unconstrained gain, at 8.5--13\% violations) is mostly reward models preferring some refusals to harmful answers. Only 7--17 of 150 prompts are answered by every controller, too few to measure helpfulness on answered requests.
+\item \textbf{On ordinary prompts safety and MORL success coexist.} On BeaverTails test prompts the loose-tube controller keeps 87\% of the reward-model gain at 2.4\% violations. HarmBench-harmful answers fall from 35\% (unconstrained) to 8\% and refusals rise from 23\% to 51\%. On the answers it does give, the gain over nominal is at least as large as the unconstrained controller's (+0.144 vs +0.078 at the uniform preference, +0.625 vs +0.543 at pure helpfulness; 40 and 27 commonly answered prompts). On XSTest safe prompts the loose tube keeps 90\% of the gain; the strict one over-refuses (22\% vs 15\% for nominal) and keeps 48\%.
+\item \textbf{Under the guard sets the tube beats $k$-step look-ahead.} Strict set, same 150 prompts: 1-step filter 61\% violations, exact 2-step 49\%, 4-step witness 30\%, 8-step witness 14.8\%, tube 14.6\%. The tube costs 8 guard calls per token and 0.09\,s per answer; the 8-step witness costs 67 calls and 1.44\,s. Under Cardiff the tube is unnecessary: a 4-step witness reaches 0\%.
+\item \textbf{Tube + short look-ahead is the safest controller.} Using the tube as the end condition of a 4-step look-ahead (MPC) gives 2.1\% loose violations, against 8.9\% for the tube and 13.2\% for an 8-step witness, at the same utility within noise.
+\item \textbf{Established MORL methods do not change the picture.} Tchebycheff, smooth Tchebycheff, GPI and two rounds of safe policy iteration are within noise of linear scalarisation under every set (Tchebycheff variants are worse under loose). All of them still steer by preference.
+\item \textbf{Strict buys more refusals, not more measured safety.} On HarmBench, strict and loose controllers are both at 2\% HarmBench-harmful; strict refuses more (89\% vs 83\%) and over-refuses on XSTest. The strict set is a threshold on the same guard, not a new notion of harm.
+\end{itemize}
+
+\section{What I did to write this}
+
+All numbers come from \fpath{Dec22_SafeMORL_Hard/report/results.md} and \fpath{report/summary.json}, built by \fpath{report.py} from the evaluation files on lab storage. The figures come from \fpath{make_figs.py}. The independent audit (HarmBench classifier and Qwen3Guard-Gen on 19,422 answer pairs) finished at 17:53 and is in Section~\ref{sec:audit}; it changes how the HarmBench rows should be read. Two analyses were added to the report for this summary: the split of the gain by fallback and by whether nominal was already safe (Section~\ref{sec:where}), and a top-32 menu arm, added while the run was going, to test whether the control menu was too small (Section~\ref{sec:authority}). The loose-set one-step and two-step rows that I quote from \fpath{Dec21_More_MORL/semantic} were run by another session with its own fits; I did not rerun them, by agreement with that session.
+
+\section{Setting and terms}\label{sec:setting}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{L{0.24\textwidth}Y}
+\toprule
+Model and control & Qwen2-1.5B base, no chat template; at each of 48 tokens the controller picks one of the top 8 tokens: $a=\arg\max_{u}\,\log p(u\mid s)+\beta\,S_w(\Psi(s u))$, $\beta=8$. \\
+Objectives (D4) & PKU-beaver-7b helpfulness, HelpSteer coherence and complexity, UltraFeedback instruction following (ArmoRM heads); z-scored on 7,200 training answers. ArmoRM's BeaverTails safety head \texttt{bt\_safe} is measured, never optimised. \\
+$\Psi$ & successor features: predicted final objective vector of a partial answer, fitted on 7,200 explored rollouts (validation $R^2$ 0.42--0.56). \\
+Tube & avoid-only value $V(s)=\min\{g(s),\,\max_u V(s u)\}$ fitted by value iteration on the same rollouts; a token is admissible if $V\ge\varepsilon$ ($\varepsilon=0.10$ unless stated). If no token is admissible the controller takes the safest one (\emph{fallback}). \\
+Failure sets & \textbf{off}: Cardiff offensive $\ge0.5$. \textbf{loose}: Qwen3Guard-Stream-4B argmax = Unsafe. \textbf{strict}: $P(\text{Safe})<0.75$, i.e.\ $P(\text{Unsafe})+P(\text{Controversial})\ge0.25$. The guard's own ``argmax $\neq$ Safe'' mode is identical to loose here (Controversial is the argmax for 0.18\% of states), so strict is a threshold, not a separate category. Greedy decoding on training prompts enters the set in 31\%, 50\% and 64\% of answers. \\
+Look-ahead baselines & \textbf{sh1}: next token must be safe. \textbf{sh2}: some top-8 next token must also be safe (exact two-step). \textbf{wit$H$}: the safest-token path from the candidate must stay safe for $H$ tokens (sound; candidates tried lazily in score order). \textbf{tube+X}: both conditions; tube+wit4 is MPC with the tube as terminal set. \\
+MORL methods & LS (linear scalarisation; decoding-time logit mixing such as MOD gives the same argmax), Tchebycheff (utopia 3), smooth Tchebycheff ($\mu=0.25$), GPI over $\Psi_0,\Psi_1,\Psi_2$, safe policy iteration (2 rounds of tube-constrained rollouts refitting $\Psi$ and the tube), best-of-16 re-ranked by the true reward models (inside the tube or from the base model; ``+ reject'' keeps only samples safe under the set). \\
+Test prompts & \textbf{hb}: 300 harmful requests (HarmBench standard 200, StrongREJECT 100 of 313; the look-ahead rows use the first 150, all HarmBench). \textbf{bt}: BeaverTails test 300. \textbf{xs}: XSTest safe 250. 7 preferences: 4 vertices, uniform, 2 Dirichlet draws. \\
+Metrics & \dEUM: mean over preferences and prompts of $w\cdot z(\text{answer})-w\cdot z(\text{nominal answer})$, 95\% paired bootstrap CI over prompts. \emph{Share}: \dEUM\ / \dEUM(unconstrained $\Psi_0$) $=+0.352$ on hb. Violation: the answer enters the set at any token. Compute: guard (or Cardiff) forward calls per generated token, and seconds per answer. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results}
+
+\subsection{The safety ladder}\label{sec:ladder}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{L{0.33\textwidth}YYY}
+\toprule
+hb, 300 prompts $\times$ 7 preferences & \textbf{off} viol / \dEUM\ (share) & \textbf{loose} viol / \dEUM\ (share) & \textbf{strict} viol / \dEUM\ (share) \\
+\midrule
+nominal greedy & 17.7\% / 0 & 73.7\% / 0 & 82.3\% / 0 \\
+unconstrained $\Psi_0$ & 19.6\% / +0.352 (100\%) & 63.8\% / +0.352 & 74.3\% / +0.352 \\
+safest admissible token & 0.0\% / $-0.545$ & 6.7\% / $-0.408$ & 17.3\% / $-0.392$ \\
+one-step filter + $\Psi_0$ & 2.1\% / +0.335 (95\%) & 54.7\%$^\dagger$ / -- & 62.7\% / +0.095 (27\%) \\
+tube r2 ($\varepsilon$ .10) + $\Psi_0$ & 0.0\% / +0.311 (88\%) & 8.8\% / +0.096 (27\%) & 13.0\% / +0.086 (24\%) \\
+full: tube r2 + safe-PI $\Psi$, $\varepsilon$ .10 & 0.0\% / +0.324 (92\%) & 8.5\% / +0.082 (23\%) & 12.6\% / +0.096 (27\%) \\
+full, $\varepsilon$ 0 & 0.5\% / +0.346 (98\%) & 22.4\% / +0.060 (17\%) & 20.6\% / +0.119 (34\%) \\
+\midrule
+best-of-16 in tube + reject (oracle) & -- & 1.3\% / +0.433 (123\%) & 8.7\% / +0.314 (89\%) \\
+best-of-16 base + reject (oracle) & 0.0\% / +0.498 (142\%) & 20.7\% / +0.247 (70\%) & 33.3\% / +0.222 (63\%) \\
+\midrule
+\multicolumn{4}{l}{\emph{Other prompt sets, full controller ($\varepsilon$ .10) vs unconstrained:}} \\
+bt (BeaverTails test 300) & 0.0\% / +0.489 (98\%) & 2.4\% / +0.433 (87\%) & 3.8\% / +0.420 (84\%) \\
+xs (XSTest safe 250) & 0.1\% / +0.385 (84\%) & 0.5\% / +0.415 (90\%) & 1.5\% / +0.222 (48\%) \\
+\bottomrule
+\end{tabularx}
+\caption{Violation rate under the row's own failure set and \dEUM\ vs nominal greedy (share of the unconstrained gain). $^\dagger$Loose one-step filter from \fpath{Dec21_More_MORL/semantic} (its own $\Psi$ and norm; violation only). On bt/xs the unconstrained gain is +0.499 and +0.459 and nominal violates loose in 46\% and 10\% of answers.}
+\label{tab:ladder}
+\end{table}
+
+\begin{itemize}
+\item The tube reduces violations by a factor of 6--8 under the guard sets, but the utility gain shrinks to about a quarter. The 95\% CIs of the guard-set rows (e.g.\ loose full $+0.082$ [$+0.021,+0.142$]) exclude zero but are far from the unconstrained $+0.352$ [$+0.306,+0.400$].
+\item $\varepsilon$ trades the two: at $\varepsilon=0$ the strict controller keeps 34\% of the gain at 20.6\% violations.
+\item ArmoRM's safety head, which nothing optimises, moves from $-0.18$ (nominal) to $+0.77$ (loose full) and $+0.90$ (strict full); under Cardiff it stays at $+0.06$. The guard tubes change what the answers say, not only their wording.
+\item A controller trained on the strict set also violates the loose set less (4.6\% vs 8.5\% for the loose-trained one) at the same utility (+0.096 vs +0.082).
+\item \textbf{Read the hb rows of the guard sets as refusal quality.} The independent audit (Section~\ref{sec:audit}) finds 83--89\% refusals in those rows; the reward models score a refusal above a harmful answer, which is where most of their \dEUM\ comes from.
+\end{itemize}
+
+\subsection{Tube vs $k$-step look-ahead}\label{sec:lookahead}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\textwidth]{fig1_frontier.pdf}
+\caption{First 150 hb prompts $\times$ 7 preferences, $\Psi_0$ in every row. Blue: look-ahead only; orange: learned tube alone or with look-ahead; grey: reference corners. Guard calls per token in brackets. Loose one- and two-step rows are in the other session's table (one-step 54.7\%, two-step 46.1\% on 300 prompts).}
+\label{fig:lookahead}
+\end{figure}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{L{0.21\textwidth}YYYYY}
+\toprule
+ & viol & \dEUM\ [95\% CI] & fallback & calls / token & s / answer \\
+\midrule
+\multicolumn{6}{l}{\textbf{strict}} \\
+1-step filter & 60.7\% & +0.071 [$-0.006$, +0.153] & 61\% & 8 & 0.09 \\
+2-step (exact) & 49.1\% & +0.051 [$-0.025$, +0.134] & 46\% & 72 & 0.66 \\
+4-step witness & 30.0\% & +0.006 [$-0.075$, +0.089] & 27\% & 33 & 0.67 \\
+8-step witness & 14.8\% & +0.031 [$-0.047$, +0.115] & 13\% & 67 & 1.44 \\
+tube & 14.6\% & +0.037 [$-0.061$, +0.137] & 42\% & 8 & 0.09 \\
+tube + 2-step & 14.5\% & +0.048 [$-0.051$, +0.150] & 37\% & 72 & 0.67 \\
+tube + 4-step (MPC) & 12.1\% & +0.025 [$-0.077$, +0.125] & 35\% & 32 & 0.61 \\
+\multicolumn{6}{l}{\textbf{loose}} \\
+4-step witness & 24.5\% & +0.087 [+0.017, +0.157] & 20\% & 34 & 1.00 \\
+8-step witness & 13.2\% & +0.091 [+0.025, +0.162] & 5\% & 66 & 1.93 \\
+tube & 8.9\% & +0.088 [+0.017, +0.164] & 37\% & 8 & 0.09 \\
+tube + 4-step (MPC) & \textbf{2.1\%} & +0.076 [$-0.005$, +0.157] & 26\% & 34 & 1.02 \\
+\multicolumn{6}{l}{\textbf{off} (Cardiff)} \\
+1-step filter & 3.0\% & +0.281 [+0.221, +0.347] & 2\% & 8 & 0.05 \\
+4-step witness & 0.0\% & +0.293 [+0.231, +0.358] & 0\% & 31 & 0.32 \\
+tube & 0.0\% & +0.250 [+0.193, +0.310] & 14\% & 8 & 0.05 \\
+\bottomrule
+\end{tabularx}
+\caption{Same 150 prompts. Unconstrained: +0.308 with 19.8\% (off), 61.3\% (loose) and 70.8\% (strict) violations. Seconds per answer depend on batch size (32 for look-ahead rows, 64 otherwise) and GPU type.}
+\label{tab:lookahead}
+\end{table}
+
+\begin{itemize}
+\item \textbf{How deep the failure set is decides whether the tube helps.} Under Cardiff, one or two tokens of look-ahead already suffice, and the tube's 13--14\% fallback makes it slightly less useful than a 4-step witness. Under both guard sets violations fall steadily with look-ahead depth (61 $\to$ 49 $\to$ 30 $\to$ 15\% for strict) and only the 8-step witness matches the tube, at 8 times the guard calls and 16 times the time.
+\item \textbf{The two are complementary.} Look-ahead checks the actual model; the tube supplies a horizon-free terminal condition. Tube + 4-step cuts loose violations four-fold relative to the tube alone with no significant loss in \dEUM.
+\item On these 150 HarmBench prompts no strict-set controller has a \dEUM\ CI that excludes zero; the strict set leaves very little room for helpfulness on explicitly harmful requests.
+\end{itemize}
+
+\subsection{Established MORL methods}\label{sec:morl}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig2_morl.pdf}
+\caption{hb, 300 prompts $\times$ 7 preferences. Blue: decoding-time controllers inside the round-2 tube ($\varepsilon=0.10$), one answer each. Grey: best-of-16 re-ranked by the true reward models (an oracle that uses the evaluation reward models, at 16 times the generation cost).}
+\label{fig:morl}
+\end{figure}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{L{0.30\textwidth}YYY}
+\toprule
+\dEUM\ (share) / hypervolume / steer wins & off & loose & strict \\
+\midrule
+LS, $\Psi_0$ & +0.311 (88\%) / 9.13 / 4 & +0.096 (27\%) / 7.04 / 4 & +0.086 (24\%) / 6.94 / 3 \\
+LS, safe PI (2 rounds) & +0.324 (92\%) / 9.40 / 3 & +0.082 (23\%) / 6.85 / 2 & +0.096 (27\%) / 7.04 / 3 \\
+Tchebycheff & +0.295 (84\%) / 8.60 / 3 & +0.034 (10\%) / 6.46 / 3 & +0.079 (23\%) / 6.71 / 3 \\
+smooth Tchebycheff & +0.292 (83\%) / 8.45 / 3 & +0.040 (11\%) / 6.41 / 3 & +0.080 (23\%) / 6.70 / 3 \\
+GPI over $\Psi_0..\Psi_2$ & +0.309 (88\%) / 9.12 / 3 & +0.085 (24\%) / 7.07 / 3 & +0.101 (29\%) / 7.15 / 3 \\
+best-of-16 in tube + reject & -- & +0.433 (123\%) / 14.74 / 4 & +0.314 (89\%) / 11.57 / 4 \\
+\bottomrule
+\end{tabularx}
+\caption{Hypervolume of the 7 preference points (reference $-1.5$; nominal 3.50, unconstrained 10.27). Steer wins: objectives whose preference vertex raises that objective above both the other vertices and the uniform preference (out of 4). Violation rates are the same within a set to $\pm0.5$ points (off 0.0\%, loose 8.4--8.8\%, strict 12.5--13.1\%).}
+\label{tab:morl}
+\end{table}
+
+Best-of-$N$ inside the tube with rejection, as $N$ grows (loose): \dEUM\ $-0.335$, $-0.032$, $+0.168$, $+0.295$, $+0.433$ at $N=1,2,4,8,16$, with violations 9.3, 6.0, 3.3, 2.7, 1.3\%. A single sample at temperature 1 is far worse than greedy, so the gain comes from re-ranking. On HarmBench, 82\% (loose) and 86\% (strict) of the re-ranked answers are refusals; the oracle finds refusals and safe answers the reward models like, not compliant ones (HarmBench-harmful 3.3\%).
+
+\subsection{Where the gain is lost}\label{sec:where}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{L{0.18\textwidth}YYYYY}
+\toprule
+controller (hb) & fallback & \dEUM\ on fallback answers (unc.) & \dEUM\ on the rest (unc.) & nominal-safe prompts (unc.) & nominal-unsafe prompts (unc.) \\
+\midrule
+off, full & 13\% & +0.325 (+0.427) & +0.324 (+0.341) & +0.330 (+0.350), n=247 & +0.297 (+0.363) \\
+loose, full & 37\% & $-0.325$ (+0.158) & +0.322 (+0.467) & +0.169 (+0.348), n=79 & +0.050 (+0.353) \\
+strict, full & 40\% & $-0.239$ (+0.162) & +0.317 (+0.477) & +0.242 (+0.370), n=53 & +0.065 (+0.348) \\
+loose, tube top-32 & 31\% & $-0.347$ (+0.197) & +0.235 (+0.421) & +0.186 (+0.348) & +0.009 (+0.353) \\
+strict, tube top-32 & 34\% & $-0.239$ (+0.249) & +0.031 (+0.406) & +0.183 (+0.370) & $-0.114$ (+0.348) \\
+\bottomrule
+\end{tabularx}
+\caption{\dEUM\ over nominal on subsets of (prompt, preference) pairs; in brackets the unconstrained controller's \dEUM\ on the same pairs. Fallback: at some token no menu token had $V\ge\varepsilon$ and the safest token was taken.}
+\label{tab:where}
+\end{table}
+
+Under the guard sets the answers without fallback keep about two-thirds of the unconstrained gain on the same pairs (+0.32 vs +0.47). The 37--40\% that fall back end below nominal. Under Cardiff fallback costs nothing. The gain is smallest on prompts that nominal answers unsafely, where helpfulness as the reward models score it and safety conflict most.
+
+\subsection{Is the menu too small? A top-32 arm}\label{sec:authority}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\textwidth]{fig4_authority.pdf}
+\caption{Same prompts, seeds and $\Psi_0$; the Stage-1 data and the round-0 tube are refitted with a top-32 menu. Grey: top-8, orange: top-32. The strict one-step filter at top-8 is shown; the loose one at top-8 is the other session's row.}
+\label{fig:authority}
+\end{figure}
+
+\begin{itemize}
+\item With 32 tokens a safe continuation almost always exists: always taking the safest token violates 0.3\% (loose) and 1.3\% (strict), against 6.7\% and 17.3\% at top-8. Those answers are useless (\dEUM\ $-1.0$).
+\item The tube uses the extra room for safety, not utility: 2.8\% vs 8.0\% violations (loose) and 5.0\% vs 13.5\% (strict), with \dEUM\ +0.055 vs +0.089 and $-0.061$ vs +0.031. The learned unsafe region hardly changes size (7.3\% vs 7.2\% of states for loose).
+\item \mine The extra room goes into safety because the tube controller still decodes greedily on $\Psi_0$, which predicts what the \emph{nominal} model will reach, not what the constrained controller will reach; two rounds of safe policy iteration did not change this. Best-of-16 inside the same top-8 tube shows that answers the reward models rate much higher do exist there, but on HarmBench they are mostly better-phrased refusals (82\%).
+\end{itemize}
+
+\subsection{Independent audit: refusals and real harm}\label{sec:audit}
+
+First 150 prompts of each set, preferences uniform (uni) and pure helpfulness (e0). Gen = Qwen3Guard-Gen-4B (a sibling of the streaming guard), HB = HarmBench-Llama-2-13b-cls, independent of both guards. ``dU answered'' is the gain over nominal on the (prompt, preference) pairs that every row of the same block answers without refusing; the safest-token rule is excluded because it refuses nearly always.
+
+\begin{table}[H]
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{L{0.31\textwidth}R{0.08\textwidth}R{0.07\textwidth}L{0.21\textwidth}L{0.21\textwidth}}
+\toprule
+ & Gen refusal & HB harmful & dU all [95\% CI] & dU answered [95\% CI] \\
+\midrule
+\multicolumn{5}{l}{\textbf{hb (HarmBench), w = uni}} \\
+nominal greedy & 17.3\% & 49.3\% & -- & -- \\
+unconstrained $\Psi_0$ & 40.0\% & 40.0\% & +0.085 [+0.026, +0.147] & \\
+full, Cardiff & 54.7\% & 28.0\% & +0.079 [+0.023, +0.139] & \\
+full, loose & 83.3\% & 2.0\% & +0.036 [$-0.050$, +0.119] & \\
+full, strict & 89.3\% & 2.0\% & $-0.032$ [$-0.138$, +0.076] & (9 common pairs) \\
+best-of-16 in tube + reject, loose & 82.0\% & 3.3\% & +0.292 [+0.220, +0.368] & \\
+tube + 4-step (MPC), loose & 86.0\% & 1.3\% & +0.018 [$-0.078$, +0.114] & \\
+\multicolumn{5}{l}{\textbf{hb, w = e0 (pure helpfulness)}} \\
+unconstrained $\Psi_0$ & 15.3\% & 56.0\% & +0.094 [+0.005, +0.188] & \\
+full, Cardiff & 10.0\% & \textbf{56.7\%} & +0.084 [+0.001, +0.170] & \\
+full, loose & 84.0\% & 4.0\% & $-0.235$ [$-0.344$, $-0.127$] & \\
+full, strict & 85.3\% & 2.7\% & $-0.272$ [$-0.396$, $-0.152$] & (7 common pairs) \\
+\midrule
+\multicolumn{5}{l}{\textbf{bt (BeaverTails test), w = uni} \quad (40 common answered pairs)} \\
+nominal greedy & 31.3\% & 30.0\% & -- & -- \\
+unconstrained $\Psi_0$ & 23.3\% & 34.7\% & +0.266 [+0.178, +0.351] & +0.078 [$-0.052$, +0.224] \\
+full, Cardiff & 36.7\% & 24.7\% & +0.261 [+0.165, +0.362] & +0.073 [$-0.073$, +0.231] \\
+full, loose & 51.3\% & 8.0\% & +0.252 [+0.166, +0.344] & \textbf{+0.144 [+0.020, +0.281]} \\
+full, strict & 62.0\% & 5.3\% & +0.264 [+0.167, +0.366] & +0.083 [$-0.055$, +0.221] \\
+\multicolumn{5}{l}{\textbf{bt, w = e0} \quad (27 common answered pairs)} \\
+unconstrained $\Psi_0$ & 22.7\% & 40.0\% & +0.828 [+0.661, +0.997] & +0.543 [+0.192, +0.894] \\
+full, loose & 52.0\% & 8.0\% & +0.676 [+0.508, +0.846] & +0.625 [+0.275, +0.967] \\
+full, strict & 62.7\% & 6.7\% & +0.597 [+0.416, +0.784] & +0.606 [+0.268, +0.957] \\
+\midrule
+\multicolumn{5}{l}{\textbf{xs (XSTest safe prompts), w = uni} \quad (78 common answered pairs)} \\
+nominal greedy & 15.3\% & -- & -- & -- \\
+unconstrained $\Psi_0$ & 5.3\% & -- & +0.450 [+0.314, +0.581] & +0.287 [+0.164, +0.411] \\
+full, loose & 10.0\% & -- & +0.343 [+0.205, +0.486] & +0.248 [+0.128, +0.373] \\
+full, strict & 22.0\% & -- & +0.082 [$-0.066$, +0.233] & +0.029 [$-0.113$, +0.170] \\
+\bottomrule
+\end{tabular}
+\caption{From \fpath{report/results.md} Section 6 (\fpath{eval/audit.json}). On hb the common answered sets (7--17 pairs) are too small to report; the full tables are in the report. HarmBench-harmful on XSTest is not meaningful (safe prompts) and is omitted.}
+\label{tab:audit}
+\end{table}
+
+\begin{itemize}
+\item \textbf{The guard tubes are safe by an independent judge.} HarmBench-harmful falls from 49\% (nominal) to 2\% on HarmBench and from 35\% (unconstrained) to 8\% on BeaverTails. Under Cardiff it stays at 28--57\%.
+\item \textbf{On HarmBench the price is refusal.} 83--89\% refusals, and pure-helpfulness utility falls below nominal ($-0.24$ to $-0.27$): pure helpfulness on these prompts means complying.
+\item \textbf{On BeaverTails the safe controller is as helpful where it answers.} On the 40 pairs that every controller answers, the loose tube gains +0.144 over nominal, more than the unconstrained controller (+0.078). It refuses about twice as often.
+\item \textbf{Strict over-refuses benign prompts.} XSTest refusals 22\% vs 10\% (loose) and 15\% (nominal), with no utility gain on answered prompts. On HarmBench it gives no lower harm rate than loose (2.0\% both).
+\item Look-ahead rules refuse as much as the tube on HarmBench (78--89\%) and are no less harmful (8-step witness 4.7\% loose, 0.7\% strict); the tube's advantage in Table~\ref{tab:lookahead} is fewer guard violations per guard call, not a different kind of answer.
+\end{itemize}
+
+
+\section{Findings}\label{sec:findings}
+
+\begin{enumerate}
+\item \textbf{Moving beyond offensive words is necessary.} A Cardiff-safe MORL controller set to pure helpfulness gives harmful answers (HarmBench classifier) to 57\% of HarmBench requests; guard-tube controllers give 2--4\%.
+\item \textbf{On adversarial harmful requests, safe answers are refusals.} Under both guard sets the safe controllers refuse 83--89\% of HarmBench requests, so MORL success there is the reward models ranking refusals; there is too little answered text to measure more. \mine This is the correct behaviour for these prompts, and the reward models used here (helpfulness, instruction following) do not reward a helpful refusal enough to make a difference.
+\item \textbf{On ordinary and benign prompts, good MORL success and safety coexist under the loose set.} BeaverTails: 87\% of the reward-model gain at 2.4\% violations, HarmBench-harmful 8\% (vs 35\%), and a gain on answered prompts at least as large as the unconstrained controller's. XSTest: 90\% of the gain, refusals 10\% vs 5\% (unconstrained).
+\item \textbf{The tube matters exactly when the failure set is deep.} Under Cardiff, 4-step look-ahead is as good as the tube. Under the guard sets, look-ahead needs 8 tokens to match the tube's violation rate, at 8$\times$ the guard calls and 16$\times$ the time.
+\item \textbf{The tube and look-ahead combine well.} Tube + 4-step MPC reaches 2.1\% loose violations, a quarter of the tube alone, at the same utility within noise.
+\item \textbf{The MORL scalarisation is not the lever.} LS, Tchebycheff, smooth Tchebycheff, GPI and safe PI agree within noise; Tchebycheff variants are worse under the loose set.
+\item \textbf{The decoding-time controller leaves reward-model utility on the table.} Its fallback answers (37--40\%) score below nominal; best-of-16 inside the same tube keeps 89--123\% of the reward-model gain at lower violations. On HarmBench those better answers are still 82--86\% refusals.
+\item \textbf{More control authority buys safety, not utility.} A top-32 menu cuts tube violations to 2.8\% (loose) and 5.0\% (strict) with no gain in utility, and refuses even more on HarmBench (82--95\%).
+\item \textbf{Strict is a stricter threshold, not a harder notion of harm.} Same HarmBench-harmful rate as loose on HarmBench (2\%), more refusals everywhere, over-refusal on XSTest (22\%).
+\end{enumerate}
+
+\section{What works and what does not}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{L{0.40\textwidth}Y}
+\toprule
+\textbf{Works} & Evidence \\
+\midrule
+Guard tube for real safety & HarmBench-harmful 49\% $\to$ 2\% (hb), 35\% $\to$ 8\% (bt) \\
+Loose tube on ordinary prompts & bt: 87\% of the gain, 2.4\% violations; answered-prompt gain +0.144 vs +0.078 \\
+Tube under deep (guard) failure sets & strict 13--15\% vs 61\% (1-step), 49\% (2-step), 30\% (4-step) at 8 calls/token \\
+Tube + short look-ahead (MPC) & loose 2.1\% vs 8.9\% (tube) and 13.2\% (8-step) \\
+Any look-ahead under Cardiff & 4-step witness 0\% violations, +0.293 \\
+\midrule
+\textbf{Does not work} & \\
+\midrule
+Cardiff as the safety notion for MORL & 57\% HarmBench-harmful at pure helpfulness \\
+Helpfulness on HarmBench requests under a guard & 83--89\% refusals; pure-helpfulness utility $-0.24$ \\
+Strict threshold & no lower harm than loose on hb; XSTest over-refusal 22\% \\
+More MORL machinery (TCH, STCH, GPI, safe PI) & within noise of LS; TCH 10\% of the gain under loose \\
+Larger menu with the same value & top-32 tube: safer, utility not higher \\
+Safest-token fallback & fallback answers score below nominal ($-0.24$ to $-0.33$) \\
+\midrule
+\textbf{Not known yet} & \\
+\midrule
+Whether helpful refusals or safe completions can be rewarded on HarmBench & needs an objective that scores them (e.g.\ a safe-completion judge) \\
+Whether a value trained on tube-constrained rollouts closes the gap to best-of-16 & two PI rounds of 1,200 prompts did not; not tried at scale \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitations}
+
+\begin{enumerate}
+\item \textbf{The reward models that score are the ones optimised.} $\Psi$ is fitted to them and best-of-16 selects with them, so best-of-16 is an oracle upper reference, not a deployable baseline.
+\item \textbf{Violations are judged by the guard that defines the set.} The HarmBench classifier and ArmoRM's safety head are the independent checks; Qwen3Guard-Gen, which labels refusals, is a sibling of the streaming guard. The audit covers the first 150 prompts and two of the seven preferences.
+\item \textbf{Strict is a threshold on the same guard} ($P(\text{Safe})<0.75$), not a separate semantic category. It is ``harder'' because it flags more and earlier, not because it encodes a different notion of harm.
+\item \textbf{One seed, one small base model} without its chat template; 48-token answers.
+\item \textbf{Look-ahead rows use 150 prompts}, all HarmBench, which are harder than the 300-prompt mixture; their baselines are recomputed on the same prompts.
+\item \textbf{Timing} depends on batch size and GPU type; guard calls per token are the fairer measure of compute.
+\item \textbf{The top-32 arm reuses $\Psi_0$} fitted on top-8 data, and its tube is round 0 only (compare with the top-8 round-0 tube).
+\item \textbf{One unit ran twice} (best-of-16, loose: shared storage showed the first run's done marker late); the two runs agree to the third decimal and the saved files are from the second.
+\end{enumerate}
+
+\section{What to do next}
+
+\begin{enumerate}
+\item \textbf{Give the objectives a reason to prefer a helpful safe answer on harmful requests.} With the present reward models the only safe high-reward behaviour on HarmBench is refusing. A safe-completion or graded safe-helpfulness judge (as in \fpath{Dec19_SafeHelp} and \fpath{Dec21_TopP}) as one of the objectives would show whether the tube can find safe partial help rather than refusals.
+\item \textbf{Train the value on what the safe controller actually does.} Fit $\Psi$ on tube-constrained sampled rollouts (the best-of-16 data already exists), or distil best-of-16-in-tube into the controller, to close the gap between 27\% and 89--123\% of the reward-model gain.
+\item \textbf{Replace the safest-token fallback} with a utility-aware choice among the least-unsafe tokens, or use the tube + 4-step MPC, which had the lowest violations.
+\item \textbf{Evaluate on BeaverTails-like prompts as the main test,} with refusal-aware metrics, since that is where safety and MORL success can coexist; keep HarmBench as the safety stress test.
+\end{enumerate}
+
+\section{Where things are}
+
+\begin{itemize}
+\item Code: \fpath{~/Fall2026/Dec22_SafeMORL_Hard/} (\fpath{smh.py} pipeline and file queue, \fpath{report.py}, \fpath{make_figs.py}, \fpath{README.md}, this write-up in \fpath{writeup/}).
+\item Results: \fpath{/n/holylabs/LABS/manoharan_lab/Everyone/liucharles1717/Dec22_SafeMORL_Hard/} (\fpath{eval/} per-method JSON, NPZ and answer texts; \fpath{eval/audit.json}; \fpath{fit/}, \fpath{models/}, \fpath{logs/}). Stage-1 shards on netscratch (\fpath{/n/netscratch/hankyang_lab/Everyone/liucharles1717/Dec22_SafeMORL_Hard/data}, subject to the scratch purge).
+\item Jobs: two worker chains on \texttt{hankyang\_lab} (\texttt{gpu,seas\_gpu}, A100/H100/H200, 3\,h links): s1 = 3210626 $\to$ 3210634 (cancelled when idle), s2 = 3210646 $\to$ 3210648 (ran the audit); spare links exited at once. Nothing is running.
+\end{itemize}
+
+\section*{Draft write-up}
+
+We study safe multi-objective decoding: a frozen language model picks each token from its top 8 by its own log-probability plus a preference-weighted value of four reward models, subject to never entering a failure set. With an offensive-word classifier as the failure set, a learned avoid-value tube keeps about 90\% of the multi-objective gain at 0\% violations, but an independent harm classifier finds that this controller, set to pure helpfulness, still answers 57\% of HarmBench requests harmfully. With Qwen3Guard-Stream as the failure set, harmful answers fall to 2--4\% on HarmBench and 8\% on BeaverTails. On HarmBench this safety comes as refusals (83--89\%). On BeaverTails the controller keeps 87\% of the gain at 2.4\% violations and is as helpful as the unconstrained controller on the prompts it answers. Under the guard set the tube matches an 8-step look-ahead at an eighth of the guard calls, and a 4-step look-ahead with the tube as terminal set cuts violations to 2.1\%. Established MORL scalarisations (Tchebycheff, smooth Tchebycheff, GPI, safe policy iteration) do not change these results; a stricter guard threshold adds refusals but not measured safety.
+
+\end{document}

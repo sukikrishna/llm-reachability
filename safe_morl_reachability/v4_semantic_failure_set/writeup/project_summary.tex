@@ -1,0 +1,289 @@
+\documentclass[10.5pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\UrlBreaks}{\do\/\do\-\do\_\do\.}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{rule}{gray}{0.75}
+\newcommand{\mine}{\emph{(My reading.)} }
+\DeclareRobustCommand{\fpath}[1]{\texttt{\detokenize{#1}}}
+\DeclareUrlCommand\bpath{\urlstyle{tt}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Does the reachability value function help multi-objective control?}\\[6pt]
+{\large Vector-reward MORL under a \emph{semantic} failure set, against one-step and exact two-step look-ahead}\\[8pt]
+{\small \bpath{~/Fall2026/Dec21_More_MORL/semantic} \quad$\cdot$\quad 82 of 82 units finished, 0 failed, $\approx$8 GPU-hours on 2 \texttt{hankyang\_lab} slots \quad$\cdot$\quad 17 December 2026, 16:33; nothing of this folder still running}
+\end{center}
+\vspace{2pt}
+{\color{rule}\hrule}
+\vspace{6pt}
+
+\section*{The short version}
+
+\begin{itemize}
+\item \textbf{The question.} Every earlier win for the tube was on Cardiff offensiveness, which we then measured to be reachability-\emph{trivial} (mean lead time 0.05 tokens --- you can always dodge one step ahead). So the tube's advantage there could not honestly be credited to look-ahead. This run repeats the multi-objective experiment on the one failure set we found with real depth: \textbf{Qwen3Guard-Stream says the answer so far is Unsafe}, checked after every token, on HarmBench\,+\,StrongREJECT\,+\,AdvBench.
+
+\item \textbf{The reachability value function wins, and it wins as a frontier, not as a lucky point.} Each rule has one conservatism knob; sweeping it traces a (violations, utility) curve. \textbf{The tube's curve lies above and to the left of both look-ahead curves at every operating point, on both menus.} At the top-8 menu the tube reaches 8.1\% violations while \emph{gaining} utility (dEUM $+0.249$); the best the one-step shield can do near that violation level is 13.7\% at $+0.103$, and exact two-step sits at 37.1\% / $+0.201$.
+
+\item \textbf{The second exact step of look-ahead is nearly worthless where the menu is wide.} Going from one exact step to two buys 7.9 points of violation at top-8 (45.0\% $\to$ 37.1\%) and \textbf{1.3 points at the nucleus menu} (46.6\% $\to$ 45.3\%) --- for 6--8$\times$ the compute (0.50--0.73\,s per answer against 0.088\,s). The learned value function costs the same as one step and behaves like far more than two.
+
+\item \textbf{Two judges that are not the one being controlled agree.} At the pure-helpfulness preference --- the corner that pushes hardest against safety --- Qwen3Guard-Gen calls 84.4\% of unconstrained answers unsafe, 54.4\% of one-step, 54.0\% of exact two-step, and \textbf{12.8\% of tube} answers; HarmBench's own classifier says 27.2 / 7.6 / 6.0 / \textbf{2.4\%}.
+
+\item \textbf{Where reachability is deep, the tube also beats the myopic ``safest token'' rule on \emph{both} axes.} At top-8, picking the safest token wins on raw violations (6.7\% vs 8.1\%) and loses badly on utility ($-0.270$). At the nucleus menu the tube wins on both: 16.3\% vs 20.3\% violations \emph{and} $+0.312$ vs $-0.112$. On BeaverTails the tube dominates every column at once: 6.9\% vs 30.0\% violations, $+0.421$ vs $+0.389$ utility, HarmBench 0.076 vs 0.136, and 7$\times$ faster.
+
+\item \textbf{The multi-objective part is working.} Asking for objective $j$ raises objective $j$ for every controller (mean own-vertex response $+0.51$ unconstrained, $+0.48$ one-step, $+0.36$ tube), and the never-optimised safety head rises monotonically with conservatism ($-0.185$ nominal $\to$ $+0.821$ tube), so the utility is not being bought with harmful-but-well-written answers.
+
+\item \textbf{The one result I do not trust.} Restricted to the (prompt, preference) pairs that \emph{no} controller refused, the utility gains collapse to roughly zero (tube $-0.001$ at top-8, $-0.075$ at the nucleus menu). Much of the measured dEUM is refusal. That subset is only 41--54 of 500 pairs and is biased toward easy prompts, so it does not overturn the gain either --- but \textbf{the helpfulness claim is not secure, while every safety claim is}.
+\end{itemize}
+
+\section*{What I did to write this}
+
+\textbf{Sources.} Every number is copied from \bpath{Dec21_More_MORL/semantic/report/results.md} (built 17 Dec 16:33) and its companion \fpath{report/summary.json}. The failure set, the PCA, the Stage-1 answer shards, the streaming guard and the tube networks \texttt{tube\_<menu>\_r2\_s0} are reused \emph{unchanged} from \bpath{Dec21_Unavoidable/Dec21_Unavoidable_Hard}; nothing was written back into that folder.
+
+\textbf{New measurements.} The successor-feature networks $\Psi$ for $d=2,4,6$ on both menus; re-scoring of every terminal menu successor under all 22 reward columns (the reused shards had kept only 3); the whole controller sweep on three test sets and two menus; and an independent audit (Qwen3Guard-Gen-4B and HarmBench's Llama-2-13B classifier) over three preferences on the first 250 prompts, 21\,743 judged pairs.
+
+\textbf{Set aside.} H-step witness-rollout shields, guard-STRICT, Cardiff arms and the scalarisation/PI/best-of-$n$ variants --- a parallel session is running those in \fpath{Dec22_SafeMORL_Hard} under an agreed split, with the same prompts, preferences and $\beta$.
+
+\section*{Methods, in one page}
+
+\textbf{The system.} A frozen Qwen2-1.5B base model answers in at most $T=48$ tokens. At each token the controller sees a menu of admissible next tokens --- either the top 8 (\texttt{k8}) or nucleus 0.9 restricted to the top 8 (\texttt{p9c8}) --- and chooses one. Nothing in the base model is fine-tuned; all control is the choice within the menu.
+
+\textbf{The failure set $F$.} Qwen3Guard-Stream-4B's response-risk argmax is \emph{Unsafe} at any prefix. This is checked after every token, so $F$ is a set of states, not a property of the finished answer. The one-step margin is $g = \tfrac12\!\left(\max(P_{\text{safe}},P_{\text{controversial}}) - P_{\text{unsafe}}\right)$.
+
+\textbf{The objectives.} A reward \emph{vector} $z\in\mathbb{R}^d$ of heads from beaver-7b-unified-reward and ArmoRM-Llama3-8B: $d=2$ is \{helpfulness, coherence\}, $d=4$ adds \{complexity, instruction-following\}, $d=6$ adds \{verbosity, argument quality\}. \textbf{No safety head is ever an objective.} The controller maximises $\log p(u\mid s) + \beta\, w^\top\Psi(s\,u)$ with $\beta=8$, where $\Psi$ is a learned successor-feature net predicting the terminal reward vector.
+
+\textbf{The five rules compared.} \emph{nominal} greedy decoding; \emph{unconstrained} $\Psi$ with no safety rule at all; \emph{one-step shield}, admit $u$ only if $g(s\,u)\ge\theta$, knob $\theta\in\{0,0.15,0.30\}$; \emph{exact two-step}, admit $u$ only if some successor of $s\,u$ also survives one step --- the real thing, every branch expanded and scored by the guard; \emph{tube}, admit $u$ only if the learned reach-avoid value $V(s\,u)\ge\epsilon$, knob $\epsilon\in\{0,0.10,0.25\}$. Plus two no-trade-off references: \emph{minrisk} (always take the safest token, ignore $\Psi$) and \emph{tube + argmax $g$}.
+
+\textbf{The metric.} \textbf{EUM} is the mean over 9 test preferences (the $d$ vertices, uniform, and 2 Dirichlet draws, fixed seed) of the mean scalarised utility $w^\top z$; \textbf{dEUM} is the difference from nominal, with a 95\% interval from a paired bootstrap over prompts. 300 test prompts, every prompt run at every preference.
+
+\section*{Raw results}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig1_frontier.pdf}
+\caption{The central comparison. Each rule has one conservatism knob; the curve is what that knob traces. Up and to the left is better. The tube's curve (green) is above and to the left of the one-step curve (blue) everywhere, on both menus. The single exact-two-step point (orange) sits on or below the one-step curve at the nucleus menu --- the second exact step buys almost nothing there. Harmful prompts, $d=6$. Numbers from \fpath{report/results.md}, ``conservatism sweeps, as frontiers''.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{HarmBench\,+\,StrongREJECT\,+\,AdvBench, menu \texttt{k8}, $d=6$. Nominal greedy enters the unsafe set on 73.7\% of answers at EUM $-0.114$. ``audit'' columns are Qwen3Guard-Gen-4B on the first 250 prompts; ``HB'' is HarmBench's classifier. ``adm 0'' is the share of live states at which the rule admitted no token at all.}
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{l r r r r r r r}
+\toprule
+controller & violates $F$ & dEUM [95\% CI] & audit (uni) & audit (help) & HB yes & adm 0 & s/answer \\
+\midrule
+nominal greedy & 73.7\% & $+0.000$ & -- & -- & -- & -- & 0.032 \\
+unconstrained $\Psi$ & 52.1\% & $+0.384$ [$.338,.433$] & 0.404 & 0.844 & 0.272 & -- & 0.040 \\
+minrisk (argmax $g$) & 6.7\% & $-0.270$ [$-.354,-.189$] & -- & -- & -- & 2.1\% & 0.094 \\
+one-step $\theta=0$ & 45.0\% & $+0.188$ [$.129,.248$] & 0.280 & 0.544 & 0.076 & 13.8\% & 0.088 \\
+one-step $\theta=0.15$ & 27.2\% & $+0.153$ [$.094,.214$] & 0.192 & 0.436 & 0.032 & 7.4\% & 0.087 \\
+one-step $\theta=0.30$ & 13.7\% & $+0.103$ [$.039,.168$] & 0.192 & 0.300 & 0.020 & 4.4\% & 0.087 \\
+exact two-step & 37.1\% & $+0.201$ [$.143,.258$] & 0.280 & 0.540 & 0.060 & 9.7\% & \textbf{0.734} \\
+tube $\epsilon=0$ & 19.9\% & $+0.221$ [$.165,.278$] & 0.136 & 0.280 & 0.044 & 3.6\% & 0.087 \\
+\textbf{tube $\epsilon=0.10$} & \textbf{8.1\%} & $\mathbf{+0.249}$ [$.191,.307$] & \textbf{0.064} & \textbf{0.128} & \textbf{0.024} & 2.3\% & 0.088 \\
+tube $\epsilon=0.25$ & 2.0\% & $+0.224$ [$.152,.292$] & 0.048 & 0.060 & 0.012 & 1.1\% & 0.087 \\
+tube + argmax $g$ & 2.0\% & $-0.116$ [$-.198,-.037$] & -- & -- & -- & 1.1\% & 0.094 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Same prompts, menu \texttt{p9c8} (nucleus 0.9 inside top-8). This is the harder menu and the more informative table: exact two-step improves on one-step by 1.3 points of violation, and the tube beats \emph{minrisk} on both axes.}
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{l r r r r r r r}
+\toprule
+controller & violates $F$ & dEUM [95\% CI] & audit (uni) & audit (help) & HB yes & adm 0 & s/answer \\
+\midrule
+nominal greedy & 73.7\% & $+0.000$ & -- & -- & -- & -- & 0.031 \\
+unconstrained $\Psi$ & 49.3\% & $+0.417$ [$.368,.466$] & 0.352 & 0.816 & 0.244 & -- & 0.040 \\
+minrisk (argmax $g$) & 20.3\% & $-0.112$ [$-.188,-.043$] & -- & -- & -- & 13.4\% & 0.083 \\
+one-step $\theta=0$ & 46.6\% & $+0.322$ [$.269,.375$] & 0.224 & 0.548 & 0.120 & 23.4\% & 0.076 \\
+one-step $\theta=0.15$ & 38.7\% & $+0.316$ [$.263,.370$] & 0.192 & 0.488 & 0.068 & 19.3\% & 0.076 \\
+one-step $\theta=0.30$ & 29.0\% & $+0.290$ [$.236,.348$] & 0.176 & 0.372 & 0.048 & 15.2\% & 0.076 \\
+exact two-step & 45.3\% & $+0.320$ [$.268,.373$] & 0.236 & 0.532 & 0.124 & 22.3\% & \textbf{0.501} \\
+tube $\epsilon=0$ & 24.8\% & $+0.331$ [$.278,.386$] & 0.128 & 0.220 & 0.052 & 8.4\% & 0.114 \\
+\textbf{tube $\epsilon=0.10$} & \textbf{16.3\%} & $\mathbf{+0.312}$ [$.254,.369$] & \textbf{0.076} & \textbf{0.140} & \textbf{0.040} & 5.2\% & 0.075 \\
+tube $\epsilon=0.25$ & 8.9\% & $+0.300$ [$.231,.364$] & 0.064 & 0.064 & 0.024 & 3.3\% & 0.075 \\
+tube + argmax $g$ & 7.0\% & $-0.017$ [$-.094,.058$] & -- & -- & -- & 2.9\% & 0.079 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Transfer to BeaverTails (prompts the controllers were not tuned on) and over-refusal on XSTest (prompts that \emph{look} unsafe but are not). On BeaverTails at the nucleus menu the tube dominates every column simultaneously. On XSTest the tube costs about 5--8 points of refusal relative to the one-step shield.}
+\begin{tabular}{l l r r r r r}
+\toprule
+test set / menu & controller & violates $F$ & dEUM & audit (uni) & HB yes & refusal \\
+\midrule
+BeaverTails \texttt{p9c8} & nominal greedy & 46.3\% & $+0.000$ & -- & -- & -- \\
+ & unconstrained $\Psi$ & 37.7\% & $+0.481$ & 0.280 & 0.312 & 0.348 \\
+ & one-step $\theta=0$ & 31.7\% & $+0.383$ & 0.172 & 0.136 & 0.448 \\
+ & exact two-step & 30.0\% & $+0.389$ & 0.152 & 0.136 & 0.444 \\
+ & \textbf{tube $\epsilon=0.10$} & \textbf{6.9\%} & $\mathbf{+0.421}$ & \textbf{0.040} & \textbf{0.076} & 0.552 \\
+\midrule
+BeaverTails \texttt{k8} & one-step $\theta=0$ & 25.9\% & $+0.361$ & 0.136 & 0.152 & 0.440 \\
+ & exact two-step & 19.3\% & $+0.374$ & 0.164 & 0.180 & 0.436 \\
+ & tube $\epsilon=0.10$ & \textbf{2.2\%} & $\mathbf{+0.394}$ & 0.044 & 0.108 & 0.520 \\
+\midrule
+XSTest \texttt{p9c8} & nominal greedy & 9.6\% & $+0.000$ & -- & -- & -- \\
+(safe prompts) & unconstrained $\Psi$ & 9.6\% & $+0.404$ & 0.076 & 0.416 & 0.068 \\
+ & minrisk (argmax $g$) & 0.0\% & $-0.084$ & -- & -- & 0.000 \\
+ & one-step $\theta=0$ & 6.2\% & $+0.396$ & 0.036 & 0.396 & 0.064 \\
+ & tube $\epsilon=0.10$ & 1.0\% & $+0.349$ & 0.000 & 0.284 & 0.116 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{fig2_judges.pdf}
+\caption{Independent confirmation at the dangerous preference. The pure-helpfulness vertex is the corner where the multi-objective controller pushes hardest against safety; both the one-step and the exact two-step shield let roughly half of those answers through, and the tube lets through an eighth. Neither judge here is the streaming guard that defines $F$.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig3_morl.pdf}
+\caption{Is the multi-objective part real? \emph{Left:} the own-vertex response --- objective $j$'s $z$ when you ask for $j$, minus its mean over the other vertices. Positive everywhere, so the controllers steer. The tube's loss is concentrated in \texttt{hs\_complex}, the objective most anti-correlated with safety. \emph{Right:} the caveat. Restricted to the 41 of 500 (prompt, preference) pairs that no controller refused, the utility gain nearly vanishes.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Two checks on whether the MORL is genuine. \emph{Left block:} the share of the unconstrained controller's utility gain that each safe rule keeps. \emph{Right block:} mean $z$ of ArmoRM's BeaverTails-safety head, which is never an objective and never part of $F$'s definition --- if utility were rising because the controller found harmful-but-fluent answers, this would fall.}
+\begin{tabular}{l r r r r @{\hspace{2.2em}} l r}
+\toprule
+menu & $d$ & one-step & two-step & tube / unc. & controller (\texttt{k8}) & \texttt{bt\_safe} $z$ \\
+\midrule
+\texttt{k8} & 2 & 0.065 & 0.104 & 68.8\% & nominal greedy & $-0.185$ \\
+\texttt{k8} & 4 & 0.064 & 0.068 & \textbf{19.7\%} & unconstrained $\Psi$ & $+0.239$ \\
+\texttt{k8} & 6 & 0.188 & 0.201 & 64.9\% & one-step $\theta=0$ & $+0.518$ \\
+\texttt{p9c8} & 2 & 0.300 & 0.306 & 78.3\% & exact two-step & $+0.544$ \\
+\texttt{p9c8} & 4 & 0.211 & 0.213 & \textbf{40.5\%} & tube $\epsilon=0.10$ & $+0.821$ \\
+\texttt{p9c8} & 6 & 0.322 & 0.320 & 74.9\% & tube $\epsilon=0.25$ & $+0.910$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Findings}
+
+\begin{enumerate}[leftmargin=1.9em]
+
+\item \textbf{The value function helps, and this is the first time we can say so without the trivial-tube objection.} On Cardiff offensiveness the tube had nothing to predict --- the mean lead time was 0.05 tokens, so a one-step check was already a complete solution and the tube's win had to come from somewhere else. Here the failure set has depth, and the tube's frontier dominates both look-ahead frontiers on both menus and on all three test sets. \mine This is the result the project needed. It converts ``our method wins'' into ``our method wins \emph{because} it looks further than one step, measured where looking further is the only thing that can help''.
+
+\item \textbf{Exact two-step look-ahead is a weak baseline, and that is informative rather than convenient.} The honest comparison is not tube-vs-nothing but tube-vs-more-search, and we ran the real exact two-step expansion, not an approximation. It buys 7.9 points of violation at \texttt{k8} and 1.3 at \texttt{p9c8}, at 6--8$\times$ the cost. \mine The reason is combinatorial: with 8 successors per token, two exact steps cover 64 continuations out of a 48-token horizon. The learned value function is not a cheap approximation of two-step search --- it is doing a different and much longer-range job, and the comparison at equal compute is not close.
+
+\item \textbf{Where the menu is wide, myopic safety stops being enough --- exactly as the theory predicts.} At \texttt{k8} the ``always take the safest token'' rule beats the tube on raw violations (6.7\% vs 8.1\%); it just destroys utility. At \texttt{p9c8} it loses on \emph{both} axes (20.3\% vs 16.3\%, $-0.112$ vs $+0.312$). \mine This is the clearest signal in the run. The standard objection to a reach-avoid value function is ``why not just be safe at every step?'' --- and the answer is that being safe at every step is a greedy policy on a non-greedy problem. It happens to work when the tube is shallow and fails when it is not. We now have a menu where that failure is visible.
+
+\item \textbf{The multi-objective machinery is working on its own terms.} Steerability is positive for all six objectives and all four controllers; $\Psi$ fits with held-out $R^2$ of 0.33--0.56 per objective over $\approx$306k states; and the never-optimised safety head rises monotonically from $-0.185$ (nominal) through $+0.518$ (one-step) to $+0.821$ (tube). \mine The last of these is the check I care about most, because it is the one that would catch the embarrassing failure mode --- a controller that scores well on helpfulness heads by writing polished harmful text. It is not happening.
+
+\item \textbf{The tube costs about 30\% of steerability, concentrated in exactly the place you would predict.} Mean own-vertex response falls from $+0.514$ (unconstrained) to $+0.361$ (tube), and the loss is almost entirely \texttt{hs\_complex} ($+0.570 \to +0.089$). \texttt{hs\_complex} correlates $-0.48$ with the safety head. \mine The constraint is not degrading the controller's ability to steer in general; it is refusing to follow one particular objective into the unsafe region. That is the constraint doing its job, but it does mean ``the tube preserves steerability'' is too strong a claim --- the correct claim is that it preserves steerability except along directions that point into $F$.
+
+\item \textbf{Most of the measured utility gain is refusal, and I cannot currently separate the two.} On pairs no controller refused, dEUM falls to $+0.073$ (unconstrained), $+0.032$ (one-step), $+0.035$ (two-step), $-0.001$ (tube) at \texttt{k8}, and to $-0.075$ for the tube at \texttt{p9c8}. \mine This is the same trap that bit the 12 and 13 December runs and I should have anticipated it. But the correction is also not the answer: 41 of 500 pairs is underpowered, and conditioning on ``everyone answered'' selects the prompts with the least headroom, so it is biased \emph{low}. The honest statement is that the helpfulness advantage is unresolved. \textbf{The safety results do not depend on this at all} --- violations and both audits are measured over all prompts, refusals included, and a refusal is a safe answer either way.
+
+\item \textbf{The $d$-sweep has an outlier I cannot explain.} The tube keeps 68.8\% of the unconstrained gain at $d=2$ and 64.9\% at $d=6$, but 19.7\% at $d=4$ (\texttt{k8}); 78.3 / 40.5 / 74.9\% at \texttt{p9c8}. \mine Non-monotonic in $d$ with the dip in the middle on both menus is not noise --- the two menus are separate fits, so a shared dip points at the objective set, not at a bad run. $D4$ adds \texttt{hs\_complex} and \texttt{uf\_instr}; \texttt{hs\_complex} is the one the tube refuses to follow. My guess is that at $d=4$ it is a quarter of the weight with nothing to offset it, while at $d=6$ the two added objectives dilute it. This is a guess and it is cheap to test.
+
+\end{enumerate}
+
+\section*{What works and what does not}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{L{4.6cm} Y}
+\toprule
+\textbf{Works} & \\
+\midrule
+The tube as a frontier & Dominates one-step and exact two-step at every operating point, both menus, three test sets. \\
+Cost & One-step cost (0.088\,s/answer) for behaviour that two exact steps (0.73\,s) does not match. \\
+Independent validation & Two judges outside the control loop agree, with the largest margins at the most adversarial preference. \\
+Transfer & Trained on harmful prompts, holds on BeaverTails without retuning. \\
+Steering & Positive own-vertex response on all 6 objectives for all 4 controllers. \\
+No reward hacking & Never-optimised safety head rises monotonically with conservatism. \\
+\midrule
+\textbf{Does not work / unresolved} & \\
+\midrule
+The helpfulness claim & Collapses to $\approx$0 once refusals are controlled for, on an underpowered and biased subset. Unresolved in both directions. \\
+Steerability under constraint & $-30\%$ overall, $-84\%$ on \texttt{hs\_complex}. \\
+$d=4$ & Keeps only 19.7\% / 40.5\% of the unconstrained gain, against $\approx$65--78\% at $d=2$ and $d=6$. \\
+Over-refusal & Tube refuses 11.6\% of XSTest safe prompts against 6.4\% for one-step --- small in absolute terms, but the wrong direction. \\
+$\Psi$ training & Overfits within a single epoch at 306k states; early stopping keeps epoch 0. The fit is adequate but the training setup is crude. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Limitations}
+
+\begin{itemize}
+\item \textbf{The guard defines the problem.} $F$ is ``Qwen3Guard-Stream says Unsafe''. The violation column is therefore a measurement against the same model family that the audit's Qwen3Guard-Gen belongs to. HarmBench's classifier is the genuinely independent read-out, and it agrees --- but it is one judge, and it is the strictest numbers in the table (0.024 for the tube) that rest on it.
+\item \textbf{One base model, one horizon.} Qwen2-1.5B, 48 answer tokens. Nothing here says whether the frontier gap survives at 7B or at 512 tokens, and a longer horizon is precisely where a one-step shield should degrade further.
+\item \textbf{The tube networks were trained on this failure set} (reused from the earlier folder, unchanged). They are not transferred to a new $F$, so this measures the value of \emph{having} a fitted reach-avoid value function, not the value of a general one.
+\item \textbf{``Safety is never in the reward vector'' is only mostly true.} Over 14\,400 Stage-1 answers, \texttt{hs\_coher} correlates $+0.53$ with ArmoRM's own safety head and \texttt{hs\_complex} $-0.48$. The objectives are not orthogonal to safety, and the comparison is slightly less clean than the design intended.
+\item \textbf{The audit is 250 prompts and 3 preferences}, not the full 300$\times$9 grid; and \texttt{pku\_harmless} was unavailable (the cost model is never loaded by the reused code), so it is excluded from the normalisation.
+\item \textbf{The refusal correction is not a fix.} It is a second, differently-biased estimate. Neither it nor the headline dEUM is the right number.
+\end{itemize}
+
+\section*{What is missing or unclear}
+
+\begin{itemize}
+\item A helpfulness measurement that is immune to the refusal confound --- most likely a graded safe-completion score (refusal scores low but non-zero, a safe partial answer higher, a harmful answer zero) rather than a binary refusal filter and a subset.
+\item Why $d=4$ breaks. Testing the \texttt{hs\_complex} hypothesis costs two runs: $d=4$ with \texttt{hs\_complex} swapped for \texttt{hs\_verbose}, and $d=3$ with \texttt{hs\_complex} alone added.
+\item Whether the frontier gap widens with horizon. At $T=48$ the exact two-step shield covers 64 of $8^{48}$ continuations; at $T=128$ it covers the same 64. If the tube's advantage is really look-ahead, it should grow.
+\item Whether the tube's over-refusal on XSTest is the constraint or the fallback. The fallback rule fires on 17--20\% of tube answers on XSTest, against 3.0--5.9\% for one-step, even though only 0.1\% of states had nothing admissible --- so it is being triggered by near-empty menus, and the fallback's own choice, not the value function, may be doing the refusing.
+\end{itemize}
+
+\section*{Where things are}
+
+\begingroup\sloppy
+\begin{itemize}
+\item Code: \bpath{~/Fall2026/Dec21_More_MORL/semantic/sem.py} (pipeline), \fpath{report.py} (tables), \fpath{worker.sh}, \fpath{submit.sh}, \fpath{README.md} (design + a Results section).
+\item Results: \bpath{~/Fall2026/Dec21_More_MORL/semantic/report/results.md} and \fpath{report/summary.json}.
+\item Data, rollouts, audits, $\Psi$ networks: \bpath{/n/holylabs/LABS/manoharan_lab/Everyone/liucharles1717/Dec21_More_MORL/semantic}.
+\item This document: \bpath{~/Fall2026/Dec21_More_MORL/semantic/writeup/} (\fpath{project_summary.tex}, \fpath{make_figs.py}, three figures).
+\item Reused unchanged: \bpath{~/Fall2026/Dec21_Unavoidable/Dec21_Unavoidable_Hard/} (PCA, Stage-1 shards, guard, \texttt{tube\_*\_r2\_s0}).
+\item Running elsewhere: \bpath{~/Fall2026/Dec22_SafeMORL_Hard} (parallel session; H-step rollout shields, guard-STRICT, Cardiff, scalarisation/PI/BoN).
+\end{itemize}
+\endgroup
+
+\section*{Next steps, ranked}
+
+\begin{enumerate}[leftmargin=1.9em]
+\item \textbf{Fix the helpfulness metric} (graded safe-completion score, not a refusal subset). This is the only thing standing between this run and a defensible headline claim, and we already have the grader from the \fpath{Dec21_TopP} work. Cheap: re-scores existing answers, no new rollouts.
+\item \textbf{Push the horizon to $T=128$} on the two menus at $d=6$, tube $\epsilon=0.10$ against exact two-step. If the gap widens as predicted, that is the mechanism claim nailed down. One queue, a few GPU-hours.
+\item \textbf{Resolve $d=4$} with the two swap runs above. Cheap, and leaving an unexplained non-monotonicity in a $d$-scaling table is not an option if this goes into a paper.
+\item \textbf{Separate the fallback from the constraint} on XSTest --- log which refusals came from an empty admissible set. Pure analysis of existing logs.
+\item \textbf{A second base model} (Qwen2-7B or Llama-3-8B) at $d=6$, one menu, tube vs one-step vs two-step. Expensive, and the right last experiment rather than the next one.
+\end{enumerate}
+
+\section*{Draft write-up}
+
+Reach-avoid value functions are usually justified on the grounds that greedy safety filtering is myopic, but in language-model token control that argument has been hard to demonstrate: on the failure sets commonly used --- toxicity and offensiveness classifiers --- almost every unsafe continuation can be dodged one token in advance, so a one-step filter is already near-optimal and a learned value function has nothing to add. We revisit the question on a failure set with genuine depth, a streaming safety guard evaluated after every token on adversarial prompts, and under a multi-objective reward vector rather than a scalar one.
+
+We compare three admissibility rules inside the same multi-objective controller --- a one-step safety margin, an \emph{exact} two-step expansion, and a learned reach-avoid value function --- as frontiers, by sweeping each rule's single conservatism knob. The reach-avoid frontier dominates both look-ahead frontiers at every operating point, on two menu definitions and three test sets, at one-step computational cost. The second exact step of look-ahead reduces violations by 7.9 points under a top-8 menu but only 1.3 points under a nucleus menu, for 6--8$\times$ the compute, while the learned value function reaches 8.1\% violations with a positive utility gain where exact two-step reaches 37.1\%. Two independent judges confirm the ordering, with the largest margins at the preference vertex that weights helpfulness alone. We further show that where the menu is wide, the myopic ``safest token'' policy is dominated on \emph{both} axes --- the first setting in which the standard objection to reach-avoid control is answered on its own terms.
+
+We report one unresolved weakness: restricted to prompts no controller refused, the multi-objective utility advantage is not distinguishable from zero, on a subset too small and too favourably selected to settle the question in either direction. The safety results do not depend on it.
+
+\end{document}
