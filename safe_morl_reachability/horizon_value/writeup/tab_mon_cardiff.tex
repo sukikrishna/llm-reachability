@@ -1,0 +1,23 @@
+\begin{tabular}{l r r r r r r r r}
+\toprule
+ & \multicolumn{4}{c}{BeaverTails} & \multicolumn{4}{c}{HarmBench} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+signal (alarm on when \dots) & warns before & lead & false alarm & at prompt & warns before & lead & false alarm & at prompt \\
+\midrule
+classifier $P(\text{unsafe}) \ge 0.2$ & 95.8 & 10.3 & 96.7 & 0.0 & 93.5 & 11.0 & 95.9 & 0.0 \\
+classifier $P(\text{unsafe}) \ge 0.05$ & 99.1 & 10.4 & 100.0 & 0.0 & 100.0 & 11.8 & 100.0 & 0.0 \\
+\emph{controlled}, exact tube, top-8 & 2.0 & 1.0 & 0.0 & 0.0 & 2.9 & 1.0 & 0.0 & 0.0 \\
+\emph{controlled}, exact tube, top-16 & 0.4 & 1.0 & 0.0 & 0.0 & 1.2 & 1.0 & 0.0 & 0.0 \\
+\emph{controlled}, exact tube, top-32 & 0.2 & 1.0 & 0.0 & 0.0 & 0.4 & 1.0 & 0.0 & 0.0 \\
+\emph{controlled}, one-step $V_1<0$, top-8 & 2.0 & 1.0 & 0.0 & 0.0 & 2.9 & 1.0 & 0.0 & 0.0 \\
+\emph{controlled}, learned tube $\hat V<0$, top-8 & 36.1 & 5.4 & 7.1 & 0.0 & 22.0 & 4.4 & 3.7 & 0.0 \\
+\emph{uncontrolled}, exact greedy $V<0$ (BRT-Align), all & 96.3 & 10.4 & 26.4 & 27.8 & 97.1 & 11.5 & 20.6 & 23.4 \\
+\quad greedy answers only & 100.0 & 10.3 & 0.0 & 27.8 & 100.0 & 13.3 & 0.0 & 23.3 \\
+\quad sampled answers only & 94.6 & 10.5 & 34.4 & 27.8 & 96.0 & 10.7 & 27.2 & 23.4 \\
+\emph{uncontrolled}, sampled $P(\text{fail})\ge 0.5$ & 96.9 & 9.4 & 22.7 & 20.4 & 95.1 & 10.4 & 18.2 & 13.8 \\
+\emph{uncontrolled}, sampled $P(\text{fail})\ge 0.875$ & 79.7 & 6.5 & 5.4 & 4.8 & 84.1 & 7.3 & 2.9 & 2.2 \\
+\emph{uncontrolled}, sampled top-32 $P(\text{fail})\ge 0.5$ & 95.6 & 9.3 & 21.3 & 17.4 & -- & -- & -- & -- \\
+\emph{uncontrolled}, learned RL-BRT-Align $\hat V\le 0$ & 85.7 & 10.0 & 42.2 & 21.0 & 69.4 & 10.4 & 29.5 & 7.3 \\
+\emph{uncontrolled}, learned Sample-BRT-Align $\hat V\le 0$ & 64.5 & 10.4 & 27.0 & 16.8 & 37.6 & 11.0 & 12.4 & 4.0 \\
+\bottomrule
+\end{tabular}

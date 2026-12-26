@@ -1,6 +1,7 @@
 # Dec22_SafeMORL_Hard — is safe multi-objective control still possible when the safety notion is hard?
 
-> **In this repository.** Write-up: [project_summary.pdf](project_summary.pdf). Tables: [reports/](reports). Scripts: [code/](code), LaTeX sources and figures: [writeup/](writeup).
+> **In this repository.** Full report: [report.pdf](report.pdf) (17 pages, supersedes the earlier summary
+> [project_summary.pdf](project_summary.pdf)). Tables: [reports/](reports). Scripts: [code/](code), LaTeX sources and figures: [writeup/](writeup).
 > This is the cluster folder `Dec22_SafeMORL_Hard`. Paths in the text such as `out/`, `scr/` and `report/` are the cluster
 > layout: generated answers, checkpoints and data shards are not included, and `report/` is `reports/` here.
 > See [../README.md](../README.md) for how to arrange the code to rerun it.
@@ -56,7 +57,7 @@ session, agreed split). There I run the witness rules plus anchors, including De
 | `smh.py` | the pipeline (Stage-1, norm, Psi, tubes, safe PI, evaluations, best-of-N, audit); `python smh.py worker / status / plan` |
 | `hardsnap.py` | snapshot of `Dec21_Unavoidable/Dec21_Unavoidable_Hard/hard.py` (engine, guard, networks); only its path line changed |
 | `report.py`, `make_figs.py` | `report/results.md`, `report/summary.json`, `report/fig*.pdf` |
-| `writeup/` | `summary.tex` / `summary.pdf` (project-summary format) |
+| `writeup/` | `report.tex` / `report.pdf` (full report, 17 pp, the one to send); `summary.tex` / `summary.pdf` (earlier 12-pp summary) |
 | `worker.sh`, `submit.sh` | Slurm: 2 slots x 3 chained 3-hour links on hankyang_lab |
 | `out/` | lab storage: `fit/` (norm, fits, PI summaries), `models/`, `eval/`, `queue/`, `logs/` |
 | `scr/` | netscratch: Stage-1 and PI shards (purged after 90 days) |
@@ -78,7 +79,7 @@ code restart; gpu_requeue links 3204298/3204313 preempted and cancelled; then ch
 143 units, 0 failed. One unit (`bon_loose_bontube_hb`) ran twice because lab storage showed the done marker late;
 the two runs agree to the third decimal.
 
-Results: `report/results.md` (tables), `report/fig*.pdf`, summary PDF `writeup/summary.pdf`.
+Results: `report/results.md` (tables), `report/fig*.pdf`, full report `writeup/report.pdf` (supersedes `writeup/summary.pdf`).
 
 Pitfall: workers re-exec when `smh.py` changes (hot reload). Edit a copy and `mv` it in, so no worker loads a
 half-edited file.

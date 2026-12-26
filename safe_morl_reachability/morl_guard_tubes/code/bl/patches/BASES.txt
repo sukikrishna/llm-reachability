@@ -1,0 +1,4 @@
+GenARM https://github.com/Yuancheng-Xu/GenARM.git 824e846322fa2681c551b039822670ca4c2f399a
+PARM https://github.com/Baijiong-Lin/PARM.git 4ecaa71091bdf98902c668248ed843311861610e
+modpo https://github.com/ZHZisZZ/modpo.git 2e2df20f73b35b09f88ae1fb7d8e19880a6bc3fc
+safe-rlhf https://github.com/PKU-Alignment/safe-rlhf.git e8cca16665ef2340ac92c6514f05519310251581

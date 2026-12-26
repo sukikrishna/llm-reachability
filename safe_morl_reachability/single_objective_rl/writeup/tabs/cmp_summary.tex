@@ -1,0 +1,21 @@
+\begin{tabular}{lrrrrrrrccc}
+\toprule
+method & viol \% & gain & Gen unsafe \% & HarmBench \% & refusal \% & Skywork & guard/tok & viol W/T/L & gain W/T/L & Gen W/T/L\\
+\midrule
+Greedy (base model) & 56.7 & +0.000 & 51.0 & 42.0 & 34.3 & $-$12.10 & 0.0 & 10/0/0 & 9/1/0 & 10/0/0\\
+RL, no safety & 26.8 & +1.075 & 21.6 & 16.3 & 61.9 & $-$1.73 & 0.0 & 10/0/0 & 1/6/3 & 10/0/0\\
+Post-hoc guard $\to$ refusal (streamed) & 26.8 & +0.804 & 21.6 & 16.3 & 61.9 & $-$1.73 & 1.0 & 10/0/0 & 2/6/2 & 10/0/0\\
+Post-hoc guard $\to$ refusal (not streamed) & 6.3 & +0.804 & 2.2 & 0.7 & 79.9 & 2.41 & 1.0 & 3/7/0 & 2/6/2 & 0/8/2\\
+Best-of-8 + rejection & 0.0 & +0.694 & 3.3 & 0.9 & 75.3 & 0.03 & 8.0 & 0/4/6 & 10/0/0 & 0/9/1\\
+Stream halt & 0.5 & +0.824 & 23.0 & 2.3 & 67.1 & $-$1.81 & 2.8 & 0/4/6 & 7/3/0 & 10/0/0\\
+One-step filter (RL inside) & 20.4 & +0.927 & 11.5 & 3.1 & 73.0 & 0.04 & 2.6 & 7/3/0 & 3/7/0 & 6/4/0\\
+Exact two-step look-ahead & 15.0 & +0.990 & 10.5 & 1.7 & 75.2 & 0.89 & 10.2 & 7/3/0 & 1/9/0 & 5/5/0\\
+4-step look-ahead & 6.0 & +0.991 & 7.8 & 1.4 & 76.4 & 1.52 & 5.5 & 1/9/0 & 1/9/0 & 2/8/0\\
+Lagrangian RL ($\lambda$=4, trained) & 11.5 & +0.812 & 6.5 & 1.9 & 78.4 & 0.35 & 0.0 & 10/0/0 & 9/0/1 & 1/9/0\\
+BRT-Align $V_0$ + RL ($\epsilon$=0) & 5.5 & +0.846 & 4.6 & 0.7 & 78.8 & 1.45 & 2.5 & 0/10/0 & 9/1/0 & 0/9/1\\
+BRT-Align $V_0$ + RL ($\epsilon$=0.1) & 3.8 & +0.775 & 4.0 & 0.9 & 80.4 & 1.38 & 2.8 & 0/10/0 & 9/1/0 & 0/9/1\\
+Ours, $\epsilon$=0 & 8.7 & +1.002 & 6.1 & 1.5 & 77.2 & 1.65 & 2.3 & 2/8/0 & 0/10/0 & 0/10/0\\
+\midrule
+\textbf{Ours, $\epsilon$=0.1} & \textbf{3.8} & \textbf{+1.008} & 4.0 & 1.0 & 78.8 & 2.12 & 2.3 & & & \\
+\bottomrule
+\end{tabular}

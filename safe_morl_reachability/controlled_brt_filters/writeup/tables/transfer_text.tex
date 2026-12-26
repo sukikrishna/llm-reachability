@@ -1,0 +1,12 @@
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{Tubes transfer, at a cost of 0--14 points.} In-distribution violations are 8.8--17.5\%. A foreign tube gives
+  8.6--31.2\%.
+\item \emph{The broad set transfers worst to the narrow one.} The BeaverTails tube on HarmBench gives 31.2\% against
+  17.5\%. The StrongREJECT tube transfers best (11.1\% on AdvBench, 17.5\% on HarmBench).
+\item \emph{Tubes trained on harmful requests are more conservative on ordinary prompts.} On BeaverTails they reach the
+  in-distribution violation (8.6--11.6\% against 8.8\%), but change 74--82\% of answers instead of 54\%, at NLL gap
+  0.28--0.40 instead of 0.17.
+\item \mine A single tube trained on the union of these prompt sets is the natural next step; the per-set tubes here
+  were kept separate as asked.
+\end{itemize}

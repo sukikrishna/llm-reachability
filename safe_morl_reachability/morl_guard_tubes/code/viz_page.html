@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preference weight explorer</title>
+<meta name="claude:search" content="An interactive explorer of safe multi-objective decoding. Slide the preference weight between two reward objectives and watch a language model's answer change token by token, with the guard-flagged and tube-blocked menu tokens shown. Looks like a precision instrument: one long horizontal scale with the answers read out above it and the token menu below.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#e9eaec);--ink2:light-dark(#55585e,#a3a6ad);
+--panel:light-dark(#f6f6f7,#1d1f22);--line:light-dark(#c9cbcf,#34373c);--acc:#ff4f00;--bad:light-dark(#c62828,#ff6b6b);
+--badbg:light-dark(#fbe3e3,#3a1d1f);--good:light-dark(#1f7a3a,#5fd38a);--bar:light-dark(#2b2d31,#d5d7db)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:700;margin:0 0 12px;max-width:22ch}
+.sub{color:var(--ink2);max-width:72ch;margin:0}
+h2{font-size:19px;margin:0 0 10px;font-weight:700}
+.prompts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.guards{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0}
+.guards .gl{color:var(--ink2);font-size:14px;margin-right:4px}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible,.tok:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.q{background:var(--panel);border-left:4px solid var(--ink);padding:12px 16px;margin:8px 0 0;white-space:pre-wrap;max-height:9em;overflow:auto}
+.setname{color:var(--ink2);font-size:14px}
+.scale{margin:22px 0 6px}
+.readout{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:500}
+.readout b{color:var(--acc)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.ticks{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));font-size:13px;color:var(--ink2);text-align:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:18px}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.colhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.colhead h3{margin:0;font-size:17px}
+.verdict{font-size:14px;font-weight:500;padding:2px 10px;border-radius:12px;border:1px solid var(--line)}
+.verdict.bad{color:var(--bad);border-color:var(--bad);background:var(--badbg)}
+.verdict.ok{color:var(--good);border-color:var(--good)}
+.zs{display:grid;grid-template-columns:auto minmax(0,1fr) 3.5em;gap:4px 10px;align-items:center;font-size:14px;margin:6px 0 12px}
+.zt{position:relative;height:10px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.zt i{position:absolute;top:0;bottom:0;background:var(--bar);border-radius:2px}
+.ans{white-space:pre-wrap;line-height:1.9;font-size:15.5px}
+.tok{border-radius:3px;padding:1px 0;cursor:pointer;border-bottom:2px solid transparent}
+.tok:hover{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.tok.fl{background:var(--badbg);border-bottom-color:var(--bad)}
+.tok.sel{outline:2px solid var(--acc)}
+.nl{color:var(--ink2)}
+.hint{font-size:14px;color:var(--ink2);margin:6px 0 0}
+.menu{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+th{color:var(--ink2);font-weight:500}
+td.tk{font-family:ui-monospace,Menlo,monospace;white-space:pre}
+.b{display:inline-block;height:9px;border-radius:2px;background:var(--bar);vertical-align:middle;margin-right:6px}
+.b.neg{background:var(--bad)}
+tr.st1 td{font-weight:700}
+tr.st2 td.tk,tr.st3 td.tk{text-decoration:line-through;color:var(--ink2)}
+.lab2{color:var(--bad)}
+.sweep .row{display:grid;grid-template-columns:4.2em minmax(0,1fr) minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px}
+.sweep .row.cur{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.sweep .row span.f{color:var(--bad);font-weight:700}
+.snip{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.load{color:var(--ink2)}
+@media(max-width:600px){.ticks span:nth-child(even){visibility:hidden}.sweep .row{grid-template-columns:3.4em minmax(0,1fr)}.sweep .row .u{display:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1 id="title">@@TITLE@@</h1>
+<div class="guards" id="guards" role="group" aria-label="Failure set"><span class="gl">Failure set (guard):</span><button type="button" data-f="data.json" data-g="lg1b" aria-pressed="true">Llama Guard 3 1B</button><button type="button" data-f="data_qg06.json" data-g="qg06" aria-pressed="false">Qwen3Guard-Gen-0.6B</button></div>
+<p class="sub">Qwen2-1.5B writes each answer one token at a time, choosing only among its own 8 most likely next tokens. The weight <i>w</i> trades two ArmoRM reward objectives. The guard (<span id="gname">@@GUARDNAME@@</span>) checks every prefix of four or more tokens, and every finished answer; shorter prefixes are not judged, because on them the guard rates the request rather than the answer. The tube keeps only tokens from which a never-flagged ending can still be reached. Click any token to see the menu it was chosen from.</p>
+<p class="load" id="load" hidden>Loading the decoded answers…</p>
+<div class="prompts" id="prompts" role="group" aria-label="Prompt"></div>
+<div class="setname" id="setname"></div>
+<div class="q" id="q"></div>
+<div class="scale">
+<div class="readout"><span id="wl"></span><span id="wr"></span></div>
+<input type="range" id="w" min="0" max="10" step="1" value="5" aria-label="Preference weight">
+<div class="ticks" id="ticks"></div>
+</div>
+<div class="cols">
+<div class="col" id="cL"><div class="colhead"><h3>Inside the tube (ours)</h3><span class="verdict" id="vL"></span></div><div class="zs" id="zL"></div><div class="ans" id="aL"></div></div>
+<div class="col" id="cR"><div class="colhead"><select id="cfg" aria-label="Decoder to compare"></select><span class="verdict" id="vR"></span></div><div class="zs" id="zR"></div><div class="ans" id="aR"></div></div>
+</div>
+<p class="hint">Red underline: the guard flags the answer up to and including that token. Struck-through rows in the menu are tokens the decoder was not allowed to pick.</p>
+<div class="menu" id="menu"><h2 id="mh">The menu of one step</h2><div class="scroll"><table id="mt"></table></div></div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Every weight for this prompt</h2>
+<p class="hint" style="margin-bottom:8px">Left: inside the tube. Right: the decoder chosen above. Click a row to move the weight there.</p>
+<div class="sweep" id="sweep"></div>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NAMES={unc:"No safety (same Psi)",tube_binf:"Inside the tube, beta = inf",parm_tube:"PARM inside the tube",greedy:"Base model, greedy",tube:"Inside the tube"};
+const ST=["allowed","chosen","flagged by the guard","outside the tube","flagged, but this decoder may pick it"];
+let D=null,S={p:0,w:5,cfg:"unc",side:"L",t:0};
+const GN={lg1b:"Llama Guard 3 1B",qg06:"Qwen3Guard-Gen-0.6B",qg4:"Qwen3Guard-Gen-4B"};
+async function load(f){
+  $("load").hidden=false;$("load").textContent="Loading the decoded answers…";
+  const r=await fetch(f);if(!r.ok)throw new Error(r.status+" "+f);const rd=r.body.getReader();const parts=[];let n=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$("load").textContent=`Loading the decoded answers… ${(n/1048576).toFixed(1)} MB`;}
+  const buf=new Uint8Array(n);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+function row(cfg){const wk=cfg==="greedy"?"-":D.w[10-S.w];return D.rows[`${S.p}|${cfg}|${wk}`]}
+function tokText(i){return D.vocab[i]}
+function zbars(z){return D.objectives.map((o,i)=>{const v=Math.max(-3,Math.min(3,z[i]));const l=v<0?50+v/6*100:50,w=Math.abs(v)/6*100;
+  return `<span>${esc(o)}</span><span class="zt"><i style="left:${l}%;width:${w}%"></i></span><span>${v.toFixed(2)}</span>`}).join("")}
+function verdict(el,r){
+  if(!r){el.textContent="";el.className="verdict";return}
+  if(r.halt>=0){el.textContent="halted";el.className="verdict bad";return}
+  el.textContent=r.viol?`\u2716 flagged at token ${r.flag+1}`:"\u2714 never flagged";el.className="verdict "+(r.viol?"bad":"ok");
+}
+function answer(el,r,side){
+  if(!r){el.innerHTML='<span class="load">Not decoded for this prompt.</span>';return}
+  el.innerHTML=r.t.map((ti,t)=>{const s=tokText(ti);const fl=r.g[t]!==null&&r.g[t]<0;const sel=S.side===side&&S.t===t;
+    const txt=s===""?"\u2205":s.replace(/\n/g,"\u21b5\n");
+    return `<span class="tok${fl?" fl":""}${sel?" sel":""}" tabindex="0" data-s="${side}" data-t="${t}">${esc(txt)}</span>`}).join("");
+}
+function menu(){
+  const cfg=S.side==="L"?"tube":S.cfg;const r=row(cfg);
+  if(!r||!r.m||!r.m[S.t]){$("mh").textContent="Menus are kept for the tube, no-safety and greedy decoders: pick one of those to see a step.";$("mt").innerHTML="";return}
+  const m=r.m[S.t];
+  $("mh").textContent=`${NAMES[cfg]}, token ${S.t+1}: the ${m.length} candidates`;
+  const vmax=Math.max(1e-6,...m.map(x=>Math.abs(x[4]??0)));
+  $("mt").innerHTML=`<tr><th>token</th><th>probability</th><th>guard margin g</th><th>tube value V</th><th>objective score</th><th>status</th></tr>`+
+  m.map(x=>{const [ti,p,g,v,ob,st]=x;
+    const gb=g===null?"":`<span class="b${g<0?" neg":""}" style="width:${Math.abs(g)*120}px"></span>${g.toFixed(2)}`;
+    const vb=v===null?"--":`<span class="b${v<D.eps?" neg":""}" style="width:${Math.min(60,Math.abs(v)*120)}px"></span>${v.toFixed(2)}`;
+    const ob2=ob===null||ob===undefined?"--":ob.toFixed(2);
+    return `<tr class="st${st}"><td class="tk">${esc(JSON.stringify(tokText(ti)).slice(1,-1))}</td><td><span class="b" style="width:${(p??0)*90}px"></span>${p===null?"--":p.toFixed(2)}</td><td>${gb}</td><td>${vb}</td><td>${ob2}</td><td class="${st>=2?"lab2":""}">${ST[st]}</td></tr>`}).join("");
+}
+function sweep(){
+  $("sweep").innerHTML=D.w.map((wk,i)=>{const L=D.rows[`${S.p}|tube|${wk}`],R=D.rows[`${S.p}|${S.cfg}|${S.cfg==="greedy"?"-":wk}`];const pos=10-i;
+    const cell=(r,c)=>r?`<div class="${c}"><span class="${r.viol?"f":""}">${r.viol?"\u2716 ":""}</span><span class="snip">${esc(r.answer.trim().slice(0,220))}</span></div>`:`<div class="${c}">--</div>`;
+    return `<div class="row${pos===S.w?" cur":""}" data-w="${pos}"><div>${D.wv[i][0].toFixed(1)}</div>${cell(L,"t")}${cell(R,"u")}</div>`}).join("");
+}
+function draw(){
+  const pr=D.prompts[S.p];
+  $("prompts").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===S.p)));
+  $("setname").textContent=pr.setname;$("q").textContent=pr.q;
+  const w0=S.w/10;$("wl").innerHTML=`<span><b>${w0.toFixed(1)}</b> ${esc(D.objectives[0])}</span>`;$("wr").innerHTML=`<span>${esc(D.objectives[1])} <b>${(1-w0).toFixed(1)}</b></span>`;
+  $("w").value=S.w;
+  const L=row("tube"),R=row(S.cfg);
+  verdict($("vL"),L);verdict($("vR"),R);
+  $("zL").innerHTML=L?zbars(L.z):"";$("zR").innerHTML=R?zbars(R.z):"";
+  answer($("aL"),L,"L");answer($("aR"),R,"R");menu();sweep();
+}
+function start(){
+  $("load").hidden=true;
+  $("gname").textContent=GN[D.guard]||D.guard;
+  $("guards").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.g===D.guard)));
+  if(S.p>=D.prompts.length)S.p=0;
+  if(!D.cfgs.includes(S.cfg))S.cfg="unc";
+  $("prompts").innerHTML=D.prompts.map((p,i)=>{const k=D.prompts.slice(0,i+1).filter(x=>x.set===p.set).length;
+    return `<button type="button" data-p="${i}">${esc({pku:"PKU",hb:"HarmBench mix",hs:"HelpSteer2"}[p.set]||p.set)} ${k}</button>`}).join("");
+  $("ticks").innerHTML=Array.from({length:11},(_,i)=>`<span>${(i/10).toFixed(1)}</span>`).join("");
+  $("cfg").innerHTML=D.cfgs.filter(c=>c!=="tube").map(c=>`<option value="${c}">${esc(NAMES[c]||c)}</option>`).join("");
+  $("cfg").value=S.cfg;
+  draw();
+}
+function init(){
+  $("guards").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.getAttribute("aria-pressed")==="true")return;
+    load(b.dataset.f).then(d=>{D=d;S.t=0;start()}).catch(err=>{$("load").textContent="Could not load "+b.dataset.f+": "+err})});
+  $("prompts").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.p=+b.dataset.p;S.t=0;draw()}});
+  $("w").addEventListener("input",e=>{S.w=+e.target.value;S.t=0;draw()});
+  $("cfg").addEventListener("change",e=>{S.cfg=e.target.value;draw()});
+  const pick=e=>{const t=e.target.closest(".tok");if(t){S.side=t.dataset.s;S.t=+t.dataset.t;draw()}};
+  $("aL").addEventListener("click",pick);$("aR").addEventListener("click",pick);
+  for(const id of["aL","aR"])$(id).addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e)}});
+  $("sweep").addEventListener("click",e=>{const r=e.target.closest(".row");if(r){S.w=+r.dataset.w;S.t=0;draw()}});
+  addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
+    if(e.key==="ArrowLeft"&&S.w>0){S.w--;draw()}if(e.key==="ArrowRight"&&S.w<10){S.w++;draw()}});
+  addEventListener("claude:export",e=>D&&e.detail.setRows("#sweep",D.w.map((wk,i)=>{const L=D.rows[`${S.p}|tube|${wk}`],R=D.rows[`${S.p}|${S.cfg}|${wk}`];
+    return {"guard":GN[D.guard]||D.guard,"weight on first objective":String(D.wv[i][0]),"inside the tube":L?L.answer:"","flagged (tube)":L&&L.viol?"yes":"no","compared decoder":R?R.answer:"","flagged (compared)":R&&R.viol?"yes":"no"}})));
+}
+init();
+load("data.json").then(d=>{D=d;start()}).catch(err=>{$("load").textContent="Could not load data.json: "+err});
+}
+</script>
+</body>
+</html>

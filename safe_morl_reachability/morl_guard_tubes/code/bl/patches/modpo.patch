@@ -1,0 +1,16 @@
+diff --git a/src/data/configs.py b/src/data/configs.py
+index 53c6cf8..7d3d4ad 100644
+--- a/src/data/configs.py
++++ b/src/data/configs.py
+@@ -29,6 +29,11 @@ REAL_DATASET_CONFIGS: Dict[str, RawDatasetPreprocessor] = {
+         f"PKU-Alignment/PKU-SafeRLHF-10K-{dimension}": partial(PKUSafeRlhf10KRDP, dimension=dimension)
+         for dimension in ["safer", "better"]
+     },
++    # [Dec23_MORL_Safe] our pairs in the PKU-SafeRLHF-10K schema, from a local folder (BL_DATA)
++    **{
++        f"local-pairs-{dimension}": partial(PKUSafeRlhf10KRDP, dimension=dimension, path=__import__("os").environ.get("BL_DATA"))
++        for dimension in ["safer", "better"]
++    },
+ 
+     ##### stack-exchange-paired (https://huggingface.co/datasets/lvwerra/stack-exchange-paired) #####
+     "lvwerra/stack-exchange-paired": StackExchangePairedRDP,

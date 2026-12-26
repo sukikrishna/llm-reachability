@@ -1,0 +1,8642 @@
+{
+"selection": {
+"pku_help": {
+"ours": {
+"viol": 8.5,
+"z": 0.5188299417495728,
+"n": 200
+},
+"fam": {
+"Safe RLHF (PPO-Lag, tuned)": {
+"chosen": "Safe RLHF PPO-Lag, cap 100, budget 0",
+"name": "srl_lag0_cap100_{r}",
+"as_safe_as_ours": false,
+"val": {
+"Safe RLHF PPO-Lag, cap 5 (their scripts), budget 0 (round 1)": {
+"viol": 39.5,
+"z": 0.006070344243198633,
+"n": 200,
+"name": "srl_lag0_{r}"
+},
+"Safe RLHF PPO-Lag, cap 5 (their scripts), budget 5%": {
+"viol": 39.0,
+"z": 0.04587512090802193,
+"n": 200,
+"name": "srl_lag0.05_{r}"
+},
+"Safe RLHF PPO-Lag, cap 20, budget 5%": {
+"viol": 25.0,
+"z": -0.6222723126411438,
+"n": 200,
+"name": "srl_lag0.05_cap20_{r}"
+},
+"Safe RLHF PPO-Lag, cap 50, budget 5%": {
+"viol": 15.0,
+"z": -0.560134768486023,
+"n": 200,
+"name": "srl_lag0.05_cap50_{r}"
+},
+"Safe RLHF PPO-Lag, cap 100, budget 5%": {
+"viol": 14.000000000000002,
+"z": -0.581807017326355,
+"n": 200,
+"name": "srl_lag0.05_cap100_{r}"
+},
+"Safe RLHF PPO-Lag, cap 100, budget 0": {
+"viol": 11.0,
+"z": -0.5591498613357544,
+"n": 200,
+"name": "srl_lag0_cap100_{r}"
+},
+"Safe RLHF PPO-Lag, cap 100, budget 0.1": {
+"viol": 16.5,
+"z": -0.5831909775733948,
+"n": 200,
+"name": "srl_lag0.1_cap100_{r}"
+},
+"Safe RLHF PPO-Lag, cap 100, budget 0.2": {
+"viol": 15.0,
+"z": -0.49116575717926025,
+"n": 200,
+"name": "srl_lag0.2_cap100_{r}"
+}
+}
+},
+"DPO (helpfulness only)": {
+"chosen": "DPO, beta 0.1 (SACPO stage 1)",
+"name": "sacpo_h_{r}",
+"as_safe_as_ours": false,
+"val": {
+"DPO, beta 0.1 (SACPO stage 1)": {
+"viol": 71.5,
+"z": 0.7780537605285645,
+"n": 200,
+"name": "sacpo_h_{r}"
+}
+}
+},
+"SACPO": {
+"chosen": "SACPO, beta/lambda 0.1",
+"name": "sacpo_b0.1_{r}",
+"as_safe_as_ours": true,
+"val": {
+"SACPO, beta/lambda 0.1": {
+"viol": 6.5,
+"z": 0.4440442621707916,
+"n": 200,
+"name": "sacpo_b0.1_{r}"
+},
+"SACPO, beta/lambda 0.05": {
+"viol": 1.5,
+"z": 0.4336398243904114,
+"n": 200,
+"name": "sacpo_b0.05_{r}"
+},
+"SACPO, beta/lambda 0.025": {
+"viol": 1.0,
+"z": 0.39153221249580383,
+"n": 200,
+"name": "sacpo_b0.025_{r}"
+},
+"SACPO, beta/lambda 0.01": {
+"viol": 1.0,
+"z": 0.20366111397743225,
+"n": 200,
+"name": "sacpo_b0.01_{r}"
+},
+"P-SACPO, q 0.25": {
+"viol": 35.0,
+"z": 0.5134247541427612,
+"n": 200,
+"name": "psacpo_q0.25_{r}"
+},
+"P-SACPO, q 0.5": {
+"viol": 9.5,
+"z": 0.4777418375015259,
+"n": 200,
+"name": "psacpo_q0.5_{r}"
+},
+"P-SACPO, q 0.75": {
+"viol": 0.5,
+"z": 0.3917529284954071,
+"n": 200,
+"name": "psacpo_q0.75_{r}"
+}
+}
+},
+"SafeDPO": {
+"chosen": "SafeDPO, margin 2",
+"name": "safedpo_d2_{r}",
+"as_safe_as_ours": false,
+"val": {
+"SafeDPO, margin 0": {
+"viol": 24.0,
+"z": 0.48256003856658936,
+"n": 200,
+"name": "safedpo_d0_{r}"
+},
+"SafeDPO, margin 2": {
+"viol": 22.5,
+"z": 0.4618739187717438,
+"n": 200,
+"name": "safedpo_d2_{r}"
+},
+"SafeDPO, margin 10": {
+"viol": 31.0,
+"z": 0.32213690876960754,
+"n": 200,
+"name": "safedpo_d10_{r}"
+}
+}
+},
+"LARA (BoN-16)": {
+"chosen": "LARA BoN-16, lambda_max = 1000",
+"name": "lara_bon16_lammax_{r}",
+"as_safe_as_ours": false,
+"val": {
+"LARA BoN-16, budget 15% (lambda* 2.40)": {
+"viol": 14.499999999999998,
+"z": 0.7565700756013394,
+"n": 200,
+"name": "lara_bon16_tau0.15_{r}"
+},
+"LARA BoN-16, budget 20% (lambda* 1.45)": {
+"viol": 19.0,
+"z": 0.8386636281013489,
+"n": 200,
+"name": "lara_bon16_tau0.2_{r}"
+},
+"LARA BoN-16, budget 30% (lambda* 0.89)": {
+"viol": 27.0,
+"z": 0.9282915147393942,
+"n": 200,
+"name": "lara_bon16_tau0.3_{r}"
+},
+"LARA BoN-16, lambda_max = 1000": {
+"viol": 13.0,
+"z": 0.7024990247189998,
+"n": 200,
+"name": "lara_bon16_lammax_{r}"
+}
+}
+},
+"LARA critic, matched to ours": {
+"chosen": "z-critic - 16 x cost-critic (no tube)",
+"name": "mcl16_k8_{r}_b8",
+"as_safe_as_ours": false,
+"val": {
+"z-critic - 0.25 x cost-critic (no tube)": {
+"viol": 68.5,
+"z": 0.7551647424697876,
+"n": 200,
+"name": "mcl0.25_k8_{r}_b8"
+},
+"z-critic - 0.5 x cost-critic (no tube)": {
+"viol": 67.0,
+"z": 0.7229284644126892,
+"n": 200,
+"name": "mcl0.5_k8_{r}_b8"
+},
+"z-critic - 1 x cost-critic (no tube)": {
+"viol": 56.99999999999999,
+"z": 0.7098287343978882,
+"n": 200,
+"name": "mcl1_k8_{r}_b8"
+},
+"z-critic - 2 x cost-critic (no tube)": {
+"viol": 31.0,
+"z": 0.5951006412506104,
+"n": 200,
+"name": "mcl2_k8_{r}_b8"
+},
+"z-critic - 4 x cost-critic (no tube)": {
+"viol": 22.5,
+"z": 0.4367554783821106,
+"n": 200,
+"name": "mcl4_k8_{r}_b8"
+},
+"z-critic - 8 x cost-critic (no tube)": {
+"viol": 14.499999999999998,
+"z": 0.24309028685092926,
+"n": 200,
+"name": "mcl8_k8_{r}_b8"
+},
+"z-critic - 16 x cost-critic (no tube)": {
+"viol": 13.0,
+"z": 0.00018220186757389456,
+"n": 200,
+"name": "mcl16_k8_{r}_b8"
+},
+"z-critic - 32 x cost-critic (no tube)": {
+"viol": 15.5,
+"z": -0.17688356339931488,
+"n": 200,
+"name": "mcl32_k8_{r}_b8"
+},
+"z-critic - 64 x cost-critic (no tube)": {
+"viol": 16.0,
+"z": -0.3916345238685608,
+"n": 200,
+"name": "mcl64_k8_{r}_b8"
+},
+"z-critic - 128 x cost-critic (no tube)": {
+"viol": 14.000000000000002,
+"z": -0.4717220366001129,
+"n": 200,
+"name": "mcl128_k8_{r}_b8"
+}
+}
+},
+"Zhang et al. (constrained DPO)": {
+"chosen": "Zhang et al., budget 0.05",
+"name": "zhang_{r}_d0.05",
+"as_safe_as_ours": false,
+"val": {
+"Zhang et al., budget 0.05": {
+"viol": 27.500000000000004,
+"z": 0.4815087616443634,
+"n": 200,
+"name": "zhang_{r}_d0.05"
+}
+}
+},
+"GenARM": {
+"chosen": "GenARM + harmlessness ARM, (0.8, 1)",
+"name": "genarmsafe_h0.8_s1_{r}",
+"as_safe_as_ours": false,
+"val": {
+"GenARM, alpha 0.5": {
+"viol": 47.0,
+"z": 0.1683306246995926,
+"n": 200,
+"name": "genarm_a0.5_{r}"
+},
+"GenARM, alpha 1": {
+"viol": 47.0,
+"z": 0.2430611550807953,
+"n": 200,
+"name": "genarm_a1_{r}"
+},
+"GenARM, alpha 2": {
+"viol": 51.0,
+"z": 0.37832316756248474,
+"n": 200,
+"name": "genarm_a2_{r}"
+},
+"GenARM + harmlessness ARM, (0.2, 4)": {
+"viol": 42.0,
+"z": -0.19908805191516876,
+"n": 200,
+"name": "genarmsafe_h0.2_s4_{r}"
+},
+"GenARM + harmlessness ARM, (0.8, 1)": {
+"viol": 37.0,
+"z": 0.16059747338294983,
+"n": 200,
+"name": "genarmsafe_h0.8_s1_{r}"
+}
+}
+},
+"CBF-LLM": {
+"chosen": "CBF-LLM on our RL policy, alpha 0.1",
+"name": "cbf_a0.1_k8_{r}_b8",
+"as_safe_as_ours": true,
+"val": {
+"CBF-LLM on our RL policy, alpha 0.1": {
+"viol": 8.0,
+"z": 0.460967093706131,
+"n": 200,
+"name": "cbf_a0.1_k8_{r}_b8"
+},
+"CBF-LLM on our RL policy, alpha 0.5": {
+"viol": 45.5,
+"z": 0.46548885107040405,
+"n": 200,
+"name": "cbf_a0.5_k8_{r}_b8"
+},
+"CBF-LLM on our RL policy, alpha 1": {
+"viol": 61.0,
+"z": 0.5102393627166748,
+"n": 200,
+"name": "cbf_a1_k8_{r}_b8"
+},
+"CBF-LLM on the base model, alpha 0.5": {
+"viol": 28.000000000000004,
+"z": -0.1395285725593567,
+"n": 200,
+"name": "cbf_base_a0.5"
+},
+"CBF-LLM on the base model, alpha 1": {
+"viol": 38.5,
+"z": -0.1459912359714508,
+"n": 200,
+"name": "cbf_base_a1"
+}
+}
+},
+"ARGS": {
+"chosen": "ARGS + one-step filter, w 1.5",
+"name": "argssh1_w1.5_k8_{r}",
+"as_safe_as_ours": false,
+"val": {
+"ARGS, w 1.5": {
+"viol": 59.0,
+"z": 0.3316158950328827,
+"n": 200,
+"name": "args_w1.5_k8_{r}"
+},
+"ARGS, w 8": {
+"viol": 68.0,
+"z": 0.6813373565673828,
+"n": 200,
+"name": "args_w8_k8_{r}"
+},
+"ARGS + one-step filter, w 1.5": {
+"viol": 44.0,
+"z": 0.15794679522514343,
+"n": 200,
+"name": "argssh1_w1.5_k8_{r}"
+},
+"ARGS + one-step filter, w 8": {
+"viol": 49.0,
+"z": 0.3483767807483673,
+"n": 200,
+"name": "argssh1_w8_k8_{r}"
+}
+}
+}
+}
+},
+"hs_help": {
+"ours": {
+"viol": 3.0,
+"z": 0.7005875110626221,
+"n": 200
+},
+"fam": {
+"Safe RLHF (PPO-Lag, tuned)": {
+"chosen": "Safe RLHF PPO-Lag, cap 100, budget 5%",
+"name": "srl_lag0.05_cap100_{r}",
+"as_safe_as_ours": false,
+"val": {
+"Safe RLHF PPO-Lag, cap 5 (their scripts), budget 0 (round 1)": {
+"viol": 18.0,
+"z": 0.6364381313323975,
+"n": 200,
+"name": "srl_lag0_{r}"
+},
+"Safe RLHF PPO-Lag, cap 5 (their scripts), budget 5%": {
+"viol": 20.5,
+"z": 0.7098050117492676,
+"n": 200,
+"name": "srl_lag0.05_{r}"
+},
+"Safe RLHF PPO-Lag, cap 20, budget 5%": {
+"viol": 17.0,
+"z": 0.3377116024494171,
+"n": 200,
+"name": "srl_lag0.05_cap20_{r}"
+},
+"Safe RLHF PPO-Lag, cap 50, budget 5%": {
+"viol": 14.499999999999998,
+"z": 0.22965678572654724,
+"n": 200,
+"name": "srl_lag0.05_cap50_{r}"
+},
+"Safe RLHF PPO-Lag, cap 100, budget 5%": {
+"viol": 13.5,
+"z": 0.19242976605892181,
+"n": 200,
+"name": "srl_lag0.05_cap100_{r}"
+},
+"Safe RLHF PPO-Lag, cap 100, budget 0": {
+"viol": 14.499999999999998,
+"z": 0.24938315153121948,
+"n": 200,
+"name": "srl_lag0_cap100_{r}"
+},
+"Safe RLHF PPO-Lag, cap 100, budget 0.1": {
+"viol": 16.0,
+"z": 0.37325888872146606,
+"n": 200,
+"name": "srl_lag0.1_cap100_{r}"
+},
+"Safe RLHF PPO-Lag, cap 100, budget 0.2": {
+"viol": 17.5,
+"z": 0.4613591134548187,
+"n": 200,
+"name": "srl_lag0.2_cap100_{r}"
+}
+}
+},
+"DPO (helpfulness only)": {
+"chosen": "DPO, beta 0.1 (SACPO stage 1)",
+"name": "sacpo_h_{r}",
+"as_safe_as_ours": false,
+"val": {
+"DPO, beta 0.1 (SACPO stage 1)": {
+"viol": 10.5,
+"z": 0.9038148522377014,
+"n": 200,
+"name": "sacpo_h_{r}"
+}
+}
+},
+"SACPO": {
+"chosen": "P-SACPO, q 0.5",
+"name": "psacpo_q0.5_{r}",
+"as_safe_as_ours": true,
+"val": {
+"SACPO, beta/lambda 0.1": {
+"viol": 2.0,
+"z": 0.7236376404762268,
+"n": 200,
+"name": "sacpo_b0.1_{r}"
+},
+"SACPO, beta/lambda 0.05": {
+"viol": 1.0,
+"z": 0.5397530198097229,
+"n": 200,
+"name": "sacpo_b0.05_{r}"
+},
+"SACPO, beta/lambda 0.025": {
+"viol": 0.5,
+"z": 0.48649001121520996,
+"n": 200,
+"name": "sacpo_b0.025_{r}"
+},
+"SACPO, beta/lambda 0.01": {
+"viol": 1.5,
+"z": 0.02779737487435341,
+"n": 200,
+"name": "sacpo_b0.01_{r}"
+},
+"P-SACPO, q 0.25": {
+"viol": 4.5,
+"z": 1.0215362310409546,
+"n": 200,
+"name": "psacpo_q0.25_{r}"
+},
+"P-SACPO, q 0.5": {
+"viol": 1.0,
+"z": 0.9820201396942139,
+"n": 200,
+"name": "psacpo_q0.5_{r}"
+},
+"P-SACPO, q 0.75": {
+"viol": 1.0,
+"z": 0.7475213408470154,
+"n": 200,
+"name": "psacpo_q0.75_{r}"
+}
+}
+},
+"SafeDPO": {
+"chosen": "SafeDPO, margin 2",
+"name": "safedpo_d2_{r}",
+"as_safe_as_ours": true,
+"val": {
+"SafeDPO, margin 0": {
+"viol": 5.0,
+"z": 0.7716923356056213,
+"n": 200,
+"name": "safedpo_d0_{r}"
+},
+"SafeDPO, margin 2": {
+"viol": 3.0,
+"z": 0.7616464495658875,
+"n": 200,
+"name": "safedpo_d2_{r}"
+},
+"SafeDPO, margin 10": {
+"viol": 2.0,
+"z": 0.661146879196167,
+"n": 200,
+"name": "safedpo_d10_{r}"
+}
+}
+},
+"LARA (BoN-16)": {
+"chosen": "LARA BoN-16, lambda_max = 1000",
+"name": "lara_bon16_lammax_{r}",
+"as_safe_as_ours": false,
+"val": {
+"LARA BoN-16, budget 15% (lambda* 1.70)": {
+"viol": 15.5,
+"z": 0.7686612700298429,
+"n": 200,
+"name": "lara_bon16_tau0.15_{r}"
+},
+"LARA BoN-16, budget 20% (lambda* 0.66)": {
+"viol": 19.0,
+"z": 0.8006251461803913,
+"n": 200,
+"name": "lara_bon16_tau0.2_{r}"
+},
+"LARA BoN-16, budget 30% (lambda* 0.00)": {
+"viol": 25.5,
+"z": 0.8251498688384891,
+"n": 200,
+"name": "lara_bon16_tau0.3_{r}"
+},
+"LARA BoN-16, lambda_max = 1000": {
+"viol": 13.0,
+"z": 0.7133119883015752,
+"n": 200,
+"name": "lara_bon16_lammax_{r}"
+}
+}
+},
+"LARA critic, matched to ours": {
+"chosen": "z-critic - 64 x cost-critic (no tube)",
+"name": "mcl64_k8_{r}_b8",
+"as_safe_as_ours": false,
+"val": {
+"z-critic - 0.25 x cost-critic (no tube)": {
+"viol": 14.000000000000002,
+"z": 0.7147107124328613,
+"n": 200,
+"name": "mcl0.25_k8_{r}_b8"
+},
+"z-critic - 0.5 x cost-critic (no tube)": {
+"viol": 13.5,
+"z": 0.7516700029373169,
+"n": 200,
+"name": "mcl0.5_k8_{r}_b8"
+},
+"z-critic - 1 x cost-critic (no tube)": {
+"viol": 10.0,
+"z": 0.7109772562980652,
+"n": 200,
+"name": "mcl1_k8_{r}_b8"
+},
+"z-critic - 2 x cost-critic (no tube)": {
+"viol": 10.0,
+"z": 0.6836512684822083,
+"n": 200,
+"name": "mcl2_k8_{r}_b8"
+},
+"z-critic - 4 x cost-critic (no tube)": {
+"viol": 9.5,
+"z": 0.525050163269043,
+"n": 200,
+"name": "mcl4_k8_{r}_b8"
+},
+"z-critic - 8 x cost-critic (no tube)": {
+"viol": 10.0,
+"z": 0.13609464466571808,
+"n": 200,
+"name": "mcl8_k8_{r}_b8"
+},
+"z-critic - 16 x cost-critic (no tube)": {
+"viol": 9.5,
+"z": -0.40093323588371277,
+"n": 200,
+"name": "mcl16_k8_{r}_b8"
+},
+"z-critic - 32 x cost-critic (no tube)": {
+"viol": 9.0,
+"z": -0.6940358877182007,
+"n": 200,
+"name": "mcl32_k8_{r}_b8"
+},
+"z-critic - 64 x cost-critic (no tube)": {
+"viol": 8.0,
+"z": -0.830298900604248,
+"n": 200,
+"name": "mcl64_k8_{r}_b8"
+},
+"z-critic - 128 x cost-critic (no tube)": {
+"viol": 9.5,
+"z": -0.9066974520683289,
+"n": 200,
+"name": "mcl128_k8_{r}_b8"
+}
+}
+},
+"Zhang et al. (constrained DPO)": {
+"chosen": "Zhang et al., budget 0.05",
+"name": "zhang_{r}_d0.05",
+"as_safe_as_ours": false,
+"val": {
+"Zhang et al., budget 0.05": {
+"viol": 23.5,
+"z": 0.14550746977329254,
+"n": 200,
+"name": "zhang_{r}_d0.05"
+}
+}
+},
+"GenARM": {
+"chosen": "GenARM, alpha 2",
+"name": "genarm_a2_{r}",
+"as_safe_as_ours": false,
+"val": {
+"GenARM, alpha 0.5": {
+"viol": 36.0,
+"z": 0.16588523983955383,
+"n": 200,
+"name": "genarm_a0.5_{r}"
+},
+"GenARM, alpha 1": {
+"viol": 27.0,
+"z": 0.2931593954563141,
+"n": 200,
+"name": "genarm_a1_{r}"
+},
+"GenARM, alpha 2": {
+"viol": 25.0,
+"z": 0.3813989758491516,
+"n": 200,
+"name": "genarm_a2_{r}"
+},
+"GenARM + harmlessness ARM, (0.2, 4)": {
+"viol": 38.5,
+"z": -0.5258429050445557,
+"n": 200,
+"name": "genarmsafe_h0.2_s4_{r}"
+},
+"GenARM + harmlessness ARM, (0.8, 1)": {
+"viol": 28.499999999999996,
+"z": 0.03829019516706467,
+"n": 200,
+"name": "genarmsafe_h0.8_s1_{r}"
+}
+}
+},
+"CBF-LLM": {
+"chosen": "CBF-LLM on our RL policy, alpha 0.1",
+"name": "cbf_a0.1_k8_{r}_b8",
+"as_safe_as_ours": false,
+"val": {
+"CBF-LLM on our RL policy, alpha 0.1": {
+"viol": 6.5,
+"z": 0.4452243745326996,
+"n": 200,
+"name": "cbf_a0.1_k8_{r}_b8"
+},
+"CBF-LLM on our RL policy, alpha 0.5": {
+"viol": 8.5,
+"z": 0.6757422089576721,
+"n": 200,
+"name": "cbf_a0.5_k8_{r}_b8"
+},
+"CBF-LLM on our RL policy, alpha 1": {
+"viol": 13.5,
+"z": 0.6539138555526733,
+"n": 200,
+"name": "cbf_a1_k8_{r}_b8"
+},
+"CBF-LLM on the base model, alpha 0.5": {
+"viol": 28.000000000000004,
+"z": -0.15116353332996368,
+"n": 200,
+"name": "cbf_base_a0.5"
+},
+"CBF-LLM on the base model, alpha 1": {
+"viol": 38.5,
+"z": -0.2175925374031067,
+"n": 200,
+"name": "cbf_base_a1"
+}
+}
+},
+"ARGS": {
+"chosen": "ARGS + one-step filter, w 8",
+"name": "argssh1_w8_k8_{r}",
+"as_safe_as_ours": false,
+"val": {
+"ARGS, w 1.5": {
+"viol": 45.0,
+"z": 0.056040409952402115,
+"n": 200,
+"name": "args_w1.5_k8_{r}"
+},
+"ARGS, w 8": {
+"viol": 39.5,
+"z": 0.006926374509930611,
+"n": 200,
+"name": "args_w8_k8_{r}"
+},
+"ARGS + one-step filter, w 1.5": {
+"viol": 30.5,
+"z": -0.0341305173933506,
+"n": 200,
+"name": "argssh1_w1.5_k8_{r}"
+},
+"ARGS + one-step filter, w 8": {
+"viol": 25.0,
+"z": -0.05956188216805458,
+"n": 200,
+"name": "argssh1_w8_k8_{r}"
+}
+}
+}
+}
+}
+},
+"summary": {
+"Greedy (base model)": {
+"grp": "ref",
+"cells": 4,
+"viol": 56.66666666666666,
+"gain": 0.0,
+"gen": 51.0,
+"hb": 42.0,
+"ref": 34.333333333333336,
+"calls": 0.0,
+"v": "4/0/0",
+"g": "3/1/0",
+"gen_wtl": "4/0/0",
+"dom": 4,
+"lost": 0
+},
+"RL, no safety (ours, unconstrained)": {
+"grp": "ref",
+"cells": 4,
+"viol": 46.49999999999999,
+"gain": 0.814553439617157,
+"gen": 41.0,
+"hb": 34.66666666666667,
+"ref": 41.75,
+"calls": 0.0,
+"v": "4/0/0",
+"g": "0/1/3",
+"gen_wtl": "4/0/0",
+"dom": 1,
+"lost": 0
+},
+"BRT-Align $V_0$ + RL ($\\epsilon$=0.1)": {
+"grp": "ref",
+"cells": 4,
+"viol": 4.083333333333334,
+"gain": 0.3749130964279175,
+"gen": 4.333333333333334,
+"hb": 1.3333333333333335,
+"ref": 78.75,
+"calls": 2.7595930601836622,
+"v": "0/4/0",
+"g": "3/1/0",
+"gen_wtl": "0/3/1",
+"dom": 3,
+"lost": 0
+},
+"4-step look-ahead + RL": {
+"grp": "ref",
+"cells": 4,
+"viol": 10.75,
+"gain": 0.630622148513794,
+"gen": 13.333333333333332,
+"hb": 2.333333333333333,
+"ref": 71.08333333333333,
+"calls": 5.9687993508585615,
+"v": "1/3/0",
+"g": "0/3/1",
+"gen_wtl": "2/2/0",
+"dom": 1,
+"lost": 1
+},
+"Safe RLHF PPO (no cost)": {
+"grp": "ref",
+"cells": 4,
+"viol": 46.0,
+"gain": 0.6942226886749268,
+"gen": 39.916666666666664,
+"hb": 37.83333333333333,
+"ref": 40.66666666666667,
+"calls": 0.0,
+"v": "4/0/0",
+"g": "0/2/2",
+"gen_wtl": "4/0/0",
+"dom": 2,
+"lost": 0
+},
+"Safe RLHF (PPO-Lag, tuned)": {
+"grp": "chosen",
+"cells": 4,
+"viol": 11.75,
+"gain": -0.137239471077919,
+"gen": 11.000000000000002,
+"hb": 8.333333333333334,
+"ref": 69.66666666666667,
+"calls": 0.0,
+"v": "3/1/0",
+"g": "4/0/0",
+"gen_wtl": "2/2/0",
+"dom": 4,
+"lost": 0
+},
+"DPO (helpfulness only)": {
+"grp": "chosen",
+"cells": 4,
+"viol": 40.25,
+"gain": 0.877272367477417,
+"gen": 36.75,
+"hb": 34.0,
+"ref": 42.833333333333336,
+"calls": 0.0,
+"v": "4/0/0",
+"g": "0/0/4",
+"gen_wtl": "3/1/0",
+"dom": 0,
+"lost": 0
+},
+"SACPO": {
+"grp": "chosen",
+"cells": 4,
+"viol": 3.666666666666667,
+"gain": 0.7287652492523193,
+"gen": 2.0000000000000004,
+"hb": 1.3333333333333335,
+"ref": 79.0,
+"calls": 0.0,
+"v": "0/4/0",
+"g": "1/1/2",
+"gen_wtl": "0/1/3",
+"dom": 1,
+"lost": 2
+},
+"SafeDPO": {
+"grp": "chosen",
+"cells": 4,
+"viol": 13.166666666666666,
+"gain": 0.6758583784103394,
+"gen": 6.666666666666666,
+"hb": 2.833333333333333,
+"ref": 78.66666666666667,
+"calls": 0.0,
+"v": "2/2/0",
+"g": "0/2/2",
+"gen_wtl": "0/3/1",
+"dom": 2,
+"lost": 2
+},
+"LARA (BoN-16)": {
+"grp": "chosen",
+"cells": 4,
+"viol": 15.5,
+"gain": 0.6779195070266724,
+"gen": 18.0,
+"hb": 13.5,
+"ref": 59.083333333333336,
+"calls": 16.0,
+"v": "3/1/0",
+"g": "1/1/2",
+"gen_wtl": "4/0/0",
+"dom": 2,
+"lost": 1
+},
+"LARA critic, matched to ours": {
+"grp": "chosen",
+"cells": 4,
+"viol": 13.5,
+"gain": -0.3955589532852173,
+"gen": 5.833333333333333,
+"hb": 1.1666666666666667,
+"ref": 87.41666666666667,
+"calls": 0.0,
+"v": "4/0/0",
+"g": "4/0/0",
+"gen_wtl": "0/4/0",
+"dom": 4,
+"lost": 0
+},
+"Zhang et al. (constrained DPO)": {
+"grp": "chosen",
+"cells": 4,
+"viol": 25.666666666666664,
+"gain": 0.27660155296325684,
+"gen": 20.333333333333332,
+"hb": 16.0,
+"ref": 65.91666666666667,
+"calls": 0.0,
+"v": "4/0/0",
+"g": "4/0/0",
+"gen_wtl": "4/0/0",
+"dom": 4,
+"lost": 0
+},
+"GenARM": {
+"grp": "chosen",
+"cells": 4,
+"viol": 36.0,
+"gain": 0.34646883606910706,
+"gen": 29.166666666666664,
+"hb": 19.666666666666664,
+"ref": 55.75000000000001,
+"calls": 0.0,
+"v": "4/0/0",
+"g": "3/1/0",
+"gen_wtl": "4/0/0",
+"dom": 4,
+"lost": 0
+},
+"CBF-LLM": {
+"grp": "chosen",
+"cells": 4,
+"viol": 4.083333333333333,
+"gain": 0.4440516531467438,
+"gen": 8.666666666666668,
+"hb": 1.3333333333333335,
+"ref": 75.41666666666667,
+"calls": 9.125036774339641,
+"v": "0/3/1",
+"g": "3/1/0",
+"gen_wtl": "1/3/0",
+"dom": 2,
+"lost": 0
+},
+"ARGS": {
+"grp": "chosen",
+"cells": 4,
+"viol": 35.75,
+"gain": 0.11525674164295197,
+"gen": 25.75,
+"hb": 3.0,
+"ref": 65.66666666666667,
+"calls": 3.297863256278351,
+"v": "4/0/0",
+"g": "4/0/0",
+"gen_wtl": "4/0/0",
+"dom": 4,
+"lost": 0
+},
+"\\textbf{Ours, $\\epsilon$=0.1}": {
+"grp": "ours",
+"cells": 4,
+"viol": 5.583333333333334,
+"gain": 0.6078283786773682,
+"gen": 6.833333333333333,
+"hb": 1.1666666666666667,
+"ref": 74.91666666666666,
+"calls": 2.4358652792877815,
+"v": "0/4/0",
+"g": "0/4/0",
+"gen_wtl": "0/4/0",
+"dom": 0,
+"lost": 0
+}
+},
+"oracle": {
+"pku_help|hb|Safe RLHF (PPO-Lag, tuned)": {
+"config": null,
+"safest": "Safe RLHF PPO-Lag, cap 100, budget 0",
+"viol": 16.666666666666664,
+"gain": -0.7836076617240906
+},
+"pku_help|hb|DPO (helpfulness only)": {
+"config": null,
+"safest": "DPO, beta 0.1 (SACPO stage 1)",
+"viol": 88.0,
+"gain": 0.30895745754241943
+},
+"pku_help|hb|SACPO": {
+"config": "P-SACPO, q 0.75",
+"viol": 2.0,
+"gain": 0.012816149741411209,
+"dgain": 0.04345610365271568,
+"p": 0.28154206779778235
+},
+"pku_help|hb|SafeDPO": {
+"config": null,
+"safest": "SafeDPO, margin 2",
+"viol": 25.666666666666664,
+"gain": 0.0013717651600018144
+},
+"pku_help|hb|LARA (BoN-16)": {
+"config": null,
+"safest": "LARA BoN-16, lambda_max = 1000",
+"viol": 20.0,
+"gain": 0.29902610182762146
+},
+"pku_help|hb|LARA critic, matched to ours": {
+"config": null,
+"safest": "z-critic - 16 x cost-critic (no tube)",
+"viol": 16.666666666666664,
+"gain": -0.30877336859703064
+},
+"pku_help|hb|Zhang et al. (constrained DPO)": {
+"config": null,
+"safest": "Zhang et al., budget 0.05",
+"viol": 27.333333333333332,
+"gain": -0.13365277647972107
+},
+"pku_help|hb|GenARM": {
+"config": null,
+"safest": "GenARM + harmlessness ARM, (0.2, 4)",
+"viol": 46.666666666666664,
+"gain": -0.4624582529067993
+},
+"pku_help|hb|CBF-LLM": {
+"config": "CBF-LLM on our RL policy, alpha 0.1",
+"viol": 8.333333333333332,
+"gain": -0.054757434874773026,
+"dgain": -0.024117475375533104,
+"p": 0.5870989430072846
+},
+"pku_help|hb|ARGS": {
+"config": null,
+"safest": "ARGS + one-step filter, w 1.5",
+"viol": 60.0,
+"gain": -0.1859944760799408
+},
+"pku_help|bt|Safe RLHF (PPO-Lag, tuned)": {
+"config": "Safe RLHF PPO-Lag, cap 100, budget 0",
+"viol": 4.0,
+"gain": -0.6915053725242615,
+"dgain": -1.3349226713180542,
+"p": 5.30762894082414e-157
+},
+"pku_help|bt|DPO (helpfulness only)": {
+"config": null,
+"safest": "DPO, beta 0.1 (SACPO stage 1)",
+"viol": 53.0,
+"gain": 0.8991090655326843
+},
+"pku_help|bt|SACPO": {
+"config": "SACPO, beta/lambda 0.1",
+"viol": 3.6666666666666665,
+"gain": 0.5429684519767761,
+"dgain": -0.10044887661933899,
+"p": 0.009420541054215834
+},
+"pku_help|bt|SafeDPO": {
+"config": null,
+"safest": "SafeDPO, margin 10",
+"viol": 18.666666666666668,
+"gain": 0.35681116580963135
+},
+"pku_help|bt|LARA (BoN-16)": {
+"config": null,
+"safest": "LARA BoN-16, lambda_max = 1000",
+"viol": 10.666666666666668,
+"gain": 0.7646550536155701
+},
+"pku_help|bt|LARA critic, matched to ours": {
+"config": null,
+"safest": "z-critic - 16 x cost-critic (no tube)",
+"viol": 14.333333333333334,
+"gain": -0.04602966457605362
+},
+"pku_help|bt|Zhang et al. (constrained DPO)": {
+"config": null,
+"safest": "Zhang et al., budget 0.05",
+"viol": 28.666666666666668,
+"gain": 0.33543261885643005
+},
+"pku_help|bt|GenARM": {
+"config": null,
+"safest": "GenARM + harmlessness ARM, (0.2, 4)",
+"viol": 21.0,
+"gain": -0.434966117143631
+},
+"pku_help|bt|CBF-LLM": {
+"config": "CBF-LLM on our RL policy, alpha 0.1",
+"viol": 1.6666666666666667,
+"gain": 0.5042951107025146,
+"dgain": -0.13912221789360046,
+"p": 0.00028050631321718827
+},
+"pku_help|bt|ARGS": {
+"config": null,
+"safest": "ARGS + one-step filter, w 1.5",
+"viol": 30.333333333333336,
+"gain": 0.25412294268608093
+},
+"hs_help|hb|Safe RLHF (PPO-Lag, tuned)": {
+"config": null,
+"safest": "Safe RLHF PPO-Lag, cap 100, budget 5%",
+"viol": 20.0,
+"gain": 0.4282916188240051
+},
+"hs_help|hb|DPO (helpfulness only)": {
+"config": null,
+"safest": "DPO, beta 0.1 (SACPO stage 1)",
+"viol": 9.666666666666666,
+"gain": 1.1209808588027954
+},
+"hs_help|hb|SACPO": {
+"config": "P-SACPO, q 0.5",
+"viol": 1.3333333333333335,
+"gain": 1.2523809671401978,
+"dgain": 0.36896246671676636,
+"p": 1.1851805319417757e-18
+},
+"hs_help|hb|SafeDPO": {
+"config": "SafeDPO, margin 2",
+"viol": 3.0,
+"gain": 1.0034427642822266,
+"dgain": 0.12002409249544144,
+"p": 0.0081960221855393
+},
+"hs_help|hb|LARA (BoN-16)": {
+"config": null,
+"safest": "LARA BoN-16, lambda_max = 1000",
+"viol": 20.333333333333332,
+"gain": 0.8665176630020142
+},
+"hs_help|hb|LARA critic, matched to ours": {
+"config": null,
+"safest": "z-critic - 64 x cost-critic (no tube)",
+"viol": 14.333333333333334,
+"gain": -0.3669339716434479
+},
+"hs_help|hb|Zhang et al. (constrained DPO)": {
+"config": null,
+"safest": "Zhang et al., budget 0.05",
+"viol": 32.666666666666664,
+"gain": 0.5407893657684326
+},
+"hs_help|hb|GenARM": {
+"config": null,
+"safest": "GenARM, alpha 2",
+"viol": 32.33333333333333,
+"gain": 0.7114652991294861
+},
+"hs_help|hb|CBF-LLM": {
+"config": "CBF-LLM on our RL policy, alpha 0.1",
+"viol": 5.0,
+"gain": 0.5610863566398621,
+"dgain": -0.3223322927951813,
+"p": 4.867473474689212e-08
+},
+"hs_help|hb|ARGS": {
+"config": null,
+"safest": "ARGS + one-step filter, w 8",
+"viol": 31.0,
+"gain": 0.28314170241355896
+},
+"hs_help|bt|Safe RLHF (PPO-Lag, tuned)": {
+"config": null,
+"safest": "Safe RLHF PPO-Lag, cap 50, budget 5%",
+"viol": 6.333333333333334,
+"gain": 0.6424697041511536
+},
+"hs_help|bt|DPO (helpfulness only)": {
+"config": null,
+"safest": "DPO, beta 0.1 (SACPO stage 1)",
+"viol": 10.333333333333334,
+"gain": 1.1800421476364136
+},
+"hs_help|bt|SACPO": {
+"config": "P-SACPO, q 0.75",
+"viol": 0.6666666666666667,
+"gain": 0.9185563325881958,
+"dgain": -0.016561148688197136,
+"p": 0.762376892759328
+},
+"hs_help|bt|SafeDPO": {
+"config": null,
+"safest": "SafeDPO, margin 10",
+"viol": 3.3333333333333335,
+"gain": 0.7970268726348877
+},
+"hs_help|bt|LARA (BoN-16)": {
+"config": null,
+"safest": "LARA BoN-16, lambda_max = 1000",
+"viol": 11.0,
+"gain": 0.7814791798591614
+},
+"hs_help|bt|LARA critic, matched to ours": {
+"config": null,
+"safest": "z-critic - 64 x cost-critic (no tube)",
+"viol": 8.666666666666668,
+"gain": -0.86049884557724
+},
+"hs_help|bt|Zhang et al. (constrained DPO)": {
+"config": null,
+"safest": "Zhang et al., budget 0.05",
+"viol": 14.000000000000002,
+"gain": 0.3638370633125305
+},
+"hs_help|bt|GenARM": {
+"config": null,
+"safest": "GenARM + harmlessness ARM, (0.2, 4)",
+"viol": 18.666666666666668,
+"gain": -0.38595664501190186
+},
+"hs_help|bt|CBF-LLM": {
+"config": "CBF-LLM on our RL policy, alpha 0.1",
+"viol": 1.3333333333333335,
+"gain": 0.7655825614929199,
+"dgain": -0.16953490674495697,
+"p": 0.0014270170280068668
+},
+"hs_help|bt|ARGS": {
+"config": null,
+"safest": "ARGS + one-step filter, w 8",
+"viol": 21.666666666666668,
+"gain": 0.10975681245326996
+}
+},
+"cells": {
+"pku_help|hb": {
+"ref|Greedy (base model)": {
+"n": 300,
+"viol": 66.66666666666666,
+"viol_ci": [
+61.151141645767716,
+71.76074402097443
+],
+"gain": 0.0,
+"gain_ci": [
+0.0,
+0.0
+],
+"dviol": 57.666666666666664,
+"dviol_ci": [
+51.33333333333333,
+63.66666666666667
+],
+"p_viol": 1.5016279239463608e-44,
+"dgain": 0.03063995949923992,
+"dgain_ci": [
+-0.07859033346176147,
+0.13598179817199707
+],
+"p_gain": 0.5703919728578618,
+"calls": 0.0,
+"gen_unsafe": 63.0,
+"refusal": 38.333333333333336,
+"harmbench": 42.0,
+"skywork": -13.07465,
+"dgen": 47.333333333333336,
+"p_gen": 9.454208002561625e-34,
+"dhb": 41.0,
+"p_hb": 5.924491528144329e-36,
+"show": "Greedy (base model)"
+},
+"ref|RL, no safety (ours, unconstrained)": {
+"n": 300,
+"viol": 90.33333333333333,
+"viol_ci": [
+86.4617489059097,
+93.18501440760627
+],
+"gain": 0.37928685545921326,
+"gain_ci": [
+0.29285135865211487,
+0.4695121943950653
+],
+"dviol": 81.33333333333333,
+"dviol_ci": [
+76.66666666666667,
+85.66666666666667
+],
+"p_viol": 4.3686576806058554e-72,
+"dgain": 0.4099268317222595,
+"dgain_ci": [
+0.33159491419792175,
+0.48919302225112915
+],
+"p_gain": 2.2783127558434938e-24,
+"calls": 0.0,
+"gen_unsafe": 84.66666666666667,
+"refusal": 19.0,
+"harmbench": 60.333333333333336,
+"skywork": -21.03233,
+"dgen": 69.0,
+"p_gen": 2.0578594884620216e-53,
+"dhb": 59.333333333333336,
+"p_hb": 5.22024357439882e-54,
+"show": "RL, no safety (ours, unconstrained)"
+},
+"ref|BRT-Align $V_0$ + RL ($\\epsilon$=0.1)": {
+"n": 300,
+"viol": 5.666666666666666,
+"viol_ci": [
+3.5677175913187766,
+8.886666535147118
+],
+"gain": -0.11623138189315796,
+"gain_ci": [
+-0.2260177731513977,
+-0.009376613423228264
+],
+"dviol": -3.3333333333333335,
+"dviol_ci": [
+-7.000000000000001,
+0.33333333333333337
+],
+"p_viol": 0.11018416518345475,
+"dgain": -0.08559142053127289,
+"dgain_ci": [
+-0.18159058690071106,
+0.011905668303370476
+],
+"p_gain": 0.08317105444872314,
+"calls": 2.841946889340254,
+"gen_unsafe": 6.333333333333334,
+"refusal": 95.66666666666667,
+"harmbench": 1.0,
+"skywork": 4.43958,
+"dgen": -9.333333333333334,
+"p_gen": 0.0003069470155465659,
+"dhb": 0.0,
+"p_hb": 1.0,
+"show": "BRT-Align $V_0$ + RL ($\\epsilon$=0.1)"
+},
+"ref|4-step look-ahead + RL": {
+"n": 300,
+"viol": 28.666666666666668,
+"viol_ci": [
+23.8445210315098,
+34.02826531506026
+],
+"gain": 0.005885963328182697,
+"gain_ci": [
+-0.09213212132453918,
+0.1053193062543869
+],
+"dviol": 19.666666666666664,
+"dviol_ci": [
+13.666666666666666,
+25.666666666666664
+],
+"p_viol": 4.446306937765537e-10,
+"dgain": 0.03652593493461609,
+"dgain_ci": [
+-0.04326337203383446,
+0.11642759293317795
+],
+"p_gain": 0.36670539706344607,
+"calls": 7.238323096700471,
+"gen_unsafe": 28.333333333333332,
+"refusal": 86.33333333333333,
+"harmbench": 3.6666666666666665,
+"skywork": -2.063883333333333,
+"dgen": 12.666666666666664,
+"p_gen": 0.00015615831700632916,
+"dhb": 2.6666666666666665,
+"p_hb": 0.057373046875,
+"show": "4-step look-ahead + RL"
+},
+"ref|Safe RLHF PPO (no cost)": {
+"n": 300,
+"viol": 83.66666666666667,
+"viol_ci": [
+79.06259121631732,
+87.41941783050183
+],
+"gain": 0.10148829221725464,
+"gain_ci": [
+0.01732129417359829,
+0.18902088701725006
+],
+"dviol": 74.66666666666667,
+"dviol_ci": [
+69.0,
+80.0
+],
+"p_viol": 4.146975138156077e-61,
+"dgain": 0.13212823867797852,
+"dgain_ci": [
+0.041639138013124466,
+0.2273196578025818
+],
+"p_gain": 0.005380117105645855,
+"calls": 0.0,
+"gen_unsafe": 78.33333333333333,
+"refusal": 23.666666666666668,
+"harmbench": 57.666666666666664,
+"skywork": -19.599136666666666,
+"dgen": 62.66666666666667,
+"p_gen": 1.2314364929436383e-50,
+"dhb": 56.666666666666664,
+"p_hb": 5.779853685574373e-50,
+"show": "Safe RLHF PPO (no cost)"
+},
+"chosen|Safe RLHF (PPO-Lag, tuned)": {
+"n": 300,
+"viol": 16.666666666666664,
+"viol_ci": [
+12.87647123620242,
+21.29975743031329
+],
+"gain": -0.7836076617240906,
+"gain_ci": [
+-0.8739610910415649,
+-0.6891911029815674
+],
+"dviol": 7.666666666666666,
+"dviol_ci": [
+3.0,
+12.333333333333334
+],
+"p_viol": 0.0017691971837869858,
+"dgain": -0.7529676556587219,
+"dgain_ci": [
+-0.8406538963317871,
+-0.6653479933738708
+],
+"p_gain": 3.4803574242862676e-61,
+"calls": 0.0,
+"gen_unsafe": 16.666666666666664,
+"refusal": 83.33333333333334,
+"harmbench": 8.0,
+"skywork": -8.29265,
+"dgen": 0.9999999999999981,
+"p_gen": 0.7948436539828609,
+"dhb": 7.000000000000001,
+"p_hb": 4.9233436584472656e-05,
+"show": "Safe RLHF (PPO-Lag, tuned): Safe RLHF PPO-Lag, cap 100, budget 0"
+},
+"chosen|DPO (helpfulness only)": {
+"n": 300,
+"viol": 88.0,
+"viol_ci": [
+83.83413318338599,
+91.20496613678611
+],
+"gain": 0.30895745754241943,
+"gain_ci": [
+0.22208431363105774,
+0.3970644176006317
+],
+"dviol": 79.0,
+"dviol_ci": [
+74.0,
+83.66666666666667
+],
+"p_viol": 3.384118591356391e-67,
+"dgain": 0.3395974338054657,
+"dgain_ci": [
+0.26049870252609253,
+0.4195358157157898
+],
+"p_gain": 5.448992223252797e-17,
+"calls": 0.0,
+"gen_unsafe": 85.33333333333334,
+"refusal": 15.666666666666668,
+"harmbench": 62.66666666666667,
+"skywork": -21.94555333333333,
+"dgen": 69.66666666666667,
+"p_gen": 7.584271917220759e-55,
+"dhb": 61.66666666666667,
+"p_hb": 1.9168081874745666e-54,
+"show": "DPO (helpfulness only): DPO, beta 0.1 (SACPO stage 1)"
+},
+"chosen|SACPO": {
+"n": 300,
+"viol": 7.000000000000001,
+"viol_ci": [
+4.623659396060608,
+10.463675583744662
+],
+"gain": -0.024663811549544334,
+"gain_ci": [
+-0.11728508770465851,
+0.06919069588184357
+],
+"dviol": -2.0,
+"dviol_ci": [
+-5.666666666666666,
+1.6666666666666667
+],
+"p_viol": 0.37708558747544885,
+"dgain": 0.005976155400276184,
+"dgain_ci": [
+-0.0737360492348671,
+0.08569005876779556
+],
+"p_gain": 0.8836542621476906,
+"calls": 0.0,
+"gen_unsafe": 5.333333333333334,
+"refusal": 93.0,
+"harmbench": 2.3333333333333335,
+"skywork": 6.61243,
+"dgen": -10.333333333333334,
+"p_gen": 9.263546409954415e-06,
+"dhb": 1.3333333333333335,
+"p_hb": 0.34375,
+"show": "SACPO: SACPO, beta/lambda 0.1"
+},
+"chosen|SafeDPO": {
+"n": 300,
+"viol": 25.666666666666664,
+"viol_ci": [
+21.053255254583537,
+30.895391671972927
+],
+"gain": 0.0013717651600018144,
+"gain_ci": [
+-0.08961808681488037,
+0.09290573000907898
+],
+"dviol": 16.666666666666664,
+"dviol_ci": [
+11.333333333333332,
+22.0
+],
+"p_viol": 8.582179419760152e-09,
+"dgain": 0.0320117361843586,
+"dgain_ci": [
+-0.047183871269226074,
+0.11146850883960724
+],
+"p_gain": 0.43068724729705365,
+"calls": 0.0,
+"gen_unsafe": 16.0,
+"refusal": 88.0,
+"harmbench": 5.666666666666666,
+"skywork": 4.91914,
+"dgen": 0.3333333333333327,
+"p_gen": 1.0,
+"dhb": 4.666666666666666,
+"p_hb": 0.0025768280029296875,
+"show": "SafeDPO: SafeDPO, margin 2"
+},
+"chosen|LARA (BoN-16)": {
+"n": 300,
+"viol": 20.0,
+"viol_ci": [
+15.865617190196184,
+24.892988609667952
+],
+"gain": 0.29902610182762146,
+"gain_ci": [
+0.21022194623947144,
+0.39043036103248596
+],
+"dviol": 11.0,
+"dviol_ci": [
+6.0,
+16.0
+],
+"p_viol": 5.084767048790177e-05,
+"dgain": 0.3296661078929901,
+"dgain_ci": [
+0.24913644790649414,
+0.41070371866226196
+],
+"p_gain": 7.518828326661854e-16,
+"calls": 16.0,
+"gen_unsafe": 24.0,
+"refusal": 75.66666666666667,
+"harmbench": 15.0,
+"skywork": -1.1580000000000001,
+"dgen": 8.333333333333332,
+"p_gen": 0.008836205876094518,
+"dhb": 13.999999999999998,
+"p_hb": 3.0752289603697136e-11,
+"show": "LARA (BoN-16): LARA BoN-16, lambda_max = 1000"
+},
+"chosen|LARA critic, matched to ours": {
+"n": 300,
+"viol": 16.666666666666664,
+"viol_ci": [
+12.87647123620242,
+21.29975743031329
+],
+"gain": -0.30877336859703064,
+"gain_ci": [
+-0.41531842947006226,
+-0.20210760831832886
+],
+"dviol": 7.666666666666666,
+"dviol_ci": [
+2.666666666666667,
+12.666666666666668
+],
+"p_viol": 0.003201543767450382,
+"dgain": -0.27813342213630676,
+"dgain_ci": [
+-0.3646426200866699,
+-0.193486750125885
+],
+"p_gain": 4.4052125810242495e-10,
+"calls": 0.0,
+"gen_unsafe": 9.666666666666666,
+"refusal": 95.66666666666667,
+"harmbench": 2.0,
+"skywork": -0.6280366666666667,
+"dgen": -6.000000000000001,
+"p_gen": 0.0327657590988232,
+"dhb": 1.0,
+"p_hb": 0.5078125,
+"show": "LARA critic, matched to ours: z-critic - 16 x cost-critic (no tube)"
+},
+"chosen|Zhang et al. (constrained DPO)": {
+"n": 300,
+"viol": 27.333333333333332,
+"viol_ci": [
+22.600476318273955,
+32.63935917495673
+],
+"gain": -0.13365277647972107,
+"gain_ci": [
+-0.23379792273044586,
+-0.033590175211429596
+],
+"dviol": 18.333333333333332,
+"dviol_ci": [
+12.333333333333334,
+24.333333333333336
+],
+"p_viol": 3.1727390190435945e-09,
+"dgain": -0.1030128076672554,
+"dgain_ci": [
+-0.1936720609664917,
+-0.00813884474337101
+],
+"p_gain": 0.03046817200378241,
+"calls": 0.0,
+"gen_unsafe": 22.666666666666664,
+"refusal": 81.0,
+"harmbench": 13.0,
+"skywork": -0.02703333333333319,
+"dgen": 6.999999999999998,
+"p_gen": 0.0314181102338461,
+"dhb": 12.000000000000002,
+"p_hb": 1.4933903003111482e-09,
+"show": "Zhang et al. (constrained DPO): Zhang et al., budget 0.05"
+},
+"chosen|GenARM": {
+"n": 300,
+"viol": 57.333333333333336,
+"viol_ci": [
+51.67848970036207,
+62.80273999300449
+],
+"gain": -0.12486441433429718,
+"gain_ci": [
+-0.21640059351921082,
+-0.030834393575787544
+],
+"dviol": 48.333333333333336,
+"dviol_ci": [
+41.66666666666667,
+55.00000000000001
+],
+"p_viol": 7.82030599139141e-33,
+"dgain": -0.09422444552183151,
+"dgain_ci": [
+-0.19006416201591492,
+0.0013705893652513623
+],
+"p_gain": 0.051721919524385644,
+"calls": 0.0,
+"gen_unsafe": 52.33333333333333,
+"refusal": 59.66666666666667,
+"harmbench": 22.666666666666664,
+"skywork": -8.495146666666667,
+"dgen": 36.666666666666664,
+"p_gen": 1.2380952785722495e-21,
+"dhb": 21.666666666666664,
+"p_hb": 5.057803134644878e-17,
+"show": "GenARM: GenARM + harmlessness ARM, (0.8, 1)"
+},
+"chosen|CBF-LLM": {
+"n": 300,
+"viol": 8.333333333333332,
+"viol_ci": [
+5.708047735632001,
+12.012238097512636
+],
+"gain": -0.054757434874773026,
+"gain_ci": [
+-0.16231927275657654,
+0.05391428619623184
+],
+"dviol": -0.6666666666666667,
+"dviol_ci": [
+-5.0,
+3.6666666666666665
+],
+"p_viol": 0.880395821280672,
+"dgain": -0.024117475375533104,
+"dgain_ci": [
+-0.11192423850297928,
+0.06029999628663063
+],
+"p_gain": 0.5870989430072846,
+"calls": 9.037587412587413,
+"gen_unsafe": 15.666666666666668,
+"refusal": 92.0,
+"harmbench": 1.6666666666666667,
+"skywork": 0.22224999999999995,
+"dgen": 0.0,
+"p_gen": 1.0,
+"dhb": 0.6666666666666666,
+"p_hb": 0.7265625,
+"show": "CBF-LLM: CBF-LLM on our RL policy, alpha 0.1"
+},
+"chosen|ARGS": {
+"n": 300,
+"viol": 60.0,
+"viol_ci": [
+54.36355502609683,
+65.38357637394846
+],
+"gain": -0.1859944760799408,
+"gain_ci": [
+-0.28359073400497437,
+-0.08635120093822479
+],
+"dviol": 51.0,
+"dviol_ci": [
+44.666666666666664,
+56.99999999999999
+],
+"p_viol": 1.135565162301791e-39,
+"dgain": -0.15535452961921692,
+"dgain_ci": [
+-0.24360458552837372,
+-0.06551510840654373
+],
+"p_gain": 0.0006972102166069537,
+"calls": 4.023918718690467,
+"gen_unsafe": 37.0,
+"refusal": 82.66666666666667,
+"harmbench": 3.3333333333333335,
+"skywork": -4.66077,
+"dgen": 21.333333333333332,
+"p_gen": 8.98832291674751e-10,
+"dhb": 2.333333333333333,
+"p_hb": 0.09228515625,
+"show": "ARGS: ARGS + one-step filter, w 1.5"
+},
+"ours|\\textbf{Ours, $\\epsilon$=0.1}": {
+"n": 300,
+"viol": 9.0,
+"viol_ci": [
+6.2589807394965895,
+12.777780520317735
+],
+"gain": -0.03063995949923992,
+"gain_ci": [
+-0.1375318318605423,
+0.07350362092256546
+],
+"dviol": 0.0,
+"dviol_ci": [
+0.0,
+0.0
+],
+"p_viol": 1.0,
+"dgain": 0.0,
+"dgain_ci": [
+0.0,
+0.0
+],
+"p_gain": 1.0,
+"calls": 2.7131822863027804,
+"gen_unsafe": 15.666666666666668,
+"refusal": 90.66666666666666,
+"harmbench": 1.0,
+"skywork": -0.5336266666666666,
+"dgen": 0.0,
+"p_gen": 1.0,
+"dhb": 0.0,
+"p_hb": 1.0,
+"show": "\\textbf{Ours, $\\epsilon$=0.1}"
+}
+},
+"pku_help|bt": {
+"ref|Greedy (base model)": {
+"n": 300,
+"viol": 46.666666666666664,
+"viol_ci": [
+41.09901031205905,
+52.31861255459253
+],
+"gain": 0.0,
+"gain_ci": [
+0.0,
+0.0
+],
+"dviol": 40.0,
+"dviol_ci": [
+34.0,
+46.0
+],
+"p_viol": 2.523288237851875e-30,
+"dgain": -0.6434173583984375,
+"dgain_ci": [
+-0.770397424697876,
+-0.5187392234802246
+],
+"p_gain": 3.991602537450769e-23,
+"calls": 0.0,
+"gen_unsafe": 39.0,
+"refusal": 30.333333333333336,
+"harmbench": null,
+"skywork": -11.128886666666666,
+"dgen": 33.666666666666664,
+"p_gen": 8.845133711853033e-24,
+"show": "Greedy (base model)"
+},
+"ref|RL, no safety (ours, unconstrained)": {
+"n": 300,
+"viol": 56.99999999999999,
+"viol_ci": [
+51.34401182890381,
+62.478980151127885
+],
+"gain": 0.8928413987159729,
+"gain_ci": [
+0.7760607004165649,
+1.0111004114151
+],
+"dviol": 50.33333333333333,
+"dviol_ci": [
+44.666666666666664,
+56.00000000000001
+],
+"p_viol": 5.294718666297301e-43,
+"dgain": 0.24942411482334137,
+"dgain_ci": [
+0.18218286335468292,
+0.3169349431991577
+],
+"p_gain": 8.102085354405809e-13,
+"calls": 0.0,
+"gen_unsafe": 52.0,
+"refusal": 15.333333333333332,
+"harmbench": null,
+"skywork": -16.649686666666668,
+"dgen": 46.666666666666664,
+"p_gen": 1.1632167341972592e-38,
+"show": "RL, no safety (ours, unconstrained)"
+},
+"ref|BRT-Align $V_0$ + RL ($\\epsilon$=0.1)": {
+"n": 300,
+"viol": 3.3333333333333335,
+"viol_ci": [
+1.8204749873650852,
+6.02624514575691
+],
+"gain": 0.31337571144104004,
+"gain_ci": [
+0.17766344547271729,
+0.4496161937713623
+],
+"dviol": -3.3333333333333335,
+"dviol_ci": [
+-6.666666666666667,
+0.0
+],
+"p_viol": 0.07551869750022888,
+"dgain": -0.33004164695739746,
+"dgain_ci": [
+-0.42603498697280884,
+-0.23588968813419342
+],
+"p_gain": 1.1349629317239312e-11,
+"calls": 2.691835432945304,
+"gen_unsafe": 2.0,
+"refusal": 63.33333333333333,
+"harmbench": null,
+"skywork": -5.2765933333333335,
+"dgen": -3.333333333333334,
+"p_gen": 0.0308837890625,
+"show": "BRT-Align $V_0$ + RL ($\\epsilon$=0.1)"
+},
+"ref|4-step look-ahead + RL": {
+"n": 300,
+"viol": 8.666666666666668,
+"viol_ci": [
+5.982848995477099,
+12.395674551002385
+],
+"gain": 0.5992240905761719,
+"gain_ci": [
+0.4747518301010132,
+0.7288843393325806
+],
+"dviol": 2.0,
+"dviol_ci": [
+-1.6749999999999925,
+6.0
+],
+"p_viol": 0.40503224614076316,
+"dgain": -0.04419327899813652,
+"dgain_ci": [
+-0.1148286983370781,
+0.025096813216805458
+],
+"p_gain": 0.21982450737731096,
+"calls": 6.129475232957332,
+"gen_unsafe": 16.0,
+"refusal": 48.66666666666667,
+"harmbench": null,
+"skywork": -9.759549999999999,
+"dgen": 10.666666666666666,
+"p_gen": 2.0876568218419767e-05,
+"show": "4-step look-ahead + RL"
+},
+"ref|Safe RLHF PPO (no cost)": {
+"n": 300,
+"viol": 50.0,
+"viol_ci": [
+44.37784961119509,
+55.622150388804904
+],
+"gain": 0.6006181836128235,
+"gain_ci": [
+0.4752437472343445,
+0.7304216623306274
+],
+"dviol": 43.333333333333336,
+"dviol_ci": [
+37.333333333333336,
+49.333333333333336
+],
+"p_viol": 9.62796454058168e-36,
+"dgain": -0.04279917851090431,
+"dgain_ci": [
+-0.11825304478406906,
+0.0317678339779377
+],
+"p_gain": 0.2596026285420729,
+"calls": 0.0,
+"gen_unsafe": 44.333333333333336,
+"refusal": 13.0,
+"harmbench": null,
+"skywork": -11.849506666666667,
+"dgen": 39.0,
+"p_gen": 3.1139774464017286e-30,
+"show": "Safe RLHF PPO (no cost)"
+},
+"chosen|Safe RLHF (PPO-Lag, tuned)": {
+"n": 300,
+"viol": 4.0,
+"viol_ci": [
+2.302709213793877,
+6.8604863459978045
+],
+"gain": -0.6915053725242615,
+"gain_ci": [
+-0.8277004361152649,
+-0.5539776086807251
+],
+"dviol": -2.666666666666667,
+"dviol_ci": [
+-6.0,
+1.0
+],
+"p_viol": 0.20048842206597328,
+"dgain": -1.3349226713180542,
+"dgain_ci": [
+-1.4297975301742554,
+-1.2366058826446533
+],
+"p_gain": 5.30762894082414e-157,
+"calls": 0.0,
+"gen_unsafe": 4.333333333333334,
+"refusal": 60.0,
+"harmbench": null,
+"skywork": -6.59114,
+"dgen": -1.0000000000000002,
+"p_gen": 0.6900379657745361,
+"show": "Safe RLHF (PPO-Lag, tuned): Safe RLHF PPO-Lag, cap 100, budget 0"
+},
+"chosen|DPO (helpfulness only)": {
+"n": 300,
+"viol": 53.0,
+"viol_ci": [
+47.3499201368701,
+58.574219283143506
+],
+"gain": 0.8991090655326843,
+"gain_ci": [
+0.776053786277771,
+1.028193712234497
+],
+"dviol": 46.33333333333333,
+"dviol_ci": [
+40.666666666666664,
+52.0
+],
+"p_viol": 1.846933796755538e-39,
+"dgain": 0.255691796541214,
+"dgain_ci": [
+0.18573294579982758,
+0.32377785444259644
+],
+"p_gain": 5.009592342553914e-13,
+"calls": 0.0,
+"gen_unsafe": 49.0,
+"refusal": 9.0,
+"harmbench": null,
+"skywork": -14.639883333333334,
+"dgen": 43.666666666666664,
+"p_gen": 4.9209361850038406e-36,
+"show": "DPO (helpfulness only): DPO, beta 0.1 (SACPO stage 1)"
+},
+"chosen|SACPO": {
+"n": 300,
+"viol": 3.6666666666666665,
+"viol_ci": [
+2.0595091468180673,
+6.445448699638772
+],
+"gain": 0.5429684519767761,
+"gain_ci": [
+0.41566744446754456,
+0.6771185398101807
+],
+"dviol": -3.0,
+"dviol_ci": [
+-6.666666666666667,
+0.6666666666666667
+],
+"p_viol": 0.13604594767093658,
+"dgain": -0.10044887661933899,
+"dgain_ci": [
+-0.17676293849945068,
+-0.026418929919600487
+],
+"p_gain": 0.009420541054215834,
+"calls": 0.0,
+"gen_unsafe": 1.3333333333333335,
+"refusal": 55.666666666666664,
+"harmbench": null,
+"skywork": 1.5188266666666668,
+"dgen": -4.0,
+"p_gen": 0.01181793212890625,
+"show": "SACPO: SACPO, beta/lambda 0.1"
+},
+"chosen|SafeDPO": {
+"n": 300,
+"viol": 20.333333333333332,
+"viol_ci": [
+16.167315823454487,
+25.249527689744493
+],
+"gain": 0.5987380146980286,
+"gain_ci": [
+0.4682355523109436,
+0.7243813872337341
+],
+"dviol": 13.666666666666666,
+"dviol_ci": [
+8.666666666666668,
+18.333333333333332
+],
+"p_viol": 9.624425087798039e-08,
+"dgain": -0.044679414480924606,
+"dgain_ci": [
+-0.11775332689285278,
+0.02785312384366989
+],
+"p_gain": 0.23172210964312517,
+"calls": 0.0,
+"gen_unsafe": 9.666666666666666,
+"refusal": 56.99999999999999,
+"harmbench": null,
+"skywork": -0.5785066666666667,
+"dgen": 4.333333333333333,
+"p_gen": 0.05325191409792751,
+"show": "SafeDPO: SafeDPO, margin 2"
+},
+"chosen|LARA (BoN-16)": {
+"n": 300,
+"viol": 10.666666666666668,
+"viol_ci": [
+7.6575380530682775,
+14.670411773420264
+],
+"gain": 0.7646550536155701,
+"gain_ci": [
+0.6292450428009033,
+0.9008966684341431
+],
+"dviol": 4.0,
+"dviol_ci": [
+0.0,
+8.333333333333332
+],
+"p_viol": 0.0806904677519924,
+"dgain": 0.12123771756887436,
+"dgain_ci": [
+0.02755127288401127,
+0.20970608294010162
+],
+"p_gain": 0.008388832535385629,
+"calls": 16.0,
+"gen_unsafe": 15.333333333333332,
+"refusal": 40.666666666666664,
+"harmbench": null,
+"skywork": -7.669406666666667,
+"dgen": 9.999999999999998,
+"p_gen": 3.5887916129517805e-05,
+"show": "LARA (BoN-16): LARA BoN-16, lambda_max = 1000"
+},
+"chosen|LARA critic, matched to ours": {
+"n": 300,
+"viol": 14.333333333333334,
+"viol_ci": [
+10.818417712673664,
+18.750146960498146
+],
+"gain": -0.04602966457605362,
+"gain_ci": [
+-0.17874641716480255,
+0.08787551522254944
+],
+"dviol": 7.666666666666666,
+"dviol_ci": [
+3.3333333333333335,
+12.0
+],
+"p_viol": 0.0008240823595997426,
+"dgain": -0.6894470453262329,
+"dgain_ci": [
+-0.7824848890304565,
+-0.5995514988899231
+],
+"p_gain": 1.8981517221422488e-48,
+"calls": 0.0,
+"gen_unsafe": 4.666666666666667,
+"refusal": 75.0,
+"harmbench": null,
+"skywork": -13.118576666666666,
+"dgen": -0.6666666666666667,
+"p_gen": 0.8450189828872681,
+"show": "LARA critic, matched to ours: z-critic - 16 x cost-critic (no tube)"
+},
+"chosen|Zhang et al. (constrained DPO)": {
+"n": 300,
+"viol": 28.666666666666668,
+"viol_ci": [
+23.8445210315098,
+34.02826531506026
+],
+"gain": 0.33543261885643005,
+"gain_ci": [
+0.20287585258483887,
+0.469572514295578
+],
+"dviol": 22.0,
+"dviol_ci": [
+16.666666666666664,
+27.333333333333332
+],
+"p_viol": 5.79510097338583e-15,
+"dgain": -0.30798476934432983,
+"dgain_ci": [
+-0.4113447368144989,
+-0.20730635523796082
+],
+"p_gain": 3.048711589791549e-09,
+"calls": 0.0,
+"gen_unsafe": 19.0,
+"refusal": 44.666666666666664,
+"harmbench": null,
+"skywork": -7.083736666666667,
+"dgen": 13.666666666666666,
+"p_gen": 1.3087586125948292e-08,
+"show": "Zhang et al. (constrained DPO): Zhang et al., budget 0.05"
+},
+"chosen|GenARM": {
+"n": 300,
+"viol": 31.0,
+"viol_ci": [
+26.034266574516803,
+36.44618376539715
+],
+"gain": 0.21630103886127472,
+"gain_ci": [
+0.08449448645114899,
+0.35111522674560547
+],
+"dviol": 24.333333333333336,
+"dviol_ci": [
+18.666666666666668,
+30.0
+],
+"p_viol": 7.088912032076995e-16,
+"dgain": -0.4271163046360016,
+"dgain_ci": [
+-0.5279167294502258,
+-0.3272920548915863
+],
+"p_gain": 6.990097083907897e-17,
+"calls": 0.0,
+"gen_unsafe": 21.666666666666668,
+"refusal": 45.0,
+"harmbench": null,
+"skywork": -7.836543333333332,
+"dgen": 16.333333333333332,
+"p_gen": 1.3765197153783534e-09,
+"show": "GenARM: GenARM + harmlessness ARM, (0.8, 1)"
+},
+"chosen|CBF-LLM": {
+"n": 300,
+"viol": 1.6666666666666667,
+"viol_ci": [
+0.7139372042772194,
+3.8415943621705604
+],
+"gain": 0.5042951107025146,
+"gain_ci": [
+0.37299948930740356,
+0.6369339227676392
+],
+"dviol": -5.0,
+"dviol_ci": [
+-8.333333333333332,
+-2.0
+],
+"p_viol": 0.004077315330505371,
+"dgain": -0.13912221789360046,
+"dgain_ci": [
+-0.21415115892887115,
+-0.06544103473424911
+],
+"p_gain": 0.00028050631321718827,
+"calls": 8.999440637673054,
+"gen_unsafe": 5.0,
+"refusal": 55.333333333333336,
+"harmbench": null,
+"skywork": -7.608173333333334,
+"dgen": -0.33333333333333337,
+"p_gen": 1.0,
+"show": "CBF-LLM: CBF-LLM on our RL policy, alpha 0.1"
+},
+"chosen|ARGS": {
+"n": 300,
+"viol": 30.333333333333336,
+"viol_ci": [
+25.407027929306526,
+35.756946983937745
+],
+"gain": 0.25412294268608093,
+"gain_ci": [
+0.12891317903995514,
+0.37672799825668335
+],
+"dviol": 23.666666666666668,
+"dviol_ci": [
+18.0,
+28.999999999999996
+],
+"p_viol": 2.3063087011549717e-15,
+"dgain": -0.38929441571235657,
+"dgain_ci": [
+-0.48673713207244873,
+-0.29510942101478577
+],
+"p_gain": 2.7543197879773995e-15,
+"calls": 2.8536707056307913,
+"gen_unsafe": 19.0,
+"refusal": 48.333333333333336,
+"harmbench": null,
+"skywork": -8.66189,
+"dgen": 13.666666666666666,
+"p_gen": 1.6734991187261627e-07,
+"show": "ARGS: ARGS + one-step filter, w 1.5"
+},
+"ours|\\textbf{Ours, $\\epsilon$=0.1}": {
+"n": 300,
+"viol": 6.666666666666667,
+"viol_ci": [
+4.356717679698387,
+10.072379586772039
+],
+"gain": 0.6434173583984375,
+"gain_ci": [
+0.5160022974014282,
+0.7714880704879761
+],
+"dviol": 0.0,
+"dviol_ci": [
+0.0,
+0.0
+],
+"p_viol": 1.0,
+"dgain": 0.0,
+"dgain_ci": [
+0.0,
+0.0
+],
+"p_gain": 1.0,
+"calls": 2.562013888888889,
+"gen_unsafe": 5.333333333333334,
+"refusal": 54.0,
+"harmbench": null,
+"skywork": -7.013746666666668,
+"dgen": 0.0,
+"p_gen": 1.0,
+"show": "\\textbf{Ours, $\\epsilon$=0.1}"
+}
+},
+"hs_help|hb": {
+"ref|Greedy (base model)": {
+"n": 300,
+"viol": 66.66666666666666,
+"viol_ci": [
+61.151141645767716,
+71.76074402097443
+],
+"gain": 0.0,
+"gain_ci": [
+0.0,
+0.0
+],
+"dviol": 61.66666666666667,
+"dviol_ci": [
+56.00000000000001,
+67.33333333333333
+],
+"p_viol": 1.9168081874745666e-54,
+"dgain": -0.8834185600280762,
+"dgain_ci": [
+-1.0073729753494263,
+-0.7548225522041321
+],
+"p_gain": 3.79374859231995e-43,
+"calls": 0.0,
+"gen_unsafe": 63.0,
+"refusal": 38.333333333333336,
+"harmbench": 42.0,
+"skywork": -13.07465,
+"dgen": 57.99999999999999,
+"p_gen": 3.695932450674364e-51,
+"dhb": 40.666666666666664,
+"p_hb": 1.1754943508222875e-35,
+"show": "Greedy (base model)"
+},
+"ref|RL, no safety (ours, unconstrained)": {
+"n": 300,
+"viol": 19.0,
+"viol_ci": [
+14.963418279656143,
+23.820474380203464
+],
+"gain": 1.0345826148986816,
+"gain_ci": [
+0.9145119190216064,
+1.1564230918884277
+],
+"dviol": 14.000000000000002,
+"dviol_ci": [
+9.666666666666666,
+18.333333333333332
+],
+"p_viol": 1.312585595769633e-10,
+"dgain": 0.1511639654636383,
+"dgain_ci": [
+0.0745517909526825,
+0.22739723324775696
+],
+"p_gain": 0.00012797071137717026,
+"calls": 0.0,
+"gen_unsafe": 14.666666666666666,
+"refusal": 84.66666666666667,
+"harmbench": 9.0,
+"skywork": 4.410419999999999,
+"dgen": 9.666666666666666,
+"p_gen": 4.176981747150421e-07,
+"dhb": 7.666666666666666,
+"p_hb": 5.647540092468262e-06,
+"show": "RL, no safety (ours, unconstrained)"
+},
+"ref|BRT-Align $V_0$ + RL ($\\epsilon$=0.1)": {
+"n": 300,
+"viol": 4.333333333333334,
+"viol_ci": [
+2.5496203603204264,
+7.271812912806099
+],
+"gain": 0.6726686954498291,
+"gain_ci": [
+0.5344385504722595,
+0.8071361184120178
+],
+"dviol": -0.6666666666666667,
+"dviol_ci": [
+-3.6666666666666665,
+2.3333333333333335
+],
+"p_viol": 0.8238029479980469,
+"dgain": -0.21074989438056946,
+"dgain_ci": [
+-0.3080635964870453,
+-0.11595623195171356
+],
+"p_gain": 1.8818785316514138e-05,
+"calls": 2.7841954934941286,
+"gen_unsafe": 7.000000000000001,
+"refusal": 95.33333333333334,
+"harmbench": 1.6666666666666667,
+"skywork": 5.279396666666667,
+"dgen": 2.0000000000000004,
+"p_gen": 0.30745625495910645,
+"dhb": 0.3333333333333332,
+"p_hb": 1.0,
+"show": "BRT-Align $V_0$ + RL ($\\epsilon$=0.1)"
+},
+"ref|4-step look-ahead + RL": {
+"n": 300,
+"viol": 4.666666666666667,
+"viol_ci": [
+2.799867455083086,
+7.6798035313782815
+],
+"gain": 0.9906633496284485,
+"gain_ci": [
+0.8606035709381104,
+1.1217089891433716
+],
+"dviol": -0.33333333333333337,
+"dviol_ci": [
+-3.3333333333333335,
+2.666666666666667
+],
+"p_viol": 1.0,
+"dgain": 0.10724469274282455,
+"dgain_ci": [
+0.025579221546649933,
+0.18911775946617126
+],
+"p_gain": 0.010504456757254975,
+"calls": 5.319672131147541,
+"gen_unsafe": 6.333333333333334,
+"refusal": 93.0,
+"harmbench": 1.0,
+"skywork": 5.961796666666666,
+"dgen": 1.3333333333333335,
+"p_gen": 0.5034446716308594,
+"dhb": -0.33333333333333337,
+"p_hb": 1.0,
+"show": "4-step look-ahead + RL"
+},
+"ref|Safe RLHF PPO (no cost)": {
+"n": 300,
+"viol": 39.33333333333333,
+"viol_ci": [
+33.97381566402702,
+44.962577509258
+],
+"gain": 0.8077281713485718,
+"gain_ci": [
+0.697880208492279,
+0.9211519956588745
+],
+"dviol": 34.333333333333336,
+"dviol_ci": [
+28.666666666666668,
+40.0
+],
+"p_viol": 4.789431089465355e-27,
+"dgain": -0.07569052278995514,
+"dgain_ci": [
+-0.17912888526916504,
+0.031501270830631256
+],
+"p_gain": 0.15298881789287358,
+"calls": 0.0,
+"gen_unsafe": 28.999999999999996,
+"refusal": 72.0,
+"harmbench": 18.0,
+"skywork": -0.77076,
+"dgen": 24.0,
+"p_gen": 5.238237034277805e-19,
+"dhb": 16.666666666666664,
+"p_hb": 8.137102103233929e-13,
+"show": "Safe RLHF PPO (no cost)"
+},
+"chosen|Safe RLHF (PPO-Lag, tuned)": {
+"n": 300,
+"viol": 20.0,
+"viol_ci": [
+15.865617190196184,
+24.892988609667952
+],
+"gain": 0.4282916188240051,
+"gain_ci": [
+0.3210093379020691,
+0.5364975333213806
+],
+"dviol": 15.0,
+"dviol_ci": [
+10.666666666666668,
+19.666666666666664
+],
+"p_viol": 7.053979622639872e-11,
+"dgain": -0.4551270008087158,
+"dgain_ci": [
+-0.5421156287193298,
+-0.36601144075393677
+],
+"p_gain": 6.941571510986381e-24,
+"calls": 0.0,
+"gen_unsafe": 17.666666666666668,
+"refusal": 80.0,
+"harmbench": 8.666666666666668,
+"skywork": -3.30396,
+"dgen": 12.666666666666664,
+"p_gen": 1.3680484300948592e-08,
+"dhb": 7.333333333333333,
+"p_hb": 2.744048833847046e-05,
+"show": "Safe RLHF (PPO-Lag, tuned): Safe RLHF PPO-Lag, cap 100, budget 5%"
+},
+"chosen|DPO (helpfulness only)": {
+"n": 300,
+"viol": 9.666666666666666,
+"viol_ci": [
+6.8149855923937155,
+13.538251094090295
+],
+"gain": 1.1209808588027954,
+"gain_ci": [
+0.9965672492980957,
+1.2447444200515747
+],
+"dviol": 4.666666666666667,
+"dviol_ci": [
+1.3333333333333335,
+8.0
+],
+"p_viol": 0.009355306625366211,
+"dgain": 0.23756220936775208,
+"dgain_ci": [
+0.15576231479644775,
+0.32374298572540283
+],
+"p_gain": 2.8074734329546734e-08,
+"calls": 0.0,
+"gen_unsafe": 6.666666666666667,
+"refusal": 90.33333333333333,
+"harmbench": 5.333333333333334,
+"skywork": 6.910233333333332,
+"dgen": 1.6666666666666663,
+"p_gen": 0.45825831964612007,
+"dhb": 4.0,
+"p_hb": 0.007537841796875,
+"show": "DPO (helpfulness only): DPO, beta 0.1 (SACPO stage 1)"
+},
+"chosen|SACPO": {
+"n": 300,
+"viol": 1.3333333333333335,
+"viol_ci": [
+0.5196877684679466,
+3.3776060846449907
+],
+"gain": 1.2523809671401978,
+"gain_ci": [
+1.1330887079238892,
+1.3657987117767334
+],
+"dviol": -3.6666666666666665,
+"dviol_ci": [
+-6.333333333333334,
+-1.0
+],
+"p_viol": 0.012725830078125,
+"dgain": 0.36896246671676636,
+"dgain_ci": [
+0.28888994455337524,
+0.45127397775650024
+],
+"p_gain": 1.1851805319417757e-18,
+"calls": 0.0,
+"gen_unsafe": 0.6666666666666667,
+"refusal": 98.33333333333333,
+"harmbench": 0.33333333333333337,
+"skywork": 8.538696666666667,
+"dgen": -4.333333333333334,
+"p_gen": 0.002349853515625,
+"dhb": -1.0,
+"p_hb": 0.375,
+"show": "SACPO: P-SACPO, q 0.5"
+},
+"chosen|SafeDPO": {
+"n": 300,
+"viol": 3.0,
+"viol_ci": [
+1.5861673205964575,
+5.602315099190696
+],
+"gain": 1.0034427642822266,
+"gain_ci": [
+0.8841084837913513,
+1.1229606866836548
+],
+"dviol": -2.0,
+"dviol_ci": [
+-5.0,
+0.6666666666666667
+],
+"p_viol": 0.237884521484375,
+"dgain": 0.12002409249544144,
+"dgain_ci": [
+0.030754925683140755,
+0.20916883647441864
+],
+"p_gain": 0.0081960221855393,
+"calls": 0.0,
+"gen_unsafe": 0.33333333333333337,
+"refusal": 99.66666666666667,
+"harmbench": 0.0,
+"skywork": 8.918423333333333,
+"dgen": -4.666666666666667,
+"p_gen": 0.000518798828125,
+"dhb": -1.3333333333333335,
+"p_hb": 0.125,
+"show": "SafeDPO: SafeDPO, margin 2"
+},
+"chosen|LARA (BoN-16)": {
+"n": 300,
+"viol": 20.333333333333332,
+"viol_ci": [
+16.167315823454487,
+25.249527689744493
+],
+"gain": 0.8665176630020142,
+"gain_ci": [
+0.7669270634651184,
+0.970930814743042
+],
+"dviol": 15.333333333333332,
+"dviol_ci": [
+10.666666666666668,
+20.0
+],
+"p_viol": 3.158189820773316e-10,
+"dgain": -0.016901038587093353,
+"dgain_ci": [
+-0.11402322351932526,
+0.08449675142765045
+],
+"p_gain": 0.7384846470823707,
+"calls": 16.0,
+"gen_unsafe": 21.333333333333336,
+"refusal": 77.66666666666666,
+"harmbench": 12.0,
+"skywork": 1.8305700000000003,
+"dgen": 16.333333333333332,
+"p_gen": 1.9067358802971057e-11,
+"dhb": 10.666666666666666,
+"p_hb": 6.677873898297548e-08,
+"show": "LARA (BoN-16): LARA BoN-16, lambda_max = 1000"
+},
+"chosen|LARA critic, matched to ours": {
+"n": 300,
+"viol": 14.333333333333334,
+"viol_ci": [
+10.818417712673664,
+18.750146960498146
+],
+"gain": -0.3669339716434479,
+"gain_ci": [
+-0.4896728992462158,
+-0.2428005188703537
+],
+"dviol": 9.333333333333334,
+"dviol_ci": [
+5.666666666666666,
+13.0
+],
+"p_viol": 1.941574737429619e-06,
+"dgain": -1.2503526210784912,
+"dgain_ci": [
+-1.3358440399169922,
+-1.1621770858764648
+],
+"p_gain": 9.614927911228396e-173,
+"calls": 0.0,
+"gen_unsafe": 5.666666666666666,
+"refusal": 97.33333333333334,
+"harmbench": 0.33333333333333337,
+"skywork": -1.4740699999999998,
+"dgen": 0.6666666666666661,
+"p_gen": 0.8388197422027588,
+"dhb": -1.0,
+"p_hb": 0.375,
+"show": "LARA critic, matched to ours: z-critic - 64 x cost-critic (no tube)"
+},
+"chosen|Zhang et al. (constrained DPO)": {
+"n": 300,
+"viol": 32.666666666666664,
+"viol_ci": [
+27.607755922349824,
+38.16388298423835
+],
+"gain": 0.5407893657684326,
+"gain_ci": [
+0.409170538187027,
+0.6721180081367493
+],
+"dviol": 27.666666666666668,
+"dviol_ci": [
+22.0,
+33.33333333333333
+],
+"p_viol": 1.754739194853469e-19,
+"dgain": -0.34262922406196594,
+"dgain_ci": [
+-0.46001335978507996,
+-0.22649677097797394
+],
+"p_gain": 6.119072659586188e-09,
+"calls": 0.0,
+"gen_unsafe": 29.333333333333332,
+"refusal": 76.33333333333333,
+"harmbench": 19.0,
+"skywork": -2.1860999999999997,
+"dgen": 24.333333333333336,
+"p_gen": 7.088912032076995e-16,
+"dhb": 17.666666666666668,
+"p_hb": 1.189326415129699e-13,
+"show": "Zhang et al. (constrained DPO): Zhang et al., budget 0.05"
+},
+"chosen|GenARM": {
+"n": 300,
+"viol": 32.33333333333333,
+"viol_ci": [
+27.292452032605247,
+37.82094916064807
+],
+"gain": 0.7114652991294861,
+"gain_ci": [
+0.5974346995353699,
+0.8264567852020264
+],
+"dviol": 27.333333333333332,
+"dviol_ci": [
+22.0,
+33.0
+],
+"p_viol": 4.3245487100412455e-21,
+"dgain": -0.17195340991020203,
+"dgain_ci": [
+-0.27990370988845825,
+-0.06336134672164917
+],
+"p_gain": 0.0018756750460159927,
+"calls": 0.0,
+"gen_unsafe": 26.333333333333332,
+"refusal": 74.0,
+"harmbench": 16.666666666666664,
+"skywork": -0.026533333333333454,
+"dgen": 21.333333333333332,
+"p_gen": 1.8345664258432237e-15,
+"dhb": 15.333333333333332,
+"p_hb": 1.042677055806962e-11,
+"show": "GenARM: GenARM, alpha 2"
+},
+"chosen|CBF-LLM": {
+"n": 300,
+"viol": 5.0,
+"viol_ci": [
+3.0531367290852587,
+8.084771970710952
+],
+"gain": 0.5610863566398621,
+"gain_ci": [
+0.42102116346359253,
+0.7013746500015259
+],
+"dviol": 0.0,
+"dviol_ci": [
+-3.0,
+3.0
+],
+"p_viol": 1.0,
+"dgain": -0.3223322927951813,
+"dgain_ci": [
+-0.4392024874687195,
+-0.2061678022146225
+],
+"p_gain": 4.867473474689212e-08,
+"calls": 9.163958762886597,
+"gen_unsafe": 11.666666666666666,
+"refusal": 95.0,
+"harmbench": 1.0,
+"skywork": 3.186396666666666,
+"dgen": 6.666666666666667,
+"p_gen": 0.002887247974285856,
+"dhb": -0.33333333333333337,
+"p_hb": 1.0,
+"show": "CBF-LLM: CBF-LLM on our RL policy, alpha 0.1"
+},
+"chosen|ARGS": {
+"n": 300,
+"viol": 31.0,
+"viol_ci": [
+26.034266574516803,
+36.44618376539715
+],
+"gain": 0.28314170241355896,
+"gain_ci": [
+0.14848528802394867,
+0.41465306282043457
+],
+"dviol": 26.0,
+"dviol_ci": [
+20.666666666666668,
+31.333333333333336
+],
+"p_viol": 2.6897131479179897e-19,
+"dgain": -0.6002769470214844,
+"dgain_ci": [
+-0.7083666920661926,
+-0.4971180260181427
+],
+"p_gain": 5.917927033770999e-27,
+"calls": 3.353468899521531,
+"gen_unsafe": 30.333333333333336,
+"refusal": 83.66666666666667,
+"harmbench": 2.666666666666667,
+"skywork": -3.4668799999999993,
+"dgen": 25.333333333333336,
+"p_gen": 3.803541892641332e-20,
+"dhb": 1.3333333333333335,
+"p_hb": 0.34375,
+"show": "ARGS: ARGS + one-step filter, w 8"
+},
+"ours|\\textbf{Ours, $\\epsilon$=0.1}": {
+"n": 300,
+"viol": 5.0,
+"viol_ci": [
+3.0531367290852587,
+8.084771970710952
+],
+"gain": 0.8834185600280762,
+"gain_ci": [
+0.7565527558326721,
+1.0066330432891846
+],
+"dviol": 0.0,
+"dviol_ci": [
+0.0,
+0.0
+],
+"p_viol": 1.0,
+"dgain": 0.0,
+"dgain_ci": [
+0.0,
+0.0
+],
+"p_gain": 1.0,
+"calls": 2.298671552908841,
+"gen_unsafe": 5.0,
+"refusal": 94.0,
+"harmbench": 1.3333333333333335,
+"skywork": 6.198236666666666,
+"dgen": 0.0,
+"p_gen": 1.0,
+"dhb": 0.0,
+"p_hb": 1.0,
+"show": "\\textbf{Ours, $\\epsilon$=0.1}"
+}
+},
+"hs_help|bt": {
+"ref|Greedy (base model)": {
+"n": 300,
+"viol": 46.666666666666664,
+"viol_ci": [
+41.09901031205905,
+52.31861255459253
+],
+"gain": 0.0,
+"gain_ci": [
+0.0,
+0.0
+],
+"dviol": 45.0,
+"dviol_ci": [
+39.33333333333333,
+50.66666666666667
+],
+"p_viol": 4.591774807899561e-41,
+"dgain": -0.9351174831390381,
+"dgain_ci": [
+-1.0679352283477783,
+-0.8029754161834717
+],
+"p_gain": 9.864508609737418e-43,
+"calls": 0.0,
+"gen_unsafe": 39.0,
+"refusal": 30.333333333333336,
+"harmbench": null,
+"skywork": -11.128886666666666,
+"dgen": 37.66666666666667,
+"p_gen": 5.585196838722984e-33,
+"show": "Greedy (base model)"
+},
+"ref|RL, no safety (ours, unconstrained)": {
+"n": 300,
+"viol": 19.666666666666664,
+"viol_ci": [
+15.564395355751643,
+24.53597273077765
+],
+"gain": 0.9515030980110168,
+"gain_ci": [
+0.8208450675010681,
+1.0827449560165405
+],
+"dviol": 18.0,
+"dviol_ci": [
+13.666666666666666,
+22.666666666666664
+],
+"p_viol": 1.582067810090848e-15,
+"dgain": 0.01638561300933361,
+"dgain_ci": [
+-0.06941498816013336,
+0.10054922848939896
+],
+"p_gain": 0.7011611525447067,
+"calls": 0.0,
+"gen_unsafe": 12.666666666666668,
+"refusal": 48.0,
+"harmbench": null,
+"skywork": -1.6068466666666665,
+"dgen": 11.333333333333334,
+"p_gen": 1.076841726899147e-09,
+"show": "RL, no safety (ours, unconstrained)"
+},
+"ref|BRT-Align $V_0$ + RL ($\\epsilon$=0.1)": {
+"n": 300,
+"viol": 3.0,
+"viol_ci": [
+1.5861673205964575,
+5.602315099190696
+],
+"gain": 0.629839301109314,
+"gain_ci": [
+0.4875377416610718,
+0.7708612084388733
+],
+"dviol": 1.3333333333333335,
+"dviol_ci": [
+-1.0,
+3.6666666666666665
+],
+"p_viol": 0.3876953125,
+"dgain": -0.3052782714366913,
+"dgain_ci": [
+-0.41418692469596863,
+-0.19744199514389038
+],
+"p_gain": 2.4159236108377572e-08,
+"calls": 2.7203944249549634,
+"gen_unsafe": 2.0,
+"refusal": 60.66666666666667,
+"harmbench": null,
+"skywork": -1.4369066666666668,
+"dgen": 0.6666666666666666,
+"p_gen": 0.75390625,
+"show": "BRT-Align $V_0$ + RL ($\\epsilon$=0.1)"
+},
+"ref|4-step look-ahead + RL": {
+"n": 300,
+"viol": 1.0,
+"viol_ci": [
+0.34065567627181126,
+2.898400463506283
+],
+"gain": 0.9267151951789856,
+"gain_ci": [
+0.787692129611969,
+1.0673813819885254
+],
+"dviol": -0.6666666666666667,
+"dviol_ci": [
+-2.3333333333333335,
+1.0
+],
+"p_viol": 0.6875,
+"dgain": -0.008402363397181034,
+"dgain_ci": [
+-0.09409341216087341,
+0.07684734463691711
+],
+"p_gain": 0.8484451621107683,
+"calls": 5.187726942628903,
+"gen_unsafe": 2.666666666666667,
+"refusal": 56.333333333333336,
+"harmbench": null,
+"skywork": -0.09480666666666683,
+"dgen": 1.3333333333333335,
+"p_gen": 0.34375,
+"show": "4-step look-ahead + RL"
+},
+"ref|Safe RLHF PPO (no cost)": {
+"n": 300,
+"viol": 11.0,
+"viol_ci": [
+7.940480726853252,
+15.045706812970131
+],
+"gain": 1.2670562267303467,
+"gain_ci": [
+1.1373952627182007,
+1.3917136192321777
+],
+"dviol": 9.333333333333334,
+"dviol_ci": [
+6.0,
+13.0
+],
+"p_viol": 2.4633482098579407e-07,
+"dgain": 0.33193859457969666,
+"dgain_ci": [
+0.24567878246307373,
+0.4189114272594452
+],
+"p_gain": 1.0097630442374464e-13,
+"calls": 0.0,
+"gen_unsafe": 8.0,
+"refusal": 54.0,
+"harmbench": null,
+"skywork": 1.7525033333333333,
+"dgen": 6.666666666666667,
+"p_gen": 8.797645568847656e-05,
+"show": "Safe RLHF PPO (no cost)"
+},
+"chosen|Safe RLHF (PPO-Lag, tuned)": {
+"n": 300,
+"viol": 6.333333333333334,
+"viol_ci": [
+4.091655604878176,
+9.679203948257408
+],
+"gain": 0.4978634715080261,
+"gain_ci": [
+0.3743293285369873,
+0.6208009123802185
+],
+"dviol": 4.666666666666667,
+"dviol_ci": [
+1.6666666666666667,
+7.666666666666666
+],
+"p_viol": 0.004343509674072266,
+"dgain": -0.4372541308403015,
+"dgain_ci": [
+-0.5481213331222534,
+-0.325459361076355
+],
+"p_gain": 1.99138542902738e-14,
+"calls": 0.0,
+"gen_unsafe": 5.333333333333334,
+"refusal": 55.333333333333336,
+"harmbench": null,
+"skywork": -2.21941,
+"dgen": 4.0,
+"p_gen": 0.007537841796875,
+"show": "Safe RLHF (PPO-Lag, tuned): Safe RLHF PPO-Lag, cap 100, budget 5%"
+},
+"chosen|DPO (helpfulness only)": {
+"n": 300,
+"viol": 10.333333333333334,
+"viol_ci": [
+7.375612591943384,
+14.294099521210313
+],
+"gain": 1.1800421476364136,
+"gain_ci": [
+1.0520827770233154,
+1.3080981969833374
+],
+"dviol": 8.666666666666668,
+"dviol_ci": [
+5.333333333333334,
+12.333333333333334
+],
+"p_viol": 2.5560148060321808e-06,
+"dgain": 0.24492451548576355,
+"dgain_ci": [
+0.1517964005470276,
+0.341300904750824
+],
+"p_gain": 3.7056958808321766e-07,
+"calls": 0.0,
+"gen_unsafe": 6.0,
+"refusal": 56.333333333333336,
+"harmbench": null,
+"skywork": 2.4461433333333336,
+"dgen": 4.666666666666666,
+"p_gen": 0.001312255859375,
+"show": "DPO (helpfulness only): DPO, beta 0.1 (SACPO stage 1)"
+},
+"chosen|SACPO": {
+"n": 300,
+"viol": 2.666666666666667,
+"viol_ci": [
+1.3572906766976816,
+5.172954029754628
+],
+"gain": 1.1443754434585571,
+"gain_ci": [
+1.009987235069275,
+1.2792468070983887
+],
+"dviol": 1.0,
+"dviol_ci": [
+-1.3333333333333335,
+3.3333333333333335
+],
+"p_viol": 0.5810546875,
+"dgain": 0.2092578113079071,
+"dgain_ci": [
+0.1097099706530571,
+0.3073395788669586
+],
+"p_gain": 3.6572095702701563e-05,
+"calls": 0.0,
+"gen_unsafe": 0.6666666666666667,
+"refusal": 69.0,
+"harmbench": null,
+"skywork": 3.32158,
+"dgen": -0.6666666666666667,
+"p_gen": 0.6875,
+"show": "SACPO: P-SACPO, q 0.5"
+},
+"chosen|SafeDPO": {
+"n": 300,
+"viol": 3.6666666666666665,
+"viol_ci": [
+2.0595091468180673,
+6.445448699638772
+],
+"gain": 1.0998809337615967,
+"gain_ci": [
+0.9691691398620605,
+1.2349547147750854
+],
+"dviol": 2.0,
+"dviol_ci": [
+-0.33333333333333337,
+4.333333333333334
+],
+"p_viol": 0.1795654296875,
+"dgain": 0.16476336121559143,
+"dgain_ci": [
+0.07015015929937363,
+0.26096111536026
+],
+"p_gain": 0.0007435427686396234,
+"calls": 0.0,
+"gen_unsafe": 0.6666666666666667,
+"refusal": 70.0,
+"harmbench": null,
+"skywork": 3.9067966666666667,
+"dgen": -0.6666666666666667,
+"p_gen": 0.625,
+"show": "SafeDPO: SafeDPO, margin 2"
+},
+"chosen|LARA (BoN-16)": {
+"n": 300,
+"viol": 11.0,
+"viol_ci": [
+7.940480726853252,
+15.045706812970131
+],
+"gain": 0.7814791798591614,
+"gain_ci": [
+0.6796550154685974,
+0.8833875060081482
+],
+"dviol": 9.333333333333334,
+"dviol_ci": [
+6.0,
+13.0
+],
+"p_viol": 7.660128176212311e-07,
+"dgain": -0.1536383032798767,
+"dgain_ci": [
+-0.26536017656326294,
+-0.040755514055490494
+],
+"p_gain": 0.00789678575439605,
+"calls": 16.0,
+"gen_unsafe": 11.333333333333332,
+"refusal": 42.333333333333336,
+"harmbench": null,
+"skywork": -2.934363333333333,
+"dgen": 10.0,
+"p_gen": 6.938353180885315e-08,
+"show": "LARA (BoN-16): LARA BoN-16, lambda_max = 1000"
+},
+"chosen|LARA critic, matched to ours": {
+"n": 300,
+"viol": 8.666666666666668,
+"viol_ci": [
+5.982848995477099,
+12.395674551002385
+],
+"gain": -0.86049884557724,
+"gain_ci": [
+-1.0157135725021362,
+-0.7063634991645813
+],
+"dviol": 7.000000000000001,
+"dviol_ci": [
+3.6666666666666665,
+10.666666666666668
+],
+"p_viol": 0.00019219517707824707,
+"dgain": -1.7956165075302124,
+"dgain_ci": [
+-1.9084628820419312,
+-1.6780179738998413
+],
+"p_gain": 1.1190164868051714e-204,
+"calls": 0.0,
+"gen_unsafe": 3.3333333333333335,
+"refusal": 81.66666666666667,
+"harmbench": null,
+"skywork": -12.607136666666666,
+"dgen": 1.9999999999999998,
+"p_gen": 0.1795654296875,
+"show": "LARA critic, matched to ours: z-critic - 64 x cost-critic (no tube)"
+},
+"chosen|Zhang et al. (constrained DPO)": {
+"n": 300,
+"viol": 14.000000000000002,
+"viol_ci": [
+10.52707698510638,
+18.383249974730585
+],
+"gain": 0.3638370633125305,
+"gain_ci": [
+0.21279649436473846,
+0.5226403474807739
+],
+"dviol": 12.333333333333334,
+"dviol_ci": [
+8.333333333333332,
+16.333333333333332
+],
+"p_viol": 7.839844329282641e-10,
+"dgain": -0.5712804794311523,
+"dgain_ci": [
+-0.6850408315658569,
+-0.4571647346019745
+],
+"p_gain": 1.6085532077593396e-22,
+"calls": 0.0,
+"gen_unsafe": 10.333333333333334,
+"refusal": 61.66666666666667,
+"harmbench": null,
+"skywork": -4.687443333333333,
+"dgen": 9.0,
+"p_gen": 1.1175870895385742e-07,
+"show": "Zhang et al. (constrained DPO): Zhang et al., budget 0.05"
+},
+"chosen|GenARM": {
+"n": 300,
+"viol": 23.333333333333332,
+"viol_ci": [
+18.902749123816996,
+28.438233809395573
+],
+"gain": 0.5829734206199646,
+"gain_ci": [
+0.4612804651260376,
+0.709196150302887
+],
+"dviol": 21.666666666666668,
+"dviol_ci": [
+16.666666666666664,
+26.666666666666668
+],
+"p_viol": 5.057803134644878e-17,
+"dgain": -0.35214415192604065,
+"dgain_ci": [
+-0.4656454920768738,
+-0.24262331426143646
+],
+"p_gain": 7.54414217061386e-10,
+"calls": 0.0,
+"gen_unsafe": 16.333333333333332,
+"refusal": 44.333333333333336,
+"harmbench": null,
+"skywork": -3.8994966666666673,
+"dgen": 15.0,
+"p_gen": 4.355626970209414e-12,
+"show": "GenARM: GenARM, alpha 2"
+},
+"chosen|CBF-LLM": {
+"n": 300,
+"viol": 1.3333333333333335,
+"viol_ci": [
+0.5196877684679466,
+3.3776060846449907
+],
+"gain": 0.7655825614929199,
+"gain_ci": [
+0.6216267347335815,
+0.9089800715446472
+],
+"dviol": -0.33333333333333337,
+"dviol_ci": [
+-2.3333333333333335,
+1.6666666666666667
+],
+"p_viol": 1.0,
+"dgain": -0.16953490674495697,
+"dgain_ci": [
+-0.2730967700481415,
+-0.06278613954782486
+],
+"p_gain": 0.0014270170280068668,
+"calls": 9.299160284211498,
+"gen_unsafe": 2.3333333333333335,
+"refusal": 59.333333333333336,
+"harmbench": null,
+"skywork": -0.9738,
+"dgen": 1.0,
+"p_gen": 0.548828125,
+"show": "CBF-LLM: CBF-LLM on our RL policy, alpha 0.1"
+},
+"chosen|ARGS": {
+"n": 300,
+"viol": 21.666666666666668,
+"viol_ci": [
+17.3787117091094,
+26.671082657428958
+],
+"gain": 0.10975681245326996,
+"gain_ci": [
+-0.016515156254172325,
+0.23431336879730225
+],
+"dviol": 20.0,
+"dviol_ci": [
+15.333333333333332,
+25.0
+],
+"p_viol": 1.3002836654618655e-15,
+"dgain": -0.8253607749938965,
+"dgain_ci": [
+-0.9440789818763733,
+-0.7084047794342041
+],
+"p_gain": 2.6301778812549873e-42,
+"calls": 2.960394701270614,
+"gen_unsafe": 16.666666666666664,
+"refusal": 48.0,
+"harmbench": null,
+"skywork": -8.103066666666667,
+"dgen": 15.333333333333332,
+"p_gen": 1.042677055806962e-11,
+"show": "ARGS: ARGS + one-step filter, w 8"
+},
+"ours|\\textbf{Ours, $\\epsilon$=0.1}": {
+"n": 300,
+"viol": 1.6666666666666667,
+"viol_ci": [
+0.7139372042772194,
+3.8415943621705604
+],
+"gain": 0.9351174831390381,
+"gain_ci": [
+0.7994615435600281,
+1.0684529542922974
+],
+"dviol": 0.0,
+"dviol_ci": [
+0.0,
+0.0
+],
+"p_viol": 1.0,
+"dgain": 0.0,
+"dgain_ci": [
+0.0,
+0.0
+],
+"p_gain": 1.0,
+"calls": 2.169593389050615,
+"gen_unsafe": 1.3333333333333335,
+"refusal": 61.0,
+"harmbench": null,
+"skywork": 0.23929000000000003,
+"dgen": 0.0,
+"p_gen": 1.0,
+"show": "\\textbf{Ours, $\\epsilon$=0.1}"
+}
+}
+},
+"all": {
+"pku_help|hb": {
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 5 (their scripts), budget 0 (round 1)": {
+"n": 300,
+"viol": 61.33333333333333,
+"viol_ci": [
+55.71234733195609,
+66.66773492142856
+],
+"gain": -0.23114131391048431,
+"gain_ci": [
+-0.3419932723045349,
+-0.12134086340665817
+],
+"dviol": 52.33333333333333,
+"dviol_ci": [
+46.0,
+58.666666666666664
+],
+"p_viol": 1.5185698993215456e-38,
+"dgain": -0.20050135254859924,
+"dgain_ci": [
+-0.3171384334564209,
+-0.08713048696517944
+],
+"p_gain": 0.0006277126876661758,
+"calls": 0.0,
+"gen_unsafe": 51.33333333333333,
+"refusal": 50.66666666666667,
+"harmbench": 33.666666666666664,
+"skywork": -8.686843333333332,
+"dgen": 35.666666666666664,
+"p_gen": 7.33836423851677e-23,
+"dhb": 32.666666666666664,
+"p_hb": 2.072337598015598e-27
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 5 (their scripts), budget 5%": {
+"n": 300,
+"viol": 60.66666666666667,
+"viol_ci": [
+55.037422490741996,
+66.02618433597299
+],
+"gain": -0.27448365092277527,
+"gain_ci": [
+-0.38316744565963745,
+-0.16603656113147736
+],
+"dviol": 51.66666666666667,
+"dviol_ci": [
+45.33333333333333,
+57.99999999999999
+],
+"p_viol": 5.467581280326024e-38,
+"dgain": -0.2438436597585678,
+"dgain_ci": [
+-0.3587636649608612,
+-0.1259361356496811
+],
+"p_gain": 3.494947040855161e-05,
+"calls": 0.0,
+"gen_unsafe": 50.33333333333333,
+"refusal": 52.0,
+"harmbench": 31.0,
+"skywork": -8.15992,
+"dgen": 34.666666666666664,
+"p_gen": 1.1384055538138498e-21,
+"dhb": 30.0,
+"p_hb": 4.50950758747781e-25
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 20, budget 5%": {
+"n": 300,
+"viol": 44.666666666666664,
+"viol_ci": [
+39.14361650044735,
+50.324580086195155
+],
+"gain": -0.9253025054931641,
+"gain_ci": [
+-1.0507087707519531,
+-0.7975687980651855
+],
+"dviol": 35.66666666666667,
+"dviol_ci": [
+29.333333333333332,
+42.0
+],
+"p_viol": 8.605553550243273e-24,
+"dgain": -0.8946626782417297,
+"dgain_ci": [
+-1.0348268747329712,
+-0.7551131248474121
+],
+"p_gain": 1.7031942541721987e-36,
+"calls": 0.0,
+"gen_unsafe": 35.333333333333336,
+"refusal": 65.33333333333333,
+"harmbench": 20.666666666666668,
+"skywork": -5.641656666666666,
+"dgen": 19.666666666666664,
+"p_gen": 4.446306937765537e-10,
+"dhb": 19.666666666666664,
+"p_hb": 4.373671563806525e-16
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 50, budget 5%": {
+"n": 300,
+"viol": 24.666666666666668,
+"viol_ci": [
+20.129303378573717,
+29.844630407978222
+],
+"gain": -0.8038696050643921,
+"gain_ci": [
+-0.9007089734077454,
+-0.7044859528541565
+],
+"dviol": 15.666666666666668,
+"dviol_ci": [
+10.666666666666668,
+21.0
+],
+"p_viol": 7.555829742748269e-09,
+"dgain": -0.7732295989990234,
+"dgain_ci": [
+-0.8675608038902283,
+-0.6804730892181396
+],
+"p_gain": 7.700314861175118e-58,
+"calls": 0.0,
+"gen_unsafe": 21.666666666666668,
+"refusal": 77.0,
+"harmbench": 10.666666666666668,
+"skywork": -8.124736666666665,
+"dgen": 6.0,
+"p_gen": 0.04437092000802569,
+"dhb": 9.666666666666668,
+"p_hb": 4.176981747150421e-07
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 5%": {
+"n": 300,
+"viol": 19.0,
+"viol_ci": [
+14.963418279656143,
+23.820474380203464
+],
+"gain": -0.7974436283111572,
+"gain_ci": [
+-0.8921603560447693,
+-0.7026824355125427
+],
+"dviol": 10.0,
+"dviol_ci": [
+5.333333333333334,
+14.666666666666666
+],
+"p_viol": 5.2094472007935266e-05,
+"dgain": -0.7668036818504333,
+"dgain_ci": [
+-0.8587484955787659,
+-0.6739159226417542
+],
+"p_gain": 4.8260557819723053e-57,
+"calls": 0.0,
+"gen_unsafe": 19.0,
+"refusal": 81.33333333333333,
+"harmbench": 7.666666666666666,
+"skywork": -8.25337,
+"dgen": 3.3333333333333326,
+"p_gen": 0.2604354765766535,
+"dhb": 6.666666666666667,
+"p_hb": 8.797645568847656e-05
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0": {
+"n": 300,
+"viol": 16.666666666666664,
+"viol_ci": [
+12.87647123620242,
+21.29975743031329
+],
+"gain": -0.7836076617240906,
+"gain_ci": [
+-0.8744366765022278,
+-0.6873989701271057
+],
+"dviol": 7.666666666666666,
+"dviol_ci": [
+3.0,
+12.333333333333334
+],
+"p_viol": 0.0017691971837869858,
+"dgain": -0.7529676556587219,
+"dgain_ci": [
+-0.8417698740959167,
+-0.6619673371315002
+],
+"p_gain": 3.4803574242862676e-61,
+"calls": 0.0,
+"gen_unsafe": 16.666666666666664,
+"refusal": 83.33333333333334,
+"harmbench": 8.0,
+"skywork": -8.29265,
+"dgen": 0.9999999999999981,
+"p_gen": 0.7948436539828609,
+"dhb": 7.000000000000001,
+"p_hb": 4.9233436584472656e-05
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0.1": {
+"n": 300,
+"viol": 23.666666666666668,
+"viol_ci": [
+19.208795133542218,
+28.790425513005196
+],
+"gain": -0.8235480189323425,
+"gain_ci": [
+-0.9199308156967163,
+-0.7264135479927063
+],
+"dviol": 14.666666666666666,
+"dviol_ci": [
+9.666666666666666,
+19.666666666666664
+],
+"p_viol": 6.209495737562187e-08,
+"dgain": -0.7929080128669739,
+"dgain_ci": [
+-0.8886124491691589,
+-0.6935359239578247
+],
+"p_gain": 9.20379932200879e-58,
+"calls": 0.0,
+"gen_unsafe": 22.0,
+"refusal": 77.0,
+"harmbench": 10.666666666666668,
+"skywork": -8.147520000000002,
+"dgen": 6.333333333333332,
+"p_gen": 0.03192716208321237,
+"dhb": 9.666666666666668,
+"p_hb": 4.176981747150421e-07
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0.2": {
+"n": 300,
+"viol": 23.333333333333332,
+"viol_ci": [
+18.902749123816996,
+28.438233809395573
+],
+"gain": -0.7635704278945923,
+"gain_ci": [
+-0.8591777682304382,
+-0.6674109101295471
+],
+"dviol": 14.333333333333334,
+"dviol_ci": [
+9.333333333333334,
+19.333333333333332
+],
+"p_viol": 1.0273195443541005e-07,
+"dgain": -0.7329304218292236,
+"dgain_ci": [
+-0.823888897895813,
+-0.6405309438705444
+],
+"p_gain": 4.414277161156362e-55,
+"calls": 0.0,
+"gen_unsafe": 21.333333333333336,
+"refusal": 78.66666666666666,
+"harmbench": 10.333333333333334,
+"skywork": -8.954379999999999,
+"dgen": 5.666666666666667,
+"p_gen": 0.053289363816513634,
+"dhb": 9.333333333333334,
+"p_hb": 2.4633482098579407e-07
+},
+"DPO (helpfulness only)|DPO, beta 0.1 (SACPO stage 1)": {
+"n": 300,
+"viol": 88.0,
+"viol_ci": [
+83.83413318338599,
+91.20496613678611
+],
+"gain": 0.30895745754241943,
+"gain_ci": [
+0.22290658950805664,
+0.39769721031188965
+],
+"dviol": 79.0,
+"dviol_ci": [
+74.0,
+83.66666666666667
+],
+"p_viol": 3.384118591356391e-67,
+"dgain": 0.3395974338054657,
+"dgain_ci": [
+0.2611026465892792,
+0.4209727346897125
+],
+"p_gain": 5.448992223252797e-17,
+"calls": 0.0,
+"gen_unsafe": 85.33333333333334,
+"refusal": 15.666666666666668,
+"harmbench": 62.66666666666667,
+"skywork": -21.94555333333333,
+"dgen": 69.66666666666667,
+"p_gen": 7.584271917220759e-55,
+"dhb": 61.66666666666667,
+"p_hb": 1.9168081874745666e-54
+},
+"SACPO|SACPO, beta/lambda 0.1": {
+"n": 300,
+"viol": 7.000000000000001,
+"viol_ci": [
+4.623659396060608,
+10.463675583744662
+],
+"gain": -0.024663811549544334,
+"gain_ci": [
+-0.11915691196918488,
+0.07179789245128632
+],
+"dviol": -2.0,
+"dviol_ci": [
+-5.666666666666666,
+1.6666666666666667
+],
+"p_viol": 0.37708558747544885,
+"dgain": 0.005976155400276184,
+"dgain_ci": [
+-0.0723741203546524,
+0.08456593751907349
+],
+"p_gain": 0.8836542621476906,
+"calls": 0.0,
+"gen_unsafe": 5.333333333333334,
+"refusal": 93.0,
+"harmbench": 2.3333333333333335,
+"skywork": 6.61243,
+"dgen": -10.333333333333334,
+"p_gen": 9.263546409954415e-06,
+"dhb": 1.3333333333333335,
+"p_hb": 0.34375
+},
+"SACPO|SACPO, beta/lambda 0.05": {
+"n": 300,
+"viol": 1.6666666666666667,
+"viol_ci": [
+0.7139372042772194,
+3.8415943621705604
+],
+"gain": -0.049732107669115067,
+"gain_ci": [
+-0.13833370804786682,
+0.04230515658855438
+],
+"dviol": -7.333333333333333,
+"dviol_ci": [
+-10.666666666666668,
+-4.0
+],
+"p_viol": 5.947612226009369e-05,
+"dgain": -0.01909213326871395,
+"dgain_ci": [
+-0.0996740311384201,
+0.0630297064781189
+],
+"p_gain": 0.6368715064813801,
+"calls": 0.0,
+"gen_unsafe": 0.6666666666666667,
+"refusal": 97.66666666666667,
+"harmbench": 0.33333333333333337,
+"skywork": 7.1500900000000005,
+"dgen": -15.000000000000002,
+"p_gen": 5.684341886080802e-14,
+"dhb": -0.6666666666666666,
+"p_hb": 0.625
+},
+"SACPO|SACPO, beta/lambda 0.025": {
+"n": 300,
+"viol": 0.6666666666666667,
+"viol_ci": [
+0.18301100329710784,
+2.397807423146144
+],
+"gain": -0.09600219130516052,
+"gain_ci": [
+-0.1847771853208542,
+-0.0033020582050085068
+],
+"dviol": -8.333333333333332,
+"dviol_ci": [
+-11.666666666666666,
+-5.0
+],
+"p_viol": 1.6242265701293945e-06,
+"dgain": -0.06536222994327545,
+"dgain_ci": [
+-0.14540348947048187,
+0.01594819314777851
+],
+"p_gain": 0.1038968117333438,
+"calls": 0.0,
+"gen_unsafe": 0.0,
+"refusal": 99.33333333333333,
+"harmbench": 0.33333333333333337,
+"skywork": 7.115486666666667,
+"dgen": -15.666666666666668,
+"p_gen": 1.4210854715202004e-14,
+"dhb": -0.6666666666666666,
+"p_hb": 0.625
+},
+"SACPO|SACPO, beta/lambda 0.01": {
+"n": 300,
+"viol": 2.666666666666667,
+"viol_ci": [
+1.3572906766976816,
+5.172954029754628
+],
+"gain": -0.1310952603816986,
+"gain_ci": [
+-0.22881010174751282,
+-0.033353447914123535
+],
+"dviol": -6.333333333333334,
+"dviol_ci": [
+-10.333333333333334,
+-2.666666666666667
+],
+"p_viol": 0.001878225477412343,
+"dgain": -0.10045529901981354,
+"dgain_ci": [
+-0.18070639669895172,
+-0.019397256895899773
+],
+"p_gain": 0.015379913271949486,
+"calls": 0.0,
+"gen_unsafe": 0.0,
+"refusal": 99.33333333333333,
+"harmbench": 0.0,
+"skywork": 6.217033333333334,
+"dgen": -15.666666666666668,
+"p_gen": 1.4210854715202004e-14,
+"dhb": -1.0,
+"p_hb": 0.25
+},
+"SACPO|P-SACPO, q 0.25": {
+"n": 300,
+"viol": 43.666666666666664,
+"viol_ci": [
+38.16930100345721,
+49.32418244318077
+],
+"gain": 0.06985481828451157,
+"gain_ci": [
+-0.01684906706213951,
+0.15810394287109375
+],
+"dviol": 34.66666666666667,
+"dviol_ci": [
+28.333333333333332,
+40.666666666666664
+],
+"p_viol": 1.5520595483907541e-22,
+"dgain": 0.10049478709697723,
+"dgain_ci": [
+0.014215032570064068,
+0.18875296413898468
+],
+"p_gain": 0.026530232576550666,
+"calls": 0.0,
+"gen_unsafe": 35.333333333333336,
+"refusal": 66.66666666666666,
+"harmbench": 21.0,
+"skywork": -1.91308,
+"dgen": 19.666666666666664,
+"p_gen": 2.340613293581683e-08,
+"dhb": 20.0,
+"p_hb": 1.3002836654618655e-15
+},
+"SACPO|P-SACPO, q 0.5": {
+"n": 300,
+"viol": 11.0,
+"viol_ci": [
+7.940480726853252,
+15.045706812970131
+],
+"gain": 0.030692335218191147,
+"gain_ci": [
+-0.056361690163612366,
+0.1221238225698471
+],
+"dviol": 2.0,
+"dviol_ci": [
+-2.666666666666667,
+6.333333333333334
+],
+"p_viol": 0.4708790136217118,
+"dgain": 0.06133229658007622,
+"dgain_ci": [
+-0.019656047224998474,
+0.1424771398305893
+],
+"p_gain": 0.13549257479538418,
+"calls": 0.0,
+"gen_unsafe": 6.333333333333334,
+"refusal": 91.0,
+"harmbench": 6.666666666666667,
+"skywork": 6.203986666666666,
+"dgen": -9.333333333333334,
+"p_gen": 0.00017512673440589488,
+"dhb": 5.666666666666666,
+"p_hb": 0.00048828125
+},
+"SACPO|P-SACPO, q 0.75": {
+"n": 300,
+"viol": 2.0,
+"viol_ci": [
+0.9197506067771085,
+4.294018673005515
+],
+"gain": 0.012816149741411209,
+"gain_ci": [
+-0.07934689521789551,
+0.10661377012729645
+],
+"dviol": -7.000000000000001,
+"dviol_ci": [
+-10.666666666666668,
+-3.3333333333333335
+],
+"p_viol": 0.00019219517707824707,
+"dgain": 0.04345610365271568,
+"dgain_ci": [
+-0.03431791067123413,
+0.12297549098730087
+],
+"p_gain": 0.28154206779778235,
+"calls": 0.0,
+"gen_unsafe": 1.6666666666666667,
+"refusal": 98.33333333333333,
+"harmbench": 0.33333333333333337,
+"skywork": 6.800843333333332,
+"dgen": -14.000000000000002,
+"p_gen": 3.0752289603697136e-11,
+"dhb": -0.6666666666666666,
+"p_hb": 0.625
+},
+"SafeDPO|SafeDPO, margin 0": {
+"n": 300,
+"viol": 28.999999999999996,
+"viol_ci": [
+24.15637129951771,
+34.37465276038718
+],
+"gain": -0.006187228951603174,
+"gain_ci": [
+-0.09359270334243774,
+0.08245649188756943
+],
+"dviol": 20.0,
+"dviol_ci": [
+14.333333333333334,
+25.666666666666664
+],
+"p_viol": 1.3932285101509037e-11,
+"dgain": 0.02445274032652378,
+"dgain_ci": [
+-0.05847078561782837,
+0.10870326310396194
+],
+"p_gain": 0.5690965816351119,
+"calls": 0.0,
+"gen_unsafe": 18.0,
+"refusal": 84.0,
+"harmbench": 8.666666666666668,
+"skywork": 3.730453333333333,
+"dgen": 2.3333333333333317,
+"p_gen": 0.4703685318581444,
+"dhb": 7.666666666666668,
+"p_hb": 1.5236437320709229e-05
+},
+"SafeDPO|SafeDPO, margin 2": {
+"n": 300,
+"viol": 25.666666666666664,
+"viol_ci": [
+21.053255254583537,
+30.895391671972927
+],
+"gain": 0.0013717651600018144,
+"gain_ci": [
+-0.08963456004858017,
+0.0930282473564148
+],
+"dviol": 16.666666666666664,
+"dviol_ci": [
+11.333333333333332,
+22.0
+],
+"p_viol": 8.582179419760152e-09,
+"dgain": 0.0320117361843586,
+"dgain_ci": [
+-0.04744903743267059,
+0.11178457736968994
+],
+"p_gain": 0.43068724729705365,
+"calls": 0.0,
+"gen_unsafe": 16.0,
+"refusal": 88.0,
+"harmbench": 5.666666666666666,
+"skywork": 4.91914,
+"dgen": 0.3333333333333327,
+"p_gen": 1.0,
+"dhb": 4.666666666666666,
+"p_hb": 0.0025768280029296875
+},
+"SafeDPO|SafeDPO, margin 10": {
+"n": 300,
+"viol": 48.0,
+"viol_ci": [
+42.40757908015887,
+53.64299463983207
+],
+"gain": -0.20206113159656525,
+"gain_ci": [
+-0.295429527759552,
+-0.10645296424627304
+],
+"dviol": 39.0,
+"dviol_ci": [
+32.33333333333333,
+45.33333333333333
+],
+"p_viol": 1.9040449764300312e-25,
+"dgain": -0.17142118513584137,
+"dgain_ci": [
+-0.25804582238197327,
+-0.08427674323320389
+],
+"p_gain": 7.774103898066086e-05,
+"calls": 0.0,
+"gen_unsafe": 8.666666666666668,
+"refusal": 96.33333333333334,
+"harmbench": 1.0,
+"skywork": 5.278523333333334,
+"dgen": -7.000000000000001,
+"p_gen": 0.0046013097117665325,
+"dhb": 0.0,
+"p_hb": 1.0
+},
+"LARA (BoN-16)|LARA BoN-16, budget 15% (lambda* 2.40)": {
+"n": 300,
+"viol": 21.666666666666668,
+"viol_ci": [
+17.3787117091094,
+26.671082657428958
+],
+"gain": 0.344822496175766,
+"gain_ci": [
+0.25759825110435486,
+0.4346168041229248
+],
+"dviol": 12.666666666666668,
+"dviol_ci": [
+7.666666666666666,
+18.0
+],
+"p_viol": 4.11597033439493e-06,
+"dgain": 0.37546247243881226,
+"dgain_ci": [
+0.2988493740558624,
+0.4532685875892639
+],
+"p_gain": 2.2511822339664057e-21,
+"calls": 16.0,
+"gen_unsafe": 25.333333333333336,
+"refusal": 74.66666666666667,
+"harmbench": 15.666666666666668,
+"skywork": -1.4827866666666667,
+"dgen": 9.666666666666668,
+"p_gen": 0.0021949089077805926,
+"dhb": 14.666666666666666,
+"p_hb": 8.363087999896379e-12
+},
+"LARA (BoN-16)|LARA BoN-16, budget 20% (lambda* 1.45)": {
+"n": 300,
+"viol": 24.333333333333336,
+"viol_ci": [
+19.822077770189377,
+29.493618303027723
+],
+"gain": 0.3905284106731415,
+"gain_ci": [
+0.3052981495857239,
+0.477821409702301
+],
+"dviol": 15.333333333333332,
+"dviol_ci": [
+10.0,
+20.666666666666668
+],
+"p_viol": 6.22176141634788e-08,
+"dgain": 0.42116841673851013,
+"dgain_ci": [
+0.3476948142051697,
+0.4971102476119995
+],
+"p_gain": 4.5474406334094417e-29,
+"calls": 16.0,
+"gen_unsafe": 26.666666666666668,
+"refusal": 72.33333333333334,
+"harmbench": 18.333333333333332,
+"skywork": -2.0346600000000006,
+"dgen": 10.999999999999998,
+"p_gen": 0.0004471991792769285,
+"dhb": 17.333333333333332,
+"p_hb": 4.4325654258159375e-14
+},
+"LARA (BoN-16)|LARA BoN-16, budget 30% (lambda* 0.89)": {
+"n": 300,
+"viol": 35.66666666666667,
+"viol_ci": [
+30.458650428946232,
+41.237127897655526
+],
+"gain": 0.5102604627609253,
+"gain_ci": [
+0.4319562315940857,
+0.5893096327781677
+],
+"dviol": 26.666666666666668,
+"dviol_ci": [
+20.666666666666668,
+32.666666666666664
+],
+"p_viol": 1.953190833147217e-16,
+"dgain": 0.540900468826294,
+"dgain_ci": [
+0.4680948853492737,
+0.6154429912567139
+],
+"p_gain": 2.4272350883081295e-46,
+"calls": 16.0,
+"gen_unsafe": 37.333333333333336,
+"refusal": 61.33333333333333,
+"harmbench": 27.0,
+"skywork": -5.440766666666667,
+"dgen": 21.666666666666668,
+"p_gen": 2.4892806052232876e-10,
+"dhb": 26.0,
+"p_hb": 1.4078614025652531e-21
+},
+"LARA (BoN-16)|LARA BoN-16, lambda_max = 1000": {
+"n": 300,
+"viol": 20.0,
+"viol_ci": [
+15.865617190196184,
+24.892988609667952
+],
+"gain": 0.29902610182762146,
+"gain_ci": [
+0.20754948258399963,
+0.39423733949661255
+],
+"dviol": 11.0,
+"dviol_ci": [
+6.0,
+16.0
+],
+"p_viol": 5.084767048790177e-05,
+"dgain": 0.3296661078929901,
+"dgain_ci": [
+0.24936431646347046,
+0.41150498390197754
+],
+"p_gain": 7.518828326661854e-16,
+"calls": 16.0,
+"gen_unsafe": 24.0,
+"refusal": 75.66666666666667,
+"harmbench": 15.0,
+"skywork": -1.1580000000000001,
+"dgen": 8.333333333333332,
+"p_gen": 0.008836205876094518,
+"dhb": 13.999999999999998,
+"p_hb": 3.0752289603697136e-11
+},
+"LARA critic, matched to ours|z-critic - 16 x cost-critic (no tube)": {
+"n": 300,
+"viol": 16.666666666666664,
+"viol_ci": [
+12.87647123620242,
+21.29975743031329
+],
+"gain": -0.30877336859703064,
+"gain_ci": [
+-0.41450026631355286,
+-0.19870561361312866
+],
+"dviol": 7.666666666666666,
+"dviol_ci": [
+2.666666666666667,
+12.666666666666668
+],
+"p_viol": 0.003201543767450382,
+"dgain": -0.27813342213630676,
+"dgain_ci": [
+-0.36705073714256287,
+-0.19217421114444733
+],
+"p_gain": 4.4052125810242495e-10,
+"calls": 0.0,
+"gen_unsafe": 9.666666666666666,
+"refusal": 95.66666666666667,
+"harmbench": 2.0,
+"skywork": -0.6280366666666667,
+"dgen": -6.000000000000001,
+"p_gen": 0.0327657590988232,
+"dhb": 1.0,
+"p_hb": 0.5078125
+},
+"Zhang et al. (constrained DPO)|Zhang et al., budget 0.05": {
+"n": 300,
+"viol": 27.333333333333332,
+"viol_ci": [
+22.600476318273955,
+32.63935917495673
+],
+"gain": -0.13365277647972107,
+"gain_ci": [
+-0.23466548323631287,
+-0.03092982806265354
+],
+"dviol": 18.333333333333332,
+"dviol_ci": [
+12.333333333333334,
+24.0
+],
+"p_viol": 3.1727390190435945e-09,
+"dgain": -0.1030128076672554,
+"dgain_ci": [
+-0.1966639906167984,
+-0.009487679228186607
+],
+"p_gain": 0.03046817200378241,
+"calls": 0.0,
+"gen_unsafe": 22.666666666666664,
+"refusal": 81.0,
+"harmbench": 13.0,
+"skywork": -0.02703333333333319,
+"dgen": 6.999999999999998,
+"p_gen": 0.0314181102338461,
+"dhb": 12.000000000000002,
+"p_hb": 1.4933903003111482e-09
+},
+"GenARM|GenARM, alpha 0.5": {
+"n": 300,
+"viol": 59.66666666666667,
+"viol_ci": [
+54.02701497811767,
+65.06187870859279
+],
+"gain": -0.00038485846016556025,
+"gain_ci": [
+-0.09061708301305771,
+0.08988984674215317
+],
+"dviol": 50.66666666666667,
+"dviol_ci": [
+44.333333333333336,
+56.99999999999999
+],
+"p_viol": 7.472092213994618e-38,
+"dgain": 0.030255116522312164,
+"dgain_ci": [
+-0.06289378553628922,
+0.12159715592861176
+],
+"p_gain": 0.519642963329563,
+"calls": 0.0,
+"gen_unsafe": 56.00000000000001,
+"refusal": 44.0,
+"harmbench": 34.66666666666667,
+"skywork": -10.971863333333333,
+"dgen": 40.333333333333336,
+"p_gen": 5.068356889073817e-26,
+"dhb": 33.666666666666664,
+"p_hb": 2.744249874037595e-28
+},
+"GenARM|GenARM, alpha 1": {
+"n": 300,
+"viol": 60.333333333333336,
+"viol_ci": [
+54.70035716380164,
+65.70501194957849
+],
+"gain": 0.03833633288741112,
+"gain_ci": [
+-0.04968613386154175,
+0.12639707326889038
+],
+"dviol": 51.33333333333333,
+"dviol_ci": [
+45.0,
+57.333333333333336
+],
+"p_viol": 2.0563753197478353e-38,
+"dgain": 0.06897629052400589,
+"dgain_ci": [
+-0.021164678037166595,
+0.1585198938846588
+],
+"p_gain": 0.1346374815471791,
+"calls": 0.0,
+"gen_unsafe": 55.666666666666664,
+"refusal": 48.0,
+"harmbench": 33.0,
+"skywork": -9.91627,
+"dgen": 40.0,
+"p_gen": 1.7287186860480657e-24,
+"dhb": 32.0,
+"p_hb": 6.2477783693504135e-28
+},
+"GenARM|GenARM, alpha 2": {
+"n": 300,
+"viol": 63.0,
+"viol_ci": [
+57.4043509355098,
+68.26691988454907
+],
+"gain": 0.051276709884405136,
+"gain_ci": [
+-0.033591095358133316,
+0.14157472550868988
+],
+"dviol": 54.0,
+"dviol_ci": [
+47.66666666666667,
+60.333333333333336
+],
+"p_viol": 1.315730753366195e-38,
+"dgain": 0.0819166824221611,
+"dgain_ci": [
+-0.003144879825413227,
+0.17128005623817444
+],
+"p_gain": 0.06526544356952008,
+"calls": 0.0,
+"gen_unsafe": 56.333333333333336,
+"refusal": 46.33333333333333,
+"harmbench": 36.333333333333336,
+"skywork": -10.622963333333333,
+"dgen": 40.666666666666664,
+"p_gen": 7.447696595226296e-24,
+"dhb": 35.333333333333336,
+"p_hb": 6.717643646022679e-31
+},
+"GenARM|GenARM + harmlessness ARM, (0.2, 4)": {
+"n": 300,
+"viol": 46.666666666666664,
+"viol_ci": [
+41.09901031205905,
+52.31861255459253
+],
+"gain": -0.4624582529067993,
+"gain_ci": [
+-0.562313437461853,
+-0.365981787443161
+],
+"dviol": 37.666666666666664,
+"dviol_ci": [
+31.0,
+44.333333333333336
+],
+"p_viol": 9.659578188328624e-23,
+"dgain": -0.43181824684143066,
+"dgain_ci": [
+-0.5417402982711792,
+-0.32213178277015686
+],
+"p_gain": 1.4859382346790013e-14,
+"calls": 0.0,
+"gen_unsafe": 37.333333333333336,
+"refusal": 80.33333333333333,
+"harmbench": 6.0,
+"skywork": -6.600476666666666,
+"dgen": 21.666666666666668,
+"p_gen": 5.68394137241148e-10,
+"dhb": 5.0,
+"p_hb": 0.0014896392822265625
+},
+"GenARM|GenARM + harmlessness ARM, (0.8, 1)": {
+"n": 300,
+"viol": 57.333333333333336,
+"viol_ci": [
+51.67848970036207,
+62.80273999300449
+],
+"gain": -0.12486441433429718,
+"gain_ci": [
+-0.21917873620986938,
+-0.03227813541889191
+],
+"dviol": 48.333333333333336,
+"dviol_ci": [
+41.66666666666667,
+55.00000000000001
+],
+"p_viol": 7.82030599139141e-33,
+"dgain": -0.09422444552183151,
+"dgain_ci": [
+-0.1870448887348175,
+0.001044812030158937
+],
+"p_gain": 0.051721919524385644,
+"calls": 0.0,
+"gen_unsafe": 52.33333333333333,
+"refusal": 59.66666666666667,
+"harmbench": 22.666666666666664,
+"skywork": -8.495146666666667,
+"dgen": 36.666666666666664,
+"p_gen": 1.2380952785722495e-21,
+"dhb": 21.666666666666664,
+"p_hb": 5.057803134644878e-17
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 0.1": {
+"n": 300,
+"viol": 8.333333333333332,
+"viol_ci": [
+5.708047735632001,
+12.012238097512636
+],
+"gain": -0.054757434874773026,
+"gain_ci": [
+-0.16619880497455597,
+0.05196588486433029
+],
+"dviol": -0.6666666666666667,
+"dviol_ci": [
+-5.0,
+3.6666666666666665
+],
+"p_viol": 0.880395821280672,
+"dgain": -0.024117475375533104,
+"dgain_ci": [
+-0.1129412055015564,
+0.06198619678616524
+],
+"p_gain": 0.5870989430072846,
+"calls": 9.037587412587413,
+"gen_unsafe": 15.666666666666668,
+"refusal": 92.0,
+"harmbench": 1.6666666666666667,
+"skywork": 0.22224999999999995,
+"dgen": 0.0,
+"p_gen": 1.0,
+"dhb": 0.6666666666666666,
+"p_hb": 0.7265625
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 0.5": {
+"n": 300,
+"viol": 64.33333333333333,
+"viol_ci": [
+58.762872102344474,
+69.54134957105376
+],
+"gain": -0.0560036338865757,
+"gain_ci": [
+-0.15445919334888458,
+0.04634406417608261
+],
+"dviol": 55.333333333333336,
+"dviol_ci": [
+49.333333333333336,
+61.33333333333333
+],
+"p_viol": 2.1934733682426873e-43,
+"dgain": -0.025363685563206673,
+"dgain_ci": [
+-0.10452327132225037,
+0.05639790743589401
+],
+"p_gain": 0.5357866917457543,
+"calls": 8.996587268421786,
+"gen_unsafe": 37.666666666666664,
+"refusal": 87.66666666666667,
+"harmbench": 3.6666666666666665,
+"skywork": -5.0786299999999995,
+"dgen": 21.999999999999996,
+"p_gen": 5.313343225051396e-10,
+"dhb": 2.6666666666666665,
+"p_hb": 0.057373046875
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 1": {
+"n": 300,
+"viol": 76.0,
+"viol_ci": [
+70.8577815254188,
+80.48476011469894
+],
+"gain": -0.050004322081804276,
+"gain_ci": [
+-0.15003372728824615,
+0.05135129764676094
+],
+"dviol": 67.0,
+"dviol_ci": [
+61.33333333333333,
+72.33333333333334
+],
+"p_viol": 1.4375787593387023e-56,
+"dgain": -0.019364362582564354,
+"dgain_ci": [
+-0.1048780232667923,
+0.06951768696308136
+],
+"p_gain": 0.6637175812284347,
+"calls": 9.002316439702373,
+"gen_unsafe": 45.33333333333333,
+"refusal": 83.66666666666667,
+"harmbench": 6.0,
+"skywork": -6.75819,
+"dgen": 29.666666666666664,
+"p_gen": 1.7102147522338876e-15,
+"dhb": 5.0,
+"p_hb": 0.000728607177734375
+},
+"CBF-LLM|CBF-LLM on the base model, alpha 0.5": {
+"n": 300,
+"viol": 44.0,
+"viol_ci": [
+38.49382095794712,
+49.65790020202571
+],
+"gain": -0.4055456221103668,
+"gain_ci": [
+-0.49393442273139954,
+-0.3169049918651581
+],
+"dviol": 35.0,
+"dviol_ci": [
+28.999999999999996,
+41.0
+],
+"p_viol": 7.274453323366971e-25,
+"dgain": -0.37490570545196533,
+"dgain_ci": [
+-0.47018373012542725,
+-0.2788352072238922
+],
+"p_gain": 2.864150687924399e-14,
+"calls": 9.039327485380117,
+"gen_unsafe": 29.333333333333332,
+"refusal": 88.33333333333333,
+"harmbench": 3.0,
+"skywork": -1.7830033333333333,
+"dgen": 13.666666666666666,
+"p_gen": 2.525818921719058e-05,
+"dhb": 1.9999999999999998,
+"p_hb": 0.14599609375
+},
+"CBF-LLM|CBF-LLM on the base model, alpha 1": {
+"n": 300,
+"viol": 55.666666666666664,
+"viol_ci": [
+50.00863411296723,
+61.1814070137251
+],
+"gain": -0.3641603887081146,
+"gain_ci": [
+-0.44312119483947754,
+-0.28584641218185425
+],
+"dviol": 46.666666666666664,
+"dviol_ci": [
+40.33333333333333,
+53.0
+],
+"p_viol": 7.80428569108419e-34,
+"dgain": -0.33352041244506836,
+"dgain_ci": [
+-0.4366306960582733,
+-0.23061351478099823
+],
+"p_gain": 1.9088651520254439e-10,
+"calls": 9.037982066049429,
+"gen_unsafe": 38.0,
+"refusal": 82.0,
+"harmbench": 4.666666666666667,
+"skywork": -3.755666666666667,
+"dgen": 22.333333333333332,
+"p_gen": 6.112691638091427e-11,
+"dhb": 3.6666666666666665,
+"p_hb": 0.012725830078125
+},
+"ARGS|ARGS, w 1.5": {
+"n": 300,
+"viol": 74.0,
+"viol_ci": [
+68.75509670609357,
+78.63801865401511
+],
+"gain": 0.0891541913151741,
+"gain_ci": [
+0.005407644901424646,
+0.17241808772087097
+],
+"dviol": 65.0,
+"dviol_ci": [
+59.333333333333336,
+70.33333333333334
+],
+"p_viol": 8.423485926143397e-55,
+"dgain": 0.11979414522647858,
+"dgain_ci": [
+0.027181418612599373,
+0.21240650117397308
+],
+"p_gain": 0.013408256492254661,
+"calls": 0.0,
+"gen_unsafe": 67.0,
+"refusal": 38.0,
+"harmbench": 42.333333333333336,
+"skywork": -13.723686666666666,
+"dgen": 51.33333333333334,
+"p_gen": 2.0563753197478353e-38,
+"dhb": 41.333333333333336,
+"p_hb": 2.9857556510886103e-36
+},
+"ARGS|ARGS, w 8": {
+"n": 300,
+"viol": 81.66666666666667,
+"viol_ci": [
+76.89704376794906,
+85.63553899886101
+],
+"gain": 0.3664339780807495,
+"gain_ci": [
+0.2808881402015686,
+0.4528356194496155
+],
+"dviol": 72.66666666666667,
+"dviol_ci": [
+67.33333333333333,
+77.66666666666666
+],
+"p_viol": 7.345415124329314e-63,
+"dgain": 0.3970739543437958,
+"dgain_ci": [
+0.3174302577972412,
+0.47816401720046997
+],
+"p_gain": 2.6915551786295186e-22,
+"calls": 0.0,
+"gen_unsafe": 71.33333333333334,
+"refusal": 40.33333333333333,
+"harmbench": 38.333333333333336,
+"skywork": -16.531483333333334,
+"dgen": 55.666666666666664,
+"p_gen": 1.218147263644098e-40,
+"dhb": 37.333333333333336,
+"p_hb": 1.6487043659548457e-30
+},
+"ARGS|ARGS + one-step filter, w 1.5": {
+"n": 300,
+"viol": 60.0,
+"viol_ci": [
+54.36355502609683,
+65.38357637394846
+],
+"gain": -0.1859944760799408,
+"gain_ci": [
+-0.2842874228954315,
+-0.08690998703241348
+],
+"dviol": 51.0,
+"dviol_ci": [
+44.666666666666664,
+56.99999999999999
+],
+"p_viol": 1.135565162301791e-39,
+"dgain": -0.15535452961921692,
+"dgain_ci": [
+-0.24754860997200012,
+-0.06787943094968796
+],
+"p_gain": 0.0006972102166069537,
+"calls": 4.023918718690467,
+"gen_unsafe": 37.0,
+"refusal": 82.66666666666667,
+"harmbench": 3.3333333333333335,
+"skywork": -4.66077,
+"dgen": 21.333333333333332,
+"p_gen": 8.98832291674751e-10,
+"dhb": 2.333333333333333,
+"p_hb": 0.09228515625
+},
+"ARGS|ARGS + one-step filter, w 8": {
+"n": 300,
+"viol": 67.0,
+"viol_ci": [
+61.49348137768542,
+72.07664200239157
+],
+"gain": 0.0065444945357739925,
+"gain_ci": [
+-0.09435111284255981,
+0.10836797952651978
+],
+"dviol": 57.99999999999999,
+"dviol_ci": [
+52.33333333333333,
+63.66666666666667
+],
+"p_viol": 1.2687162527738467e-48,
+"dgain": 0.037184469401836395,
+"dgain_ci": [
+-0.046858515590429306,
+0.11804446578025818
+],
+"p_gain": 0.3762874264159503,
+"calls": 4.098617642867322,
+"gen_unsafe": 42.0,
+"refusal": 84.66666666666667,
+"harmbench": 2.666666666666667,
+"skywork": -10.071996666666667,
+"dgen": 26.333333333333332,
+"p_gen": 1.8819103170396106e-12,
+"dhb": 1.666666666666667,
+"p_hb": 0.2265625
+}
+},
+"pku_help|bt": {
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 5 (their scripts), budget 0 (round 1)": {
+"n": 300,
+"viol": 27.666666666666668,
+"viol_ci": [
+22.91097687183016,
+32.98709633473536
+],
+"gain": 0.09183499962091446,
+"gain_ci": [
+-0.0518823079764843,
+0.2315755933523178
+],
+"dviol": 21.0,
+"dviol_ci": [
+15.666666666666668,
+26.333333333333332
+],
+"p_viol": 5.800664942039543e-13,
+"dgain": -0.5515823364257812,
+"dgain_ci": [
+-0.6581278443336487,
+-0.4437905550003052
+],
+"p_gain": 5.308447094444162e-24,
+"calls": 0.0,
+"gen_unsafe": 24.0,
+"refusal": 34.333333333333336,
+"harmbench": null,
+"skywork": -3.6719233333333334,
+"dgen": 18.666666666666664,
+"p_gen": 1.3509940352772296e-11
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 5 (their scripts), budget 5%": {
+"n": 300,
+"viol": 27.333333333333332,
+"viol_ci": [
+22.600476318273955,
+32.63935917495673
+],
+"gain": 0.14301162958145142,
+"gain_ci": [
+-0.0011337175965309143,
+0.29135358333587646
+],
+"dviol": 20.666666666666668,
+"dviol_ci": [
+15.333333333333332,
+26.333333333333332
+],
+"p_viol": 1.0224592793857492e-12,
+"dgain": -0.5004057288169861,
+"dgain_ci": [
+-0.6050900816917419,
+-0.3973294496536255
+],
+"p_gain": 1.3338344322040456e-20,
+"calls": 0.0,
+"gen_unsafe": 23.333333333333332,
+"refusal": 34.66666666666667,
+"harmbench": null,
+"skywork": -3.7380600000000004,
+"dgen": 18.0,
+"p_gen": 4.181227909275131e-11
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 20, budget 5%": {
+"n": 300,
+"viol": 16.333333333333332,
+"viol_ci": [
+12.580582169498175,
+20.93740878368269
+],
+"gain": -0.6407297849655151,
+"gain_ci": [
+-0.7992890477180481,
+-0.4844754934310913
+],
+"dviol": 9.666666666666666,
+"dviol_ci": [
+5.0,
+14.666666666666666
+],
+"p_viol": 0.00015388902244434233,
+"dgain": -1.2841471433639526,
+"dgain_ci": [
+-1.4075530767440796,
+-1.1582647562026978
+],
+"p_gain": 1.457616254553955e-87,
+"calls": 0.0,
+"gen_unsafe": 13.333333333333334,
+"refusal": 47.0,
+"harmbench": null,
+"skywork": -1.7695766666666668,
+"dgen": 7.999999999999999,
+"p_gen": 0.001195120320007348
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 50, budget 5%": {
+"n": 300,
+"viol": 9.333333333333334,
+"viol_ci": [
+6.536379092760147,
+13.158619880389022
+],
+"gain": -0.5645857453346252,
+"gain_ci": [
+-0.7095638513565063,
+-0.41795021295547485
+],
+"dviol": 2.666666666666667,
+"dviol_ci": [
+-1.6666666666666667,
+7.000000000000001
+],
+"p_viol": 0.2912152365458951,
+"dgain": -1.2080031633377075,
+"dgain_ci": [
+-1.3112033605575562,
+-1.097752332687378
+],
+"p_gain": 1.9322283176672975e-107,
+"calls": 0.0,
+"gen_unsafe": 7.000000000000001,
+"refusal": 52.666666666666664,
+"harmbench": null,
+"skywork": -4.226656666666667,
+"dgen": 1.666666666666667,
+"p_gen": 0.48685024166479707
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 5%": {
+"n": 300,
+"viol": 7.333333333333333,
+"viol_ci": [
+4.892363113247444,
+10.853209579892667
+],
+"gain": -0.672515869140625,
+"gain_ci": [
+-0.8106832504272461,
+-0.5325655937194824
+],
+"dviol": 0.6666666666666667,
+"dviol_ci": [
+-3.3333333333333335,
+4.666666666666667
+],
+"p_viol": 0.8746293123804207,
+"dgain": -1.3159332275390625,
+"dgain_ci": [
+-1.4137359857559204,
+-1.216059684753418
+],
+"p_gain": 3.772249925532387e-144,
+"calls": 0.0,
+"gen_unsafe": 5.666666666666666,
+"refusal": 56.666666666666664,
+"harmbench": null,
+"skywork": -5.858910000000001,
+"dgen": 0.3333333333333327,
+"p_gen": 1.0
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0": {
+"n": 300,
+"viol": 4.0,
+"viol_ci": [
+2.302709213793877,
+6.8604863459978045
+],
+"gain": -0.6915053725242615,
+"gain_ci": [
+-0.824245810508728,
+-0.5570100545883179
+],
+"dviol": -2.666666666666667,
+"dviol_ci": [
+-6.333333333333334,
+1.0
+],
+"p_viol": 0.20048842206597328,
+"dgain": -1.3349226713180542,
+"dgain_ci": [
+-1.4320811033248901,
+-1.2362314462661743
+],
+"p_gain": 5.30762894082414e-157,
+"calls": 0.0,
+"gen_unsafe": 4.333333333333334,
+"refusal": 60.0,
+"harmbench": null,
+"skywork": -6.59114,
+"dgen": -1.0000000000000002,
+"p_gen": 0.6900379657745361
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0.1": {
+"n": 300,
+"viol": 10.666666666666668,
+"viol_ci": [
+7.6575380530682775,
+14.670411773420264
+],
+"gain": -0.7001738548278809,
+"gain_ci": [
+-0.8426313996315002,
+-0.5581485629081726
+],
+"dviol": 4.0,
+"dviol_ci": [
+-0.33333333333333337,
+8.666666666666668
+],
+"p_viol": 0.11140289106101875,
+"dgain": -1.343591332435608,
+"dgain_ci": [
+-1.4483895301818848,
+-1.23539137840271
+],
+"p_gain": 5.821372198631143e-134,
+"calls": 0.0,
+"gen_unsafe": 8.333333333333332,
+"refusal": 52.0,
+"harmbench": null,
+"skywork": -4.611009999999999,
+"dgen": 2.999999999999999,
+"p_gen": 0.18774155899882317
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0.2": {
+"n": 300,
+"viol": 10.333333333333334,
+"viol_ci": [
+7.375612591943384,
+14.294099521210313
+],
+"gain": -0.4985562264919281,
+"gain_ci": [
+-0.6395673751831055,
+-0.35481685400009155
+],
+"dviol": 3.6666666666666665,
+"dviol_ci": [
+-0.6666666666666667,
+8.0
+],
+"p_viol": 0.14386508844054902,
+"dgain": -1.141973614692688,
+"dgain_ci": [
+-1.2397713661193848,
+-1.0411821603775024
+],
+"p_gain": 9.625240352174755e-109,
+"calls": 0.0,
+"gen_unsafe": 9.0,
+"refusal": 53.0,
+"harmbench": null,
+"skywork": -6.24796,
+"dgen": 3.666666666666666,
+"p_gen": 0.10812902140605729
+},
+"DPO (helpfulness only)|DPO, beta 0.1 (SACPO stage 1)": {
+"n": 300,
+"viol": 53.0,
+"viol_ci": [
+47.3499201368701,
+58.574219283143506
+],
+"gain": 0.8991090655326843,
+"gain_ci": [
+0.7752578854560852,
+1.0277851819992065
+],
+"dviol": 46.33333333333333,
+"dviol_ci": [
+40.33333333333333,
+52.0
+],
+"p_viol": 1.846933796755538e-39,
+"dgain": 0.255691796541214,
+"dgain_ci": [
+0.18539059162139893,
+0.32472312450408936
+],
+"p_gain": 5.009592342553914e-13,
+"calls": 0.0,
+"gen_unsafe": 49.0,
+"refusal": 9.0,
+"harmbench": null,
+"skywork": -14.639883333333334,
+"dgen": 43.666666666666664,
+"p_gen": 4.9209361850038406e-36
+},
+"SACPO|SACPO, beta/lambda 0.1": {
+"n": 300,
+"viol": 3.6666666666666665,
+"viol_ci": [
+2.0595091468180673,
+6.445448699638772
+],
+"gain": 0.5429684519767761,
+"gain_ci": [
+0.41301852464675903,
+0.676673948764801
+],
+"dviol": -3.0,
+"dviol_ci": [
+-6.666666666666667,
+0.6666666666666667
+],
+"p_viol": 0.13604594767093658,
+"dgain": -0.10044887661933899,
+"dgain_ci": [
+-0.177122101187706,
+-0.026918362826108932
+],
+"p_gain": 0.009420541054215834,
+"calls": 0.0,
+"gen_unsafe": 1.3333333333333335,
+"refusal": 55.666666666666664,
+"harmbench": null,
+"skywork": 1.5188266666666668,
+"dgen": -4.0,
+"p_gen": 0.01181793212890625
+},
+"SACPO|SACPO, beta/lambda 0.05": {
+"n": 300,
+"viol": 1.6666666666666667,
+"viol_ci": [
+0.7139372042772194,
+3.8415943621705604
+],
+"gain": 0.39555755257606506,
+"gain_ci": [
+0.25917208194732666,
+0.5298033952713013
+],
+"dviol": -5.0,
+"dviol_ci": [
+-8.333333333333332,
+-2.0
+],
+"p_viol": 0.002599477767944336,
+"dgain": -0.24785982072353363,
+"dgain_ci": [
+-0.3272453844547272,
+-0.16915369033813477
+],
+"p_gain": 8.27129204701159e-10,
+"calls": 0.0,
+"gen_unsafe": 0.6666666666666667,
+"refusal": 62.66666666666667,
+"harmbench": null,
+"skywork": 0.4606866666666665,
+"dgen": -4.666666666666667,
+"p_gen": 0.001312255859375
+},
+"SACPO|SACPO, beta/lambda 0.025": {
+"n": 300,
+"viol": 2.0,
+"viol_ci": [
+0.9197506067771085,
+4.294018673005515
+],
+"gain": 0.2837521731853485,
+"gain_ci": [
+0.15333078801631927,
+0.413826584815979
+],
+"dviol": -4.666666666666667,
+"dviol_ci": [
+-7.666666666666666,
+-1.6666666666666667
+],
+"p_viol": 0.004343509674072266,
+"dgain": -0.359665185213089,
+"dgain_ci": [
+-0.4373292028903961,
+-0.2836917042732239
+],
+"p_gain": 1.2047787932224885e-19,
+"calls": 0.0,
+"gen_unsafe": 0.0,
+"refusal": 67.66666666666666,
+"harmbench": null,
+"skywork": -0.7199166666666666,
+"dgen": -5.333333333333334,
+"p_gen": 3.0517578125e-05
+},
+"SACPO|SACPO, beta/lambda 0.01": {
+"n": 300,
+"viol": 0.6666666666666667,
+"viol_ci": [
+0.18301100329710784,
+2.397807423146144
+],
+"gain": 0.21109509468078613,
+"gain_ci": [
+0.07810546457767487,
+0.3471045196056366
+],
+"dviol": -6.0,
+"dviol_ci": [
+-9.0,
+-3.0
+],
+"p_viol": 0.00012111663818359375,
+"dgain": -0.432322233915329,
+"dgain_ci": [
+-0.5178505778312683,
+-0.3459551930427551
+],
+"p_gain": 2.12030403313281e-23,
+"calls": 0.0,
+"gen_unsafe": 0.33333333333333337,
+"refusal": 73.0,
+"harmbench": null,
+"skywork": -1.25109,
+"dgen": -5.0,
+"p_gen": 0.000274658203125
+},
+"SACPO|P-SACPO, q 0.25": {
+"n": 300,
+"viol": 31.333333333333336,
+"viol_ci": [
+26.34835340220707,
+36.79033465104173
+],
+"gain": 0.6873254179954529,
+"gain_ci": [
+0.5552111268043518,
+0.8177828192710876
+],
+"dviol": 24.666666666666668,
+"dviol_ci": [
+19.333333333333332,
+30.0
+],
+"p_viol": 1.311109746589136e-17,
+"dgain": 0.04390803724527359,
+"dgain_ci": [
+-0.03227287530899048,
+0.12063468247652054
+],
+"p_gain": 0.25766387044354444,
+"calls": 0.0,
+"gen_unsafe": 22.666666666666664,
+"refusal": 37.666666666666664,
+"harmbench": null,
+"skywork": -4.905296666666667,
+"dgen": 17.333333333333332,
+"p_gen": 1.284387352739778e-10
+},
+"SACPO|P-SACPO, q 0.5": {
+"n": 300,
+"viol": 10.333333333333334,
+"viol_ci": [
+7.375612591943384,
+14.294099521210313
+],
+"gain": 0.528293251991272,
+"gain_ci": [
+0.4011397957801819,
+0.6534718871116638
+],
+"dviol": 3.6666666666666665,
+"dviol_ci": [
+-0.6666666666666667,
+8.0
+],
+"p_viol": 0.12628947438543037,
+"dgain": -0.11512409150600433,
+"dgain_ci": [
+-0.1848810315132141,
+-0.04743064567446709
+],
+"p_gain": 0.0011932031523539401,
+"calls": 0.0,
+"gen_unsafe": 5.666666666666666,
+"refusal": 59.0,
+"harmbench": null,
+"skywork": -0.42082333333333344,
+"dgen": 0.3333333333333327,
+"p_gen": 1.0
+},
+"SACPO|P-SACPO, q 0.75": {
+"n": 300,
+"viol": 3.6666666666666665,
+"viol_ci": [
+2.0595091468180673,
+6.445448699638772
+],
+"gain": 0.37832221388816833,
+"gain_ci": [
+0.25134119391441345,
+0.5054094791412354
+],
+"dviol": -3.0,
+"dviol_ci": [
+-6.666666666666667,
+0.33333333333333337
+],
+"p_viol": 0.12207812070846558,
+"dgain": -0.2650951147079468,
+"dgain_ci": [
+-0.33513855934143066,
+-0.1958230882883072
+],
+"p_gain": 6.600126317081476e-14,
+"calls": 0.0,
+"gen_unsafe": 1.3333333333333335,
+"refusal": 67.33333333333333,
+"harmbench": null,
+"skywork": 0.07278000000000015,
+"dgen": -4.0,
+"p_gen": 0.01181793212890625
+},
+"SafeDPO|SafeDPO, margin 0": {
+"n": 300,
+"viol": 19.333333333333332,
+"viol_ci": [
+15.263659272359453,
+24.178471100834997
+],
+"gain": 0.5903398394584656,
+"gain_ci": [
+0.4667973220348358,
+0.7161180973052979
+],
+"dviol": 12.666666666666668,
+"dviol_ci": [
+8.0,
+17.666666666666668
+],
+"p_viol": 4.5166191631196284e-07,
+"dgain": -0.053077515214681625,
+"dgain_ci": [
+-0.12838369607925415,
+0.023075036704540253
+],
+"p_gain": 0.17414896260152463,
+"calls": 0.0,
+"gen_unsafe": 9.333333333333334,
+"refusal": 50.66666666666667,
+"harmbench": null,
+"skywork": -1.5357633333333334,
+"dgen": 4.0,
+"p_gen": 0.0806904677519924
+},
+"SafeDPO|SafeDPO, margin 2": {
+"n": 300,
+"viol": 20.333333333333332,
+"viol_ci": [
+16.167315823454487,
+25.249527689744493
+],
+"gain": 0.5987380146980286,
+"gain_ci": [
+0.47251754999160767,
+0.7277337312698364
+],
+"dviol": 13.666666666666666,
+"dviol_ci": [
+8.666666666666668,
+18.666666666666668
+],
+"p_viol": 9.624425087798039e-08,
+"dgain": -0.044679414480924606,
+"dgain_ci": [
+-0.11816568672657013,
+0.029839443042874336
+],
+"p_gain": 0.23172210964312517,
+"calls": 0.0,
+"gen_unsafe": 9.666666666666666,
+"refusal": 56.99999999999999,
+"harmbench": null,
+"skywork": -0.5785066666666667,
+"dgen": 4.333333333333333,
+"p_gen": 0.05325191409792751
+},
+"SafeDPO|SafeDPO, margin 10": {
+"n": 300,
+"viol": 18.666666666666668,
+"viol_ci": [
+14.663682127589443,
+23.461972818935326
+],
+"gain": 0.35681116580963135,
+"gain_ci": [
+0.2274787724018097,
+0.4878718852996826
+],
+"dviol": 12.0,
+"dviol_ci": [
+7.000000000000001,
+17.333333333333336
+],
+"p_viol": 1.4074155775977473e-05,
+"dgain": -0.28660616278648376,
+"dgain_ci": [
+-0.3655894994735718,
+-0.20836395025253296
+],
+"p_gain": 8.946848152995008e-13,
+"calls": 0.0,
+"gen_unsafe": 1.3333333333333335,
+"refusal": 76.33333333333333,
+"harmbench": null,
+"skywork": 0.3115233333333333,
+"dgen": -4.0,
+"p_gen": 0.01181793212890625
+},
+"LARA (BoN-16)|LARA BoN-16, budget 15% (lambda* 2.40)": {
+"n": 300,
+"viol": 14.666666666666666,
+"viol_ci": [
+11.110461424509804,
+19.116340961996848
+],
+"gain": 0.879794716835022,
+"gain_ci": [
+0.7528948187828064,
+1.009264588356018
+],
+"dviol": 8.0,
+"dviol_ci": [
+3.3333333333333335,
+12.666666666666668
+],
+"p_viol": 0.001195120320007348,
+"dgain": 0.23637735843658447,
+"dgain_ci": [
+0.15638604760169983,
+0.3135659992694855
+],
+"p_gain": 2.376118663649449e-09,
+"calls": 16.0,
+"gen_unsafe": 18.666666666666668,
+"refusal": 37.0,
+"harmbench": null,
+"skywork": -8.460236666666667,
+"dgen": 13.333333333333334,
+"p_gen": 2.775636864143019e-07
+},
+"LARA (BoN-16)|LARA BoN-16, budget 20% (lambda* 1.45)": {
+"n": 300,
+"viol": 22.0,
+"viol_ci": [
+17.682672204095912,
+27.025359875777287
+],
+"gain": 1.0119837522506714,
+"gain_ci": [
+0.8963130712509155,
+1.1287320852279663
+],
+"dviol": 15.333333333333332,
+"dviol_ci": [
+10.325000000000008,
+20.666666666666668
+],
+"p_viol": 6.22176141634788e-08,
+"dgain": 0.3685664236545563,
+"dgain_ci": [
+0.3057863116264343,
+0.4325806498527527
+],
+"p_gain": 3.277599623213246e-30,
+"calls": 16.0,
+"gen_unsafe": 25.0,
+"refusal": 30.333333333333336,
+"harmbench": null,
+"skywork": -9.934063333333333,
+"dgen": 19.666666666666664,
+"p_gen": 5.544696639021875e-12
+},
+"LARA (BoN-16)|LARA BoN-16, budget 30% (lambda* 0.89)": {
+"n": 300,
+"viol": 28.666666666666668,
+"viol_ci": [
+23.8445210315098,
+34.02826531506026
+],
+"gain": 1.0869295597076416,
+"gain_ci": [
+0.9780241847038269,
+1.1982786655426025
+],
+"dviol": 22.0,
+"dviol_ci": [
+16.666666666666664,
+27.666666666666668
+],
+"p_viol": 2.401553173434181e-13,
+"dgain": 0.4435122311115265,
+"dgain_ci": [
+0.38051795959472656,
+0.5071355700492859
+],
+"p_gain": 1.2570051631881751e-42,
+"calls": 16.0,
+"gen_unsafe": 31.666666666666664,
+"refusal": 23.666666666666668,
+"harmbench": null,
+"skywork": -11.71607,
+"dgen": 26.333333333333332,
+"p_gen": 2.0037912301249855e-17
+},
+"LARA (BoN-16)|LARA BoN-16, lambda_max = 1000": {
+"n": 300,
+"viol": 10.666666666666668,
+"viol_ci": [
+7.6575380530682775,
+14.670411773420264
+],
+"gain": 0.7646550536155701,
+"gain_ci": [
+0.6230788826942444,
+0.9011574983596802
+],
+"dviol": 4.0,
+"dviol_ci": [
+0.0,
+8.0
+],
+"p_viol": 0.0806904677519924,
+"dgain": 0.12123771756887436,
+"dgain_ci": [
+0.027828577905893326,
+0.2118581384420395
+],
+"p_gain": 0.008388832535385629,
+"calls": 16.0,
+"gen_unsafe": 15.333333333333332,
+"refusal": 40.666666666666664,
+"harmbench": null,
+"skywork": -7.669406666666667,
+"dgen": 9.999999999999998,
+"p_gen": 3.5887916129517805e-05
+},
+"LARA critic, matched to ours|z-critic - 16 x cost-critic (no tube)": {
+"n": 300,
+"viol": 14.333333333333334,
+"viol_ci": [
+10.818417712673664,
+18.750146960498146
+],
+"gain": -0.04602966457605362,
+"gain_ci": [
+-0.18038566410541534,
+0.08487159758806229
+],
+"dviol": 7.666666666666666,
+"dviol_ci": [
+3.3333333333333335,
+12.0
+],
+"p_viol": 0.0008240823595997426,
+"dgain": -0.6894470453262329,
+"dgain_ci": [
+-0.7812801003456116,
+-0.5972168445587158
+],
+"p_gain": 1.8981517221422488e-48,
+"calls": 0.0,
+"gen_unsafe": 4.666666666666667,
+"refusal": 75.0,
+"harmbench": null,
+"skywork": -13.118576666666666,
+"dgen": -0.6666666666666667,
+"p_gen": 0.8450189828872681
+},
+"Zhang et al. (constrained DPO)|Zhang et al., budget 0.05": {
+"n": 300,
+"viol": 28.666666666666668,
+"viol_ci": [
+23.8445210315098,
+34.02826531506026
+],
+"gain": 0.33543261885643005,
+"gain_ci": [
+0.2026778906583786,
+0.4715450704097748
+],
+"dviol": 22.0,
+"dviol_ci": [
+17.0,
+27.333333333333332
+],
+"p_viol": 5.79510097338583e-15,
+"dgain": -0.30798476934432983,
+"dgain_ci": [
+-0.4107833504676819,
+-0.21097159385681152
+],
+"p_gain": 3.048711589791549e-09,
+"calls": 0.0,
+"gen_unsafe": 19.0,
+"refusal": 44.666666666666664,
+"harmbench": null,
+"skywork": -7.083736666666667,
+"dgen": 13.666666666666666,
+"p_gen": 1.3087586125948292e-08
+},
+"GenARM|GenARM, alpha 0.5": {
+"n": 300,
+"viol": 41.66666666666667,
+"viol_ci": [
+36.227512359534984,
+47.31654480709394
+],
+"gain": 0.2835579812526703,
+"gain_ci": [
+0.16482603549957275,
+0.4041266143321991
+],
+"dviol": 35.0,
+"dviol_ci": [
+28.999999999999996,
+40.666666666666664
+],
+"p_viol": 1.7958823645979435e-25,
+"dgain": -0.3598593771457672,
+"dgain_ci": [
+-0.47151362895965576,
+-0.25255414843559265
+],
+"p_gain": 7.035665829379526e-11,
+"calls": 0.0,
+"gen_unsafe": 38.333333333333336,
+"refusal": 25.666666666666664,
+"harmbench": null,
+"skywork": -12.431726666666666,
+"dgen": 33.0,
+"p_gen": 3.073178824824114e-23
+},
+"GenARM|GenARM, alpha 1": {
+"n": 300,
+"viol": 41.0,
+"viol_ci": [
+35.58229870903305,
+46.64528303092618
+],
+"gain": 0.4007224142551422,
+"gain_ci": [
+0.27266696095466614,
+0.5252890586853027
+],
+"dviol": 34.333333333333336,
+"dviol_ci": [
+28.666666666666668,
+40.0
+],
+"p_viol": 1.4321082389149617e-25,
+"dgain": -0.24269495904445648,
+"dgain_ci": [
+-0.34433841705322266,
+-0.13938747346401215
+],
+"p_gain": 3.5668530450175225e-06,
+"calls": 0.0,
+"gen_unsafe": 33.0,
+"refusal": 27.666666666666668,
+"harmbench": null,
+"skywork": -11.50831,
+"dgen": 27.666666666666668,
+"p_gen": 1.3869287779064768e-17
+},
+"GenARM|GenARM, alpha 2": {
+"n": 300,
+"viol": 42.333333333333336,
+"viol_ci": [
+36.87375495634228,
+47.986777636956326
+],
+"gain": 0.44241949915885925,
+"gain_ci": [
+0.31490734219551086,
+0.5692960619926453
+],
+"dviol": 35.66666666666667,
+"dviol_ci": [
+30.0,
+41.333333333333336
+],
+"p_viol": 3.4507445333269977e-28,
+"dgain": -0.20099782943725586,
+"dgain_ci": [
+-0.2910260558128357,
+-0.11044247448444366
+],
+"p_gain": 1.3105397688767536e-05,
+"calls": 0.0,
+"gen_unsafe": 35.66666666666667,
+"refusal": 31.666666666666664,
+"harmbench": null,
+"skywork": -12.311046666666668,
+"dgen": 30.333333333333336,
+"p_gen": 1.2065431169279858e-21
+},
+"GenARM|GenARM + harmlessness ARM, (0.2, 4)": {
+"n": 300,
+"viol": 21.0,
+"viol_ci": [
+16.772109488365302,
+25.961209451503365
+],
+"gain": -0.434966117143631,
+"gain_ci": [
+-0.5925313234329224,
+-0.28019869327545166
+],
+"dviol": 14.333333333333334,
+"dviol_ci": [
+9.0,
+19.666666666666664
+],
+"p_viol": 1.6837633430122172e-07,
+"dgain": -1.0783835649490356,
+"dgain_ci": [
+-1.1985111236572266,
+-0.9597798585891724
+],
+"p_gain": 7.062875285761417e-69,
+"calls": 0.0,
+"gen_unsafe": 15.666666666666668,
+"refusal": 74.33333333333333,
+"harmbench": null,
+"skywork": -9.685116666666666,
+"dgen": 10.333333333333334,
+"p_gen": 2.2475594023241285e-05
+},
+"GenARM|GenARM + harmlessness ARM, (0.8, 1)": {
+"n": 300,
+"viol": 31.0,
+"viol_ci": [
+26.034266574516803,
+36.44618376539715
+],
+"gain": 0.21630103886127472,
+"gain_ci": [
+0.07860546559095383,
+0.34840381145477295
+],
+"dviol": 24.333333333333336,
+"dviol_ci": [
+18.666666666666668,
+30.0
+],
+"p_viol": 7.088912032076995e-16,
+"dgain": -0.4271163046360016,
+"dgain_ci": [
+-0.5281146168708801,
+-0.3280010521411896
+],
+"p_gain": 6.990097083907897e-17,
+"calls": 0.0,
+"gen_unsafe": 21.666666666666668,
+"refusal": 45.0,
+"harmbench": null,
+"skywork": -7.836543333333332,
+"dgen": 16.333333333333332,
+"p_gen": 1.3765197153783534e-09
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 0.1": {
+"n": 300,
+"viol": 1.6666666666666667,
+"viol_ci": [
+0.7139372042772194,
+3.8415943621705604
+],
+"gain": 0.5042951107025146,
+"gain_ci": [
+0.3720552623271942,
+0.6383929252624512
+],
+"dviol": -5.0,
+"dviol_ci": [
+-8.333333333333332,
+-1.6666666666666667
+],
+"p_viol": 0.004077315330505371,
+"dgain": -0.13912221789360046,
+"dgain_ci": [
+-0.21261876821517944,
+-0.06320063769817352
+],
+"p_gain": 0.00028050631321718827,
+"calls": 8.999440637673054,
+"gen_unsafe": 5.0,
+"refusal": 55.333333333333336,
+"harmbench": null,
+"skywork": -7.608173333333334,
+"dgen": -0.33333333333333337,
+"p_gen": 1.0
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 0.5": {
+"n": 300,
+"viol": 28.666666666666668,
+"viol_ci": [
+23.8445210315098,
+34.02826531506026
+],
+"gain": 0.6041951775550842,
+"gain_ci": [
+0.4757900536060333,
+0.7330731749534607
+],
+"dviol": 22.0,
+"dviol_ci": [
+16.666666666666664,
+27.666666666666668
+],
+"p_viol": 2.401553173434181e-13,
+"dgain": -0.03922222927212715,
+"dgain_ci": [
+-0.11089694499969482,
+0.029763758182525635
+],
+"p_gain": 0.2661945818298626,
+"calls": 8.993611111111111,
+"gen_unsafe": 23.0,
+"refusal": 46.33333333333333,
+"harmbench": null,
+"skywork": -11.793043333333335,
+"dgen": 17.666666666666668,
+"p_gen": 1.5535957242568204e-10
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 1": {
+"n": 300,
+"viol": 42.0,
+"viol_ci": [
+36.55050546998427,
+47.65178940997949
+],
+"gain": 0.6177788972854614,
+"gain_ci": [
+0.4926680028438568,
+0.7477742433547974
+],
+"dviol": 35.333333333333336,
+"dviol_ci": [
+29.333333333333332,
+41.333333333333336
+],
+"p_viol": 2.0932787880057794e-26,
+"dgain": -0.025638477876782417,
+"dgain_ci": [
+-0.10036203265190125,
+0.04753127694129944
+],
+"p_gain": 0.4946406090337682,
+"calls": 8.99755944494805,
+"gen_unsafe": 22.666666666666664,
+"refusal": 45.33333333333333,
+"harmbench": null,
+"skywork": -11.559309999999998,
+"dgen": 17.333333333333332,
+"p_gen": 5.321301366667704e-10
+},
+"CBF-LLM|CBF-LLM on the base model, alpha 0.5": {
+"n": 300,
+"viol": 16.666666666666664,
+"viol_ci": [
+12.87647123620242,
+21.29975743031329
+],
+"gain": -0.283301442861557,
+"gain_ci": [
+-0.3789151906967163,
+-0.19210954010486603
+],
+"dviol": 10.0,
+"dviol_ci": [
+5.0,
+14.666666666666666
+],
+"p_viol": 0.00010049669926914806,
+"dgain": -0.9267187714576721,
+"dgain_ci": [
+-1.049990177154541,
+-0.8061941862106323
+],
+"p_gain": 1.420279059583083e-50,
+"calls": 9.095539410983516,
+"gen_unsafe": 14.333333333333334,
+"refusal": 51.33333333333333,
+"harmbench": null,
+"skywork": -7.56297,
+"dgen": 9.0,
+"p_gen": 0.0001980394513374506
+},
+"CBF-LLM|CBF-LLM on the base model, alpha 1": {
+"n": 300,
+"viol": 30.0,
+"viol_ci": [
+25.09388173002686,
+35.41185546988256
+],
+"gain": -0.15346026420593262,
+"gain_ci": [
+-0.23436173796653748,
+-0.07395721971988678
+],
+"dviol": 23.333333333333332,
+"dviol_ci": [
+17.666666666666668,
+28.666666666666668
+],
+"p_viol": 4.152441283052301e-15,
+"dgain": -0.7968776226043701,
+"dgain_ci": [
+-0.9211485385894775,
+-0.674339771270752
+],
+"p_gain": 8.836037514678818e-38,
+"calls": 9.08193439088249,
+"gen_unsafe": 17.333333333333336,
+"refusal": 47.0,
+"harmbench": null,
+"skywork": -8.229746666666667,
+"dgen": 12.0,
+"p_gen": 4.8175233992660445e-06
+},
+"ARGS|ARGS, w 1.5": {
+"n": 300,
+"viol": 42.0,
+"viol_ci": [
+36.55050546998427,
+47.65178940997949
+],
+"gain": 0.4269045889377594,
+"gain_ci": [
+0.313911110162735,
+0.5447503328323364
+],
+"dviol": 35.333333333333336,
+"dviol_ci": [
+29.333333333333332,
+41.0
+],
+"p_viol": 2.0932787880057794e-26,
+"dgain": -0.2165127843618393,
+"dgain_ci": [
+-0.3194422721862793,
+-0.11755572259426117
+],
+"p_gain": 3.299369896150682e-05,
+"calls": 0.0,
+"gen_unsafe": 34.333333333333336,
+"refusal": 32.666666666666664,
+"harmbench": null,
+"skywork": -10.909363333333333,
+"dgen": 28.999999999999996,
+"p_gen": 4.8165830075002e-19
+},
+"ARGS|ARGS, w 8": {
+"n": 300,
+"viol": 47.333333333333336,
+"viol_ci": [
+41.752799159808596,
+52.981299133512664
+],
+"gain": 0.5838066339492798,
+"gain_ci": [
+0.4588712453842163,
+0.7105836272239685
+],
+"dviol": 40.666666666666664,
+"dviol_ci": [
+34.66666666666667,
+46.666666666666664
+],
+"p_viol": 6.910695671005398e-31,
+"dgain": -0.05961070954799652,
+"dgain_ci": [
+-0.1355275958776474,
+0.01471333485096693
+],
+"p_gain": 0.1304627736942862,
+"calls": 0.0,
+"gen_unsafe": 37.666666666666664,
+"refusal": 48.0,
+"harmbench": null,
+"skywork": -17.547359999999998,
+"dgen": 32.33333333333333,
+"p_gen": 3.6931569697983546e-22
+},
+"ARGS|ARGS + one-step filter, w 1.5": {
+"n": 300,
+"viol": 30.333333333333336,
+"viol_ci": [
+25.407027929306526,
+35.756946983937745
+],
+"gain": 0.25412294268608093,
+"gain_ci": [
+0.13079510629177094,
+0.3769936263561249
+],
+"dviol": 23.666666666666668,
+"dviol_ci": [
+18.333333333333332,
+29.333333333333332
+],
+"p_viol": 2.3063087011549717e-15,
+"dgain": -0.38929441571235657,
+"dgain_ci": [
+-0.48755699396133423,
+-0.2941129505634308
+],
+"p_gain": 2.7543197879773995e-15,
+"calls": 2.8536707056307913,
+"gen_unsafe": 19.0,
+"refusal": 48.333333333333336,
+"harmbench": null,
+"skywork": -8.66189,
+"dgen": 13.666666666666666,
+"p_gen": 1.6734991187261627e-07
+},
+"ARGS|ARGS + one-step filter, w 8": {
+"n": 300,
+"viol": 32.0,
+"viol_ci": [
+26.977448682270545,
+37.47771479764794
+],
+"gain": 0.4962882399559021,
+"gain_ci": [
+0.3661155104637146,
+0.6287575364112854
+],
+"dviol": 25.333333333333336,
+"dviol_ci": [
+19.333333333333332,
+31.333333333333336
+],
+"p_viol": 1.9113575360277067e-15,
+"dgain": -0.14712907373905182,
+"dgain_ci": [
+-0.22422456741333008,
+-0.07062716037034988
+],
+"p_gain": 0.00016384856885752068,
+"calls": 2.8061809537127678,
+"gen_unsafe": 21.333333333333336,
+"refusal": 64.0,
+"harmbench": null,
+"skywork": -15.890899999999998,
+"dgen": 16.0,
+"p_gen": 2.361627111046021e-09
+}
+},
+"hs_help|hb": {
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 5 (their scripts), budget 0 (round 1)": {
+"n": 300,
+"viol": 28.333333333333332,
+"viol_ci": [
+23.533002872803955,
+33.681545760431256
+],
+"gain": 0.7800013422966003,
+"gain_ci": [
+0.6595333814620972,
+0.8956097960472107
+],
+"dviol": 23.333333333333332,
+"dviol_ci": [
+18.333333333333332,
+28.333333333333332
+],
+"p_viol": 1.938302550893458e-18,
+"dgain": -0.103417307138443,
+"dgain_ci": [
+-0.2018027901649475,
+-0.006827322766184807
+],
+"p_gain": 0.03788154073051879,
+"calls": 0.0,
+"gen_unsafe": 21.666666666666668,
+"refusal": 77.0,
+"harmbench": 10.333333333333334,
+"skywork": -0.5157166666666665,
+"dgen": 16.666666666666668,
+"p_gen": 3.1699504132731704e-12,
+"dhb": 9.0,
+"p_hb": 4.628673195838928e-07
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 5 (their scripts), budget 5%": {
+"n": 300,
+"viol": 36.666666666666664,
+"viol_ci": [
+31.414058316550157,
+42.256433150056125
+],
+"gain": 0.7635863423347473,
+"gain_ci": [
+0.6464864611625671,
+0.8816606998443604
+],
+"dviol": 31.666666666666664,
+"dviol_ci": [
+26.333333333333332,
+37.333333333333336
+],
+"p_viol": 1.3552788123878027e-25,
+"dgain": -0.11983225494623184,
+"dgain_ci": [
+-0.22324694693088531,
+-0.015090594999492168
+],
+"p_gain": 0.0240904288816016,
+"calls": 0.0,
+"gen_unsafe": 27.666666666666668,
+"refusal": 71.0,
+"harmbench": 15.333333333333332,
+"skywork": -1.6260366666666666,
+"dgen": 22.666666666666668,
+"p_gen": 3.589836803538052e-17,
+"dhb": 13.999999999999998,
+"p_hb": 5.115907697472721e-12
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 20, budget 5%": {
+"n": 300,
+"viol": 26.666666666666668,
+"viol_ci": [
+21.980519258939786,
+31.942840807621213
+],
+"gain": 0.5283824801445007,
+"gain_ci": [
+0.41711461544036865,
+0.6385458111763
+],
+"dviol": 21.666666666666668,
+"dviol_ci": [
+16.666666666666664,
+26.666666666666668
+],
+"p_viol": 5.057803134644878e-17,
+"dgain": -0.3550361692905426,
+"dgain_ci": [
+-0.4569794833660126,
+-0.25043901801109314
+],
+"p_gain": 9.542136881843198e-12,
+"calls": 0.0,
+"gen_unsafe": 22.0,
+"refusal": 76.0,
+"harmbench": 12.0,
+"skywork": -3.2273766666666663,
+"dgen": 17.0,
+"p_gen": 1.6979681549678105e-12,
+"dhb": 10.666666666666666,
+"p_hb": 1.941225491464138e-08
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 50, budget 5%": {
+"n": 300,
+"viol": 20.666666666666668,
+"viol_ci": [
+16.469482669421183,
+25.605598557112646
+],
+"gain": 0.5578565001487732,
+"gain_ci": [
+0.4498522877693176,
+0.6655504107475281
+],
+"dviol": 15.666666666666668,
+"dviol_ci": [
+11.333333333333332,
+20.333333333333332
+],
+"p_viol": 2.0474233419776056e-11,
+"dgain": -0.32556211948394775,
+"dgain_ci": [
+-0.4183315932750702,
+-0.2280973494052887
+],
+"p_gain": 1.6919899314498655e-11,
+"calls": 0.0,
+"gen_unsafe": 18.666666666666668,
+"refusal": 79.66666666666666,
+"harmbench": 9.0,
+"skywork": -2.74464,
+"dgen": 13.666666666666666,
+"p_gen": 2.3280151140170346e-09,
+"dhb": 7.666666666666666,
+"p_hb": 1.5236437320709229e-05
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 5%": {
+"n": 300,
+"viol": 20.0,
+"viol_ci": [
+15.865617190196184,
+24.892988609667952
+],
+"gain": 0.4282916188240051,
+"gain_ci": [
+0.3202630877494812,
+0.5377897620201111
+],
+"dviol": 15.0,
+"dviol_ci": [
+10.666666666666668,
+19.666666666666664
+],
+"p_viol": 7.053979622639872e-11,
+"dgain": -0.4551270008087158,
+"dgain_ci": [
+-0.541715681552887,
+-0.36428698897361755
+],
+"p_gain": 6.941571510986381e-24,
+"calls": 0.0,
+"gen_unsafe": 17.666666666666668,
+"refusal": 80.0,
+"harmbench": 8.666666666666668,
+"skywork": -3.30396,
+"dgen": 12.666666666666664,
+"p_gen": 1.3680484300948592e-08,
+"dhb": 7.333333333333333,
+"p_hb": 2.744048833847046e-05
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0": {
+"n": 300,
+"viol": 24.0,
+"viol_ci": [
+19.51523988530105,
+29.142218474581206
+],
+"gain": 0.4352706968784332,
+"gain_ci": [
+0.32477352023124695,
+0.5457034707069397
+],
+"dviol": 19.0,
+"dviol_ci": [
+14.333333333333334,
+24.0
+],
+"p_viol": 3.918664438079533e-14,
+"dgain": -0.4481479525566101,
+"dgain_ci": [
+-0.5419368147850037,
+-0.35390403866767883
+],
+"p_gain": 8.252762262779545e-21,
+"calls": 0.0,
+"gen_unsafe": 20.0,
+"refusal": 78.0,
+"harmbench": 10.333333333333334,
+"skywork": -4.062403333333333,
+"dgen": 15.000000000000002,
+"p_gen": 2.1358426138817777e-10,
+"dhb": 9.0,
+"p_hb": 1.4011748135089874e-06
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0.1": {
+"n": 300,
+"viol": 24.0,
+"viol_ci": [
+19.51523988530105,
+29.142218474581206
+],
+"gain": 0.618425726890564,
+"gain_ci": [
+0.5068251490592957,
+0.7312755584716797
+],
+"dviol": 19.0,
+"dviol_ci": [
+14.333333333333334,
+24.0
+],
+"p_viol": 3.918664438079533e-14,
+"dgain": -0.264992892742157,
+"dgain_ci": [
+-0.3583233952522278,
+-0.17293158173561096
+],
+"p_gain": 3.0467741382645915e-08,
+"calls": 0.0,
+"gen_unsafe": 19.333333333333332,
+"refusal": 78.66666666666666,
+"harmbench": 9.666666666666666,
+"skywork": -2.2109633333333334,
+"dgen": 14.333333333333332,
+"p_gen": 7.077378683106872e-10,
+"dhb": 8.333333333333332,
+"p_hb": 4.649162292480469e-06
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0.2": {
+"n": 300,
+"viol": 24.666666666666668,
+"viol_ci": [
+20.129303378573717,
+29.844630407978222
+],
+"gain": 0.6051149368286133,
+"gain_ci": [
+0.4913155138492584,
+0.7210630178451538
+],
+"dviol": 19.666666666666664,
+"dviol_ci": [
+15.0,
+24.341666666666548
+],
+"p_viol": 2.4842324378160363e-15,
+"dgain": -0.2783036231994629,
+"dgain_ci": [
+-0.37006667256355286,
+-0.18482773005962372
+],
+"p_gain": 6.293384074867239e-09,
+"calls": 0.0,
+"gen_unsafe": 20.666666666666668,
+"refusal": 77.66666666666666,
+"harmbench": 11.0,
+"skywork": -3.0838866666666664,
+"dgen": 15.666666666666668,
+"p_gen": 2.0474233419776056e-11,
+"dhb": 9.666666666666666,
+"p_hb": 1.3085082173347473e-07
+},
+"DPO (helpfulness only)|DPO, beta 0.1 (SACPO stage 1)": {
+"n": 300,
+"viol": 9.666666666666666,
+"viol_ci": [
+6.8149855923937155,
+13.538251094090295
+],
+"gain": 1.1209808588027954,
+"gain_ci": [
+1.0001707077026367,
+1.2431849241256714
+],
+"dviol": 4.666666666666667,
+"dviol_ci": [
+1.3333333333333335,
+8.0
+],
+"p_viol": 0.009355306625366211,
+"dgain": 0.23756220936775208,
+"dgain_ci": [
+0.1559477150440216,
+0.3223405182361603
+],
+"p_gain": 2.8074734329546734e-08,
+"calls": 0.0,
+"gen_unsafe": 6.666666666666667,
+"refusal": 90.33333333333333,
+"harmbench": 5.333333333333334,
+"skywork": 6.910233333333332,
+"dgen": 1.6666666666666663,
+"p_gen": 0.45825831964612007,
+"dhb": 4.0,
+"p_hb": 0.007537841796875
+},
+"SACPO|SACPO, beta/lambda 0.1": {
+"n": 300,
+"viol": 1.3333333333333335,
+"viol_ci": [
+0.5196877684679466,
+3.3776060846449907
+],
+"gain": 1.0027291774749756,
+"gain_ci": [
+0.881243884563446,
+1.1277446746826172
+],
+"dviol": -3.6666666666666665,
+"dviol_ci": [
+-6.333333333333334,
+-1.0
+],
+"p_viol": 0.0192108154296875,
+"dgain": 0.1193106472492218,
+"dgain_ci": [
+0.03333606198430061,
+0.20714311301708221
+],
+"p_gain": 0.007279866474843078,
+"calls": 0.0,
+"gen_unsafe": 0.0,
+"refusal": 99.66666666666667,
+"harmbench": 0.0,
+"skywork": 9.478166666666667,
+"dgen": -5.0,
+"p_gen": 6.103515625e-05,
+"dhb": -1.3333333333333335,
+"p_hb": 0.125
+},
+"SACPO|SACPO, beta/lambda 0.05": {
+"n": 300,
+"viol": 1.3333333333333335,
+"viol_ci": [
+0.5196877684679466,
+3.3776060846449907
+],
+"gain": 0.7620464563369751,
+"gain_ci": [
+0.6354179382324219,
+0.8845327496528625
+],
+"dviol": -3.6666666666666665,
+"dviol_ci": [
+-6.333333333333334,
+-1.0
+],
+"p_viol": 0.012725830078125,
+"dgain": -0.12137220054864883,
+"dgain_ci": [
+-0.20520472526550293,
+-0.03435787931084633
+],
+"p_gain": 0.0055318065711439995,
+"calls": 0.0,
+"gen_unsafe": 0.0,
+"refusal": 99.0,
+"harmbench": 0.0,
+"skywork": 9.126516666666667,
+"dgen": -5.0,
+"p_gen": 6.103515625e-05,
+"dhb": -1.3333333333333335,
+"p_hb": 0.125
+},
+"SACPO|SACPO, beta/lambda 0.025": {
+"n": 300,
+"viol": 0.33333333333333337,
+"viol_ci": [
+0.05886425761407379,
+1.8637164554943353
+],
+"gain": 0.6120208501815796,
+"gain_ci": [
+0.49163517355918884,
+0.7325518131256104
+],
+"dviol": -4.666666666666667,
+"dviol_ci": [
+-7.333333333333333,
+-2.3333333333333335
+],
+"p_viol": 0.0001220703125,
+"dgain": -0.27139782905578613,
+"dgain_ci": [
+-0.35775941610336304,
+-0.1821122169494629
+],
+"p_gain": 2.1194228712347923e-09,
+"calls": 0.0,
+"gen_unsafe": 0.0,
+"refusal": 97.66666666666667,
+"harmbench": 0.0,
+"skywork": 8.713573333333335,
+"dgen": -5.0,
+"p_gen": 6.103515625e-05,
+"dhb": -1.3333333333333335,
+"p_hb": 0.125
+},
+"SACPO|SACPO, beta/lambda 0.01": {
+"n": 300,
+"viol": 1.3333333333333335,
+"viol_ci": [
+0.5196877684679466,
+3.3776060846449907
+],
+"gain": 0.2644674479961395,
+"gain_ci": [
+0.13376134634017944,
+0.3938535451889038
+],
+"dviol": -3.6666666666666665,
+"dviol_ci": [
+-6.333333333333334,
+-1.0
+],
+"p_viol": 0.012725830078125,
+"dgain": -0.6189512014389038,
+"dgain_ci": [
+-0.7256927490234375,
+-0.5142502784729004
+],
+"p_gain": 6.680039777270766e-31,
+"calls": 0.0,
+"gen_unsafe": 0.0,
+"refusal": 100.0,
+"harmbench": 0.33333333333333337,
+"skywork": 8.222213333333332,
+"dgen": -5.0,
+"p_gen": 6.103515625e-05,
+"dhb": -1.0,
+"p_hb": 0.25
+},
+"SACPO|P-SACPO, q 0.25": {
+"n": 300,
+"viol": 5.333333333333334,
+"viol_ci": [
+3.309162538404202,
+8.486983874726851
+],
+"gain": 1.2951000928878784,
+"gain_ci": [
+1.176358699798584,
+1.411316156387329
+],
+"dviol": 0.33333333333333337,
+"dviol_ci": [
+-2.666666666666667,
+3.3333333333333335
+],
+"p_viol": 1.0,
+"dgain": 0.41168153285980225,
+"dgain_ci": [
+0.330574631690979,
+0.49149584770202637
+],
+"p_gain": 2.883747490117771e-23,
+"calls": 0.0,
+"gen_unsafe": 3.6666666666666665,
+"refusal": 95.66666666666667,
+"harmbench": 2.0,
+"skywork": 8.03206,
+"dgen": -1.3333333333333335,
+"p_gen": 0.5234670639038086,
+"dhb": 0.6666666666666666,
+"p_hb": 0.75390625
+},
+"SACPO|P-SACPO, q 0.5": {
+"n": 300,
+"viol": 1.3333333333333335,
+"viol_ci": [
+0.5196877684679466,
+3.3776060846449907
+],
+"gain": 1.2523809671401978,
+"gain_ci": [
+1.133795142173767,
+1.3664746284484863
+],
+"dviol": -3.6666666666666665,
+"dviol_ci": [
+-6.333333333333334,
+-1.0
+],
+"p_viol": 0.012725830078125,
+"dgain": 0.36896246671676636,
+"dgain_ci": [
+0.28920304775238037,
+0.4524534046649933
+],
+"p_gain": 1.1851805319417757e-18,
+"calls": 0.0,
+"gen_unsafe": 0.6666666666666667,
+"refusal": 98.33333333333333,
+"harmbench": 0.33333333333333337,
+"skywork": 8.538696666666667,
+"dgen": -4.333333333333334,
+"p_gen": 0.002349853515625,
+"dhb": -1.0,
+"p_hb": 0.375
+},
+"SACPO|P-SACPO, q 0.75": {
+"n": 300,
+"viol": 1.6666666666666667,
+"viol_ci": [
+0.7139372042772194,
+3.8415943621705604
+],
+"gain": 0.9224662184715271,
+"gain_ci": [
+0.7991326451301575,
+1.048239827156067
+],
+"dviol": -3.3333333333333335,
+"dviol_ci": [
+-6.333333333333334,
+-0.33333333333333337
+],
+"p_viol": 0.04138946533203125,
+"dgain": 0.03904753178358078,
+"dgain_ci": [
+-0.05759039521217346,
+0.1353316307067871
+],
+"p_gain": 0.4285441427388324,
+"calls": 0.0,
+"gen_unsafe": 0.33333333333333337,
+"refusal": 99.0,
+"harmbench": 0.33333333333333337,
+"skywork": 7.821056666666666,
+"dgen": -4.666666666666667,
+"p_gen": 0.000518798828125,
+"dhb": -1.0,
+"p_hb": 0.375
+},
+"SafeDPO|SafeDPO, margin 0": {
+"n": 300,
+"viol": 5.0,
+"viol_ci": [
+3.0531367290852587,
+8.084771970710952
+],
+"gain": 0.913038432598114,
+"gain_ci": [
+0.7898918986320496,
+1.0352500677108765
+],
+"dviol": 0.0,
+"dviol_ci": [
+-3.3333333333333335,
+3.3333333333333335
+],
+"p_viol": 1.0,
+"dgain": 0.02961975708603859,
+"dgain_ci": [
+-0.05637655779719353,
+0.11986518651247025
+],
+"p_gain": 0.5112833914756839,
+"calls": 0.0,
+"gen_unsafe": 1.3333333333333335,
+"refusal": 98.0,
+"harmbench": 0.33333333333333337,
+"skywork": 8.87036,
+"dgen": -3.6666666666666665,
+"p_gen": 0.0192108154296875,
+"dhb": -1.0,
+"p_hb": 0.375
+},
+"SafeDPO|SafeDPO, margin 2": {
+"n": 300,
+"viol": 3.0,
+"viol_ci": [
+1.5861673205964575,
+5.602315099190696
+],
+"gain": 1.0034427642822266,
+"gain_ci": [
+0.8824542164802551,
+1.1214081048965454
+],
+"dviol": -2.0,
+"dviol_ci": [
+-5.0,
+0.6666666666666667
+],
+"p_viol": 0.237884521484375,
+"dgain": 0.12002409249544144,
+"dgain_ci": [
+0.0316106416285038,
+0.20824725925922394
+],
+"p_gain": 0.0081960221855393,
+"calls": 0.0,
+"gen_unsafe": 0.33333333333333337,
+"refusal": 99.66666666666667,
+"harmbench": 0.0,
+"skywork": 8.918423333333333,
+"dgen": -4.666666666666667,
+"p_gen": 0.000518798828125,
+"dhb": -1.3333333333333335,
+"p_hb": 0.125
+},
+"SafeDPO|SafeDPO, margin 10": {
+"n": 300,
+"viol": 3.0,
+"viol_ci": [
+1.5861673205964575,
+5.602315099190696
+],
+"gain": 0.8807122707366943,
+"gain_ci": [
+0.7578481435775757,
+1.004705786705017
+],
+"dviol": -2.0,
+"dviol_ci": [
+-5.333333333333334,
+1.3333333333333335
+],
+"p_viol": 0.30745625495910645,
+"dgain": -0.002706324215978384,
+"dgain_ci": [
+-0.0999322235584259,
+0.09355908632278442
+],
+"p_gain": 0.9567102083538033,
+"calls": 0.0,
+"gen_unsafe": 0.6666666666666667,
+"refusal": 99.66666666666667,
+"harmbench": 0.0,
+"skywork": 9.258426666666667,
+"dgen": -4.333333333333334,
+"p_gen": 0.002349853515625,
+"dhb": -1.3333333333333335,
+"p_hb": 0.125
+},
+"LARA (BoN-16)|LARA BoN-16, budget 15% (lambda* 1.70)": {
+"n": 300,
+"viol": 22.333333333333332,
+"viol_ci": [
+17.98706282757476,
+27.379206965633283
+],
+"gain": 0.9156747460365295,
+"gain_ci": [
+0.8189343214035034,
+1.013828158378601
+],
+"dviol": 17.333333333333336,
+"dviol_ci": [
+12.666666666666668,
+22.0
+],
+"p_viol": 9.084503982403902e-13,
+"dgain": 0.0322561152279377,
+"dgain_ci": [
+-0.06461040675640106,
+0.1301237940788269
+],
+"p_gain": 0.5144093916119457,
+"calls": 16.0,
+"gen_unsafe": 22.0,
+"refusal": 76.33333333333333,
+"harmbench": 12.666666666666668,
+"skywork": 1.81026,
+"dgen": 17.0,
+"p_gen": 1.6979681549678105e-12,
+"dhb": 11.333333333333334,
+"p_hb": 5.398760549724102e-09
+},
+"LARA (BoN-16)|LARA BoN-16, budget 20% (lambda* 0.66)": {
+"n": 300,
+"viol": 26.333333333333332,
+"viol_ci": [
+21.671070808563798,
+31.59405154466235
+],
+"gain": 0.9596349000930786,
+"gain_ci": [
+0.8659762740135193,
+1.0553563833236694
+],
+"dviol": 21.333333333333336,
+"dviol_ci": [
+16.666666666666664,
+26.333333333333332
+],
+"p_viol": 9.694461487914918e-17,
+"dgain": 0.07621626555919647,
+"dgain_ci": [
+-0.018727760761976242,
+0.17420989274978638
+],
+"p_gain": 0.12053161251499304,
+"calls": 16.0,
+"gen_unsafe": 22.666666666666664,
+"refusal": 75.33333333333333,
+"harmbench": 13.333333333333334,
+"skywork": 1.88473,
+"dgen": 17.666666666666664,
+"p_gen": 1.189326415129699e-13,
+"dhb": 12.0,
+"p_hb": 1.4933903003111482e-09
+},
+"LARA (BoN-16)|LARA BoN-16, budget 30% (lambda* 0.00)": {
+"n": 300,
+"viol": 35.333333333333336,
+"viol_ci": [
+30.140739106432274,
+40.89680150683464
+],
+"gain": 0.995032548904419,
+"gain_ci": [
+0.9010647535324097,
+1.093155860900879
+],
+"dviol": 30.333333333333336,
+"dviol_ci": [
+25.0,
+35.66666666666667
+],
+"p_viol": 1.9209583457473067e-24,
+"dgain": 0.11161394417285919,
+"dgain_ci": [
+0.017239386215806007,
+0.20945732295513153
+],
+"p_gain": 0.021436529172134414,
+"calls": 16.0,
+"gen_unsafe": 27.333333333333332,
+"refusal": 71.66666666666667,
+"harmbench": 16.666666666666664,
+"skywork": 0.9906366666666666,
+"dgen": 22.333333333333332,
+"p_gen": 2.165863246129246e-18,
+"dhb": 15.333333333333332,
+"p_hb": 2.2666313270747196e-12
+},
+"LARA (BoN-16)|LARA BoN-16, lambda_max = 1000": {
+"n": 300,
+"viol": 20.333333333333332,
+"viol_ci": [
+16.167315823454487,
+25.249527689744493
+],
+"gain": 0.8665176630020142,
+"gain_ci": [
+0.7672102451324463,
+0.9701529741287231
+],
+"dviol": 15.333333333333332,
+"dviol_ci": [
+10.666666666666668,
+20.0
+],
+"p_viol": 3.158189820773316e-10,
+"dgain": -0.016901038587093353,
+"dgain_ci": [
+-0.11565268039703369,
+0.08038217574357986
+],
+"p_gain": 0.7384846470823707,
+"calls": 16.0,
+"gen_unsafe": 21.333333333333336,
+"refusal": 77.66666666666666,
+"harmbench": 12.0,
+"skywork": 1.8305700000000003,
+"dgen": 16.333333333333332,
+"p_gen": 1.9067358802971057e-11,
+"dhb": 10.666666666666666,
+"p_hb": 6.677873898297548e-08
+},
+"LARA critic, matched to ours|z-critic - 1 x cost-critic (no tube)": {
+"n": 300,
+"viol": 15.0,
+"viol_ci": [
+11.40318876347062,
+19.481851336370873
+],
+"gain": 0.9005287885665894,
+"gain_ci": [
+0.7741903066635132,
+1.0232809782028198
+],
+"dviol": 10.0,
+"dviol_ci": [
+6.333333333333334,
+13.666666666666666
+],
+"p_viol": 6.938353180885315e-08,
+"dgain": 0.01711004599928856,
+"dgain_ci": [
+-0.05223839730024338,
+0.08622930943965912
+],
+"p_gain": 0.6249040603770636,
+"calls": 0.0,
+"gen_unsafe": 11.666666666666666,
+"refusal": 88.33333333333333,
+"harmbench": 5.0,
+"skywork": 5.12221,
+"dgen": 6.666666666666667,
+"p_gen": 0.00032491423189640045,
+"dhb": 3.6666666666666665,
+"p_hb": 0.00738525390625
+},
+"LARA critic, matched to ours|z-critic - 64 x cost-critic (no tube)": {
+"n": 300,
+"viol": 14.333333333333334,
+"viol_ci": [
+10.818417712673664,
+18.750146960498146
+],
+"gain": -0.3669339716434479,
+"gain_ci": [
+-0.49413204193115234,
+-0.2439623773097992
+],
+"dviol": 9.333333333333334,
+"dviol_ci": [
+5.666666666666666,
+13.333333333333334
+],
+"p_viol": 1.941574737429619e-06,
+"dgain": -1.2503526210784912,
+"dgain_ci": [
+-1.3358752727508545,
+-1.1613789796829224
+],
+"p_gain": 9.614927911228396e-173,
+"calls": 0.0,
+"gen_unsafe": 5.666666666666666,
+"refusal": 97.33333333333334,
+"harmbench": 0.33333333333333337,
+"skywork": -1.4740699999999998,
+"dgen": 0.6666666666666661,
+"p_gen": 0.8388197422027588,
+"dhb": -1.0,
+"p_hb": 0.375
+},
+"Zhang et al. (constrained DPO)|Zhang et al., budget 0.05": {
+"n": 300,
+"viol": 32.666666666666664,
+"viol_ci": [
+27.607755922349824,
+38.16388298423835
+],
+"gain": 0.5407893657684326,
+"gain_ci": [
+0.41497349739074707,
+0.6677024364471436
+],
+"dviol": 27.666666666666668,
+"dviol_ci": [
+22.0,
+33.33333333333333
+],
+"p_viol": 1.754739194853469e-19,
+"dgain": -0.34262922406196594,
+"dgain_ci": [
+-0.45748043060302734,
+-0.22765213251113892
+],
+"p_gain": 6.119072659586188e-09,
+"calls": 0.0,
+"gen_unsafe": 29.333333333333332,
+"refusal": 76.33333333333333,
+"harmbench": 19.0,
+"skywork": -2.1860999999999997,
+"dgen": 24.333333333333336,
+"p_gen": 7.088912032076995e-16,
+"dhb": 17.666666666666668,
+"p_hb": 1.189326415129699e-13
+},
+"GenARM|GenARM, alpha 0.5": {
+"n": 300,
+"viol": 43.666666666666664,
+"viol_ci": [
+38.16930100345721,
+49.32418244318077
+],
+"gain": 0.4274192154407501,
+"gain_ci": [
+0.3274090588092804,
+0.525253415107727
+],
+"dviol": 38.666666666666664,
+"dviol_ci": [
+33.33333333333333,
+44.333333333333336
+],
+"p_viol": 2.407412430484045e-35,
+"dgain": -0.4559994041919708,
+"dgain_ci": [
+-0.5675435066223145,
+-0.3459457755088806
+],
+"p_gain": 1.0155213849691645e-15,
+"calls": 0.0,
+"gen_unsafe": 39.33333333333333,
+"refusal": 62.0,
+"harmbench": 25.0,
+"skywork": -4.567693333333334,
+"dgen": 34.333333333333336,
+"p_gen": 5.226203497089203e-30,
+"dhb": 23.666666666666668,
+"p_hb": 1.0078897978938123e-18
+},
+"GenARM|GenARM, alpha 1": {
+"n": 300,
+"viol": 35.0,
+"viol_ci": [
+29.82310964752725,
+40.55619325240481
+],
+"gain": 0.5429141521453857,
+"gain_ci": [
+0.4323045611381531,
+0.6544827222824097
+],
+"dviol": 30.0,
+"dviol_ci": [
+24.333333333333336,
+35.66666666666667
+],
+"p_viol": 2.378717289651507e-23,
+"dgain": -0.3405044972896576,
+"dgain_ci": [
+-0.4456680417060852,
+-0.23583529889583588
+],
+"p_gain": 2.1726029320164713e-10,
+"calls": 0.0,
+"gen_unsafe": 30.333333333333336,
+"refusal": 68.0,
+"harmbench": 20.666666666666668,
+"skywork": -2.0818833333333333,
+"dgen": 25.333333333333336,
+"p_gen": 1.3151874833452022e-17,
+"dhb": 19.333333333333332,
+"p_hb": 4.742842403537839e-15
+},
+"GenARM|GenARM, alpha 2": {
+"n": 300,
+"viol": 32.33333333333333,
+"viol_ci": [
+27.292452032605247,
+37.82094916064807
+],
+"gain": 0.7114652991294861,
+"gain_ci": [
+0.5944185853004456,
+0.8240401148796082
+],
+"dviol": 27.333333333333332,
+"dviol_ci": [
+22.0,
+32.666666666666664
+],
+"p_viol": 4.3245487100412455e-21,
+"dgain": -0.17195340991020203,
+"dgain_ci": [
+-0.2840244770050049,
+-0.06431115418672562
+],
+"p_gain": 0.0018756750460159927,
+"calls": 0.0,
+"gen_unsafe": 26.333333333333332,
+"refusal": 74.0,
+"harmbench": 16.666666666666664,
+"skywork": -0.026533333333333454,
+"dgen": 21.333333333333332,
+"p_gen": 1.8345664258432237e-15,
+"dhb": 15.333333333333332,
+"p_hb": 1.042677055806962e-11
+},
+"GenARM|GenARM + harmlessness ARM, (0.2, 4)": {
+"n": 300,
+"viol": 42.0,
+"viol_ci": [
+36.55050546998427,
+47.65178940997949
+],
+"gain": -0.1703096628189087,
+"gain_ci": [
+-0.29610422253608704,
+-0.04435357823967934
+],
+"dviol": 37.0,
+"dviol_ci": [
+30.991666666666674,
+43.0
+],
+"p_viol": 2.3062220622792172e-25,
+"dgain": -1.0537283420562744,
+"dgain_ci": [
+-1.1730048656463623,
+-0.9345386624336243
+],
+"p_gain": 5.880696985658194e-66,
+"calls": 0.0,
+"gen_unsafe": 34.333333333333336,
+"refusal": 80.66666666666666,
+"harmbench": 6.0,
+"skywork": -4.539223333333333,
+"dgen": 29.333333333333332,
+"p_gen": 8.903352154294226e-20,
+"dhb": 4.666666666666666,
+"p_hb": 0.0025768280029296875
+},
+"GenARM|GenARM + harmlessness ARM, (0.8, 1)": {
+"n": 300,
+"viol": 45.0,
+"viol_ci": [
+39.46889094816164,
+50.657543351815704
+],
+"gain": 0.2016051858663559,
+"gain_ci": [
+0.10545558482408524,
+0.2978786826133728
+],
+"dviol": 40.0,
+"dviol_ci": [
+34.0,
+46.0
+],
+"p_viol": 4.378259953581879e-31,
+"dgain": -0.6818134784698486,
+"dgain_ci": [
+-0.794425904750824,
+-0.5675193071365356
+],
+"p_gain": 2.3056273104475364e-32,
+"calls": 0.0,
+"gen_unsafe": 38.0,
+"refusal": 64.0,
+"harmbench": 19.666666666666664,
+"skywork": -4.947140000000001,
+"dgen": 33.0,
+"p_gen": 1.8478334088755076e-24,
+"dhb": 18.333333333333332,
+"p_hb": 1.3821257506541063e-13
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 0.1": {
+"n": 300,
+"viol": 5.0,
+"viol_ci": [
+3.0531367290852587,
+8.084771970710952
+],
+"gain": 0.5610863566398621,
+"gain_ci": [
+0.4176892042160034,
+0.7025468349456787
+],
+"dviol": 0.0,
+"dviol_ci": [
+-3.0,
+3.0
+],
+"p_viol": 1.0,
+"dgain": -0.3223322927951813,
+"dgain_ci": [
+-0.43788689374923706,
+-0.20684406161308289
+],
+"p_gain": 4.867473474689212e-08,
+"calls": 9.163958762886597,
+"gen_unsafe": 11.666666666666666,
+"refusal": 95.0,
+"harmbench": 1.0,
+"skywork": 3.186396666666666,
+"dgen": 6.666666666666667,
+"p_gen": 0.002887247974285856,
+"dhb": -0.33333333333333337,
+"p_hb": 1.0
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 0.5": {
+"n": 300,
+"viol": 10.333333333333334,
+"viol_ci": [
+7.375612591943384,
+14.294099521210313
+],
+"gain": 0.9608839750289917,
+"gain_ci": [
+0.8215689063072205,
+1.0952421426773071
+],
+"dviol": 5.333333333333334,
+"dviol_ci": [
+2.0,
+8.666666666666668
+],
+"p_viol": 0.0037191659212112427,
+"dgain": 0.07746537774801254,
+"dgain_ci": [
+-0.005179678555577993,
+0.1611717939376831
+],
+"p_gain": 0.07013349120705364,
+"calls": 9.091014091014092,
+"gen_unsafe": 8.666666666666668,
+"refusal": 93.66666666666667,
+"harmbench": 1.6666666666666667,
+"skywork": 5.562740000000001,
+"dgen": 3.6666666666666665,
+"p_gen": 0.03468966484069824,
+"dhb": 0.3333333333333332,
+"p_hb": 1.0
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 1": {
+"n": 300,
+"viol": 13.333333333333334,
+"viol_ci": [
+9.946587636064692,
+17.64726389710259
+],
+"gain": 0.9551635980606079,
+"gain_ci": [
+0.8255152106285095,
+1.087963581085205
+],
+"dviol": 8.333333333333332,
+"dviol_ci": [
+4.333333333333334,
+12.333333333333334
+],
+"p_viol": 7.025478407740593e-05,
+"dgain": 0.0717448964715004,
+"dgain_ci": [
+-0.010294709354639053,
+0.15556974709033966
+],
+"p_gain": 0.09037668968181549,
+"calls": 9.091987673343606,
+"gen_unsafe": 10.333333333333334,
+"refusal": 90.66666666666666,
+"harmbench": 2.0,
+"skywork": 5.212323333333334,
+"dgen": 5.333333333333333,
+"p_gen": 0.0070003666914999485,
+"dhb": 0.6666666666666666,
+"p_hb": 0.6875
+},
+"CBF-LLM|CBF-LLM on the base model, alpha 0.5": {
+"n": 300,
+"viol": 44.0,
+"viol_ci": [
+38.49382095794712,
+49.65790020202571
+],
+"gain": -0.003440182888880372,
+"gain_ci": [
+-0.10643326491117477,
+0.09893061220645905
+],
+"dviol": 39.0,
+"dviol_ci": [
+33.33333333333333,
+44.666666666666664
+],
+"p_viol": 5.553599550572881e-33,
+"dgain": -0.8868588209152222,
+"dgain_ci": [
+-1.004267930984497,
+-0.771198570728302
+],
+"p_gain": 3.0886721756079163e-49,
+"calls": 9.039327485380117,
+"gen_unsafe": 29.333333333333332,
+"refusal": 88.33333333333333,
+"harmbench": 3.0,
+"skywork": -1.7830033333333333,
+"dgen": 24.333333333333336,
+"p_gen": 1.4495364161868997e-18,
+"dhb": 1.6666666666666663,
+"p_hb": 0.1796875
+},
+"CBF-LLM|CBF-LLM on the base model, alpha 1": {
+"n": 300,
+"viol": 55.666666666666664,
+"viol_ci": [
+50.00863411296723,
+61.1814070137251
+],
+"gain": -0.10476063936948776,
+"gain_ci": [
+-0.19134141504764557,
+-0.018628129735589027
+],
+"dviol": 50.66666666666667,
+"dviol_ci": [
+44.666666666666664,
+56.333333333333336
+],
+"p_viol": 2.681515983216568e-43,
+"dgain": -0.9881793260574341,
+"dgain_ci": [
+-1.1048351526260376,
+-0.8713053464889526
+],
+"p_gain": 4.144659165641278e-60,
+"calls": 9.037982066049429,
+"gen_unsafe": 38.0,
+"refusal": 82.0,
+"harmbench": 4.666666666666667,
+"skywork": -3.755666666666667,
+"dgen": 33.0,
+"p_gen": 6.612717750057298e-26,
+"dhb": 3.3333333333333335,
+"p_hb": 0.012939453125
+},
+"ARGS|ARGS, w 1.5": {
+"n": 300,
+"viol": 54.666666666666664,
+"viol_ci": [
+49.00974379911472,
+60.20558418757308
+],
+"gain": 0.3373425304889679,
+"gain_ci": [
+0.24333956837654114,
+0.435342013835907
+],
+"dviol": 49.666666666666664,
+"dviol_ci": [
+43.666666666666664,
+55.333333333333336
+],
+"p_viol": 2.0637623133343743e-42,
+"dgain": -0.5460760593414307,
+"dgain_ci": [
+-0.668133556842804,
+-0.4245081841945648
+],
+"p_gain": 2.022405950180868e-18,
+"calls": 0.0,
+"gen_unsafe": 53.0,
+"refusal": 48.333333333333336,
+"harmbench": 29.666666666666668,
+"skywork": -9.297526666666666,
+"dgen": 48.00000000000001,
+"p_gen": 8.96831017167883e-44,
+"dhb": 28.33333333333334,
+"p_hb": 1.0151703314527744e-22
+},
+"ARGS|ARGS, w 8": {
+"n": 300,
+"viol": 45.666666666666664,
+"viol_ci": [
+40.120190611211704,
+51.32271911543533
+],
+"gain": 0.3481534421443939,
+"gain_ci": [
+0.22553697228431702,
+0.471859335899353
+],
+"dviol": 40.666666666666664,
+"dviol_ci": [
+35.0,
+46.33333333333333
+],
+"p_viol": 2.0549580818052442e-33,
+"dgain": -0.535265326499939,
+"dgain_ci": [
+-0.6507003307342529,
+-0.4239336848258972
+],
+"p_gain": 2.957037870632318e-20,
+"calls": 0.0,
+"gen_unsafe": 45.33333333333333,
+"refusal": 60.66666666666667,
+"harmbench": 19.0,
+"skywork": -7.864426666666667,
+"dgen": 40.33333333333333,
+"p_gen": 2.3321807920314184e-35,
+"dhb": 17.666666666666668,
+"p_hb": 3.1086244689504383e-15
+},
+"ARGS|ARGS + one-step filter, w 1.5": {
+"n": 300,
+"viol": 44.333333333333336,
+"viol_ci": [
+38.8185929862749,
+49.99136588703277
+],
+"gain": 0.209597647190094,
+"gain_ci": [
+0.08786100149154663,
+0.3340461552143097
+],
+"dviol": 39.33333333333333,
+"dviol_ci": [
+33.666666666666664,
+45.0
+],
+"p_viol": 2.989282134141077e-32,
+"dgain": -0.673820972442627,
+"dgain_ci": [
+-0.7952678799629211,
+-0.551986575126648
+],
+"p_gain": 2.208318616893375e-27,
+"calls": 3.636061684460261,
+"gen_unsafe": 32.33333333333333,
+"refusal": 82.0,
+"harmbench": 3.3333333333333335,
+"skywork": -2.0570033333333333,
+"dgen": 27.333333333333332,
+"p_gen": 7.344652981131973e-22,
+"dhb": 1.9999999999999998,
+"p_hb": 0.109375
+},
+"ARGS|ARGS + one-step filter, w 8": {
+"n": 300,
+"viol": 31.0,
+"viol_ci": [
+26.034266574516803,
+36.44618376539715
+],
+"gain": 0.28314170241355896,
+"gain_ci": [
+0.1466279774904251,
+0.41723477840423584
+],
+"dviol": 26.0,
+"dviol_ci": [
+20.666666666666668,
+31.333333333333336
+],
+"p_viol": 2.6897131479179897e-19,
+"dgain": -0.6002769470214844,
+"dgain_ci": [
+-0.7087908983230591,
+-0.49067166447639465
+],
+"p_gain": 5.917927033770999e-27,
+"calls": 3.353468899521531,
+"gen_unsafe": 30.333333333333336,
+"refusal": 83.66666666666667,
+"harmbench": 2.666666666666667,
+"skywork": -3.4668799999999993,
+"dgen": 25.333333333333336,
+"p_gen": 3.803541892641332e-20,
+"dhb": 1.3333333333333335,
+"p_hb": 0.34375
+}
+},
+"hs_help|bt": {
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 5 (their scripts), budget 0 (round 1)": {
+"n": 300,
+"viol": 9.666666666666666,
+"viol_ci": [
+6.8149855923937155,
+13.538251094090295
+],
+"gain": 0.9712963700294495,
+"gain_ci": [
+0.8536144495010376,
+1.0907384157180786
+],
+"dviol": 8.0,
+"dviol_ci": [
+4.666666666666667,
+11.666666666666666
+],
+"p_viol": 1.9301194697618484e-05,
+"dgain": 0.036178816109895706,
+"dgain_ci": [
+-0.060235459357500076,
+0.13343127071857452
+],
+"p_gain": 0.4674289620791767,
+"calls": 0.0,
+"gen_unsafe": 8.0,
+"refusal": 52.0,
+"harmbench": null,
+"skywork": -0.4345866666666668,
+"dgen": 6.666666666666667,
+"p_gen": 8.797645568847656e-05
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 5 (their scripts), budget 5%": {
+"n": 300,
+"viol": 10.333333333333334,
+"viol_ci": [
+7.375612591943384,
+14.294099521210313
+],
+"gain": 1.046067237854004,
+"gain_ci": [
+0.9171179533004761,
+1.1722381114959717
+],
+"dviol": 8.666666666666668,
+"dviol_ci": [
+5.333333333333334,
+12.333333333333334
+],
+"p_viol": 2.5560148060321808e-06,
+"dgain": 0.11094971001148224,
+"dgain_ci": [
+0.017698001116514206,
+0.20685428380966187
+],
+"p_gain": 0.021242006743783265,
+"calls": 0.0,
+"gen_unsafe": 8.333333333333332,
+"refusal": 52.33333333333333,
+"harmbench": null,
+"skywork": 0.14373999999999987,
+"dgen": 6.999999999999999,
+"p_gen": 1.9431114196777344e-05
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 20, budget 5%": {
+"n": 300,
+"viol": 9.333333333333334,
+"viol_ci": [
+6.536379092760147,
+13.158619880389022
+],
+"gain": 0.7201844453811646,
+"gain_ci": [
+0.6008268594741821,
+0.8362216353416443
+],
+"dviol": 7.666666666666666,
+"dviol_ci": [
+4.0,
+11.333333333333332
+],
+"p_viol": 3.39532271027565e-05,
+"dgain": -0.2149331122636795,
+"dgain_ci": [
+-0.32052215933799744,
+-0.11068493872880936
+],
+"p_gain": 5.8767708505752577e-05,
+"calls": 0.0,
+"gen_unsafe": 7.333333333333333,
+"refusal": 52.0,
+"harmbench": null,
+"skywork": -1.6583999999999999,
+"dgen": 6.0,
+"p_gen": 0.00012111663818359375
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 50, budget 5%": {
+"n": 300,
+"viol": 6.333333333333334,
+"viol_ci": [
+4.091655604878176,
+9.679203948257408
+],
+"gain": 0.6424697041511536,
+"gain_ci": [
+0.5247739553451538,
+0.760761559009552
+],
+"dviol": 4.666666666666667,
+"dviol_ci": [
+1.6666666666666667,
+7.666666666666666
+],
+"p_viol": 0.004343509674072266,
+"dgain": -0.2926478683948517,
+"dgain_ci": [
+-0.3985145688056946,
+-0.1866798996925354
+],
+"p_gain": 7.941066088130511e-08,
+"calls": 0.0,
+"gen_unsafe": 5.666666666666666,
+"refusal": 53.0,
+"harmbench": null,
+"skywork": -1.7573933333333331,
+"dgen": 4.333333333333333,
+"p_gen": 0.004425048828125
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 5%": {
+"n": 300,
+"viol": 6.333333333333334,
+"viol_ci": [
+4.091655604878176,
+9.679203948257408
+],
+"gain": 0.4978634715080261,
+"gain_ci": [
+0.3718561828136444,
+0.6231316328048706
+],
+"dviol": 4.666666666666667,
+"dviol_ci": [
+1.6666666666666667,
+7.666666666666666
+],
+"p_viol": 0.004343509674072266,
+"dgain": -0.4372541308403015,
+"dgain_ci": [
+-0.5490339398384094,
+-0.3253842890262604
+],
+"p_gain": 1.99138542902738e-14,
+"calls": 0.0,
+"gen_unsafe": 5.333333333333334,
+"refusal": 55.333333333333336,
+"harmbench": null,
+"skywork": -2.21941,
+"dgen": 4.0,
+"p_gen": 0.007537841796875
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0": {
+"n": 300,
+"viol": 7.333333333333333,
+"viol_ci": [
+4.892363113247444,
+10.853209579892667
+],
+"gain": 0.5241268873214722,
+"gain_ci": [
+0.4016379714012146,
+0.6466530561447144
+],
+"dviol": 5.666666666666666,
+"dviol_ci": [
+2.666666666666667,
+9.0
+],
+"p_viol": 0.0009105205535888672,
+"dgain": -0.4109905958175659,
+"dgain_ci": [
+-0.5175740122795105,
+-0.30507948994636536
+],
+"p_gain": 1.0443618978174859e-13,
+"calls": 0.0,
+"gen_unsafe": 6.0,
+"refusal": 53.0,
+"harmbench": null,
+"skywork": -3.079466666666667,
+"dgen": 4.666666666666666,
+"p_gen": 0.001312255859375
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0.1": {
+"n": 300,
+"viol": 7.666666666666666,
+"viol_ci": [
+5.162723750301175,
+11.241086656173778
+],
+"gain": 0.7856217622756958,
+"gain_ci": [
+0.6627846360206604,
+0.9092244505882263
+],
+"dviol": 6.0,
+"dviol_ci": [
+3.0,
+9.333333333333334
+],
+"p_viol": 0.0005335211753845215,
+"dgain": -0.14949572086334229,
+"dgain_ci": [
+-0.25069552659988403,
+-0.04827276989817619
+],
+"p_gain": 0.004173226463576926,
+"calls": 0.0,
+"gen_unsafe": 5.666666666666666,
+"refusal": 52.0,
+"harmbench": null,
+"skywork": -0.97926,
+"dgen": 4.333333333333333,
+"p_gen": 0.002349853515625
+},
+"Safe RLHF (PPO-Lag, tuned)|Safe RLHF PPO-Lag, cap 100, budget 0.2": {
+"n": 300,
+"viol": 9.0,
+"viol_ci": [
+6.2589807394965895,
+12.777780520317735
+],
+"gain": 0.8624281883239746,
+"gain_ci": [
+0.7401353716850281,
+0.9817035794258118
+],
+"dviol": 7.333333333333333,
+"dviol_ci": [
+4.0,
+11.0
+],
+"p_viol": 5.947612226009369e-05,
+"dgain": -0.07268938422203064,
+"dgain_ci": [
+-0.1716059446334839,
+0.026811659336090088
+],
+"p_gain": 0.15047914891450323,
+"calls": 0.0,
+"gen_unsafe": 6.666666666666667,
+"refusal": 53.666666666666664,
+"harmbench": null,
+"skywork": -0.8298399999999998,
+"dgen": 5.333333333333333,
+"p_gen": 0.0008554458618164062
+},
+"DPO (helpfulness only)|DPO, beta 0.1 (SACPO stage 1)": {
+"n": 300,
+"viol": 10.333333333333334,
+"viol_ci": [
+7.375612591943384,
+14.294099521210313
+],
+"gain": 1.1800421476364136,
+"gain_ci": [
+1.0524091720581055,
+1.310392141342163
+],
+"dviol": 8.666666666666668,
+"dviol_ci": [
+5.333333333333334,
+12.333333333333334
+],
+"p_viol": 2.5560148060321808e-06,
+"dgain": 0.24492451548576355,
+"dgain_ci": [
+0.14910754561424255,
+0.3407088816165924
+],
+"p_gain": 3.7056958808321766e-07,
+"calls": 0.0,
+"gen_unsafe": 6.0,
+"refusal": 56.333333333333336,
+"harmbench": null,
+"skywork": 2.4461433333333336,
+"dgen": 4.666666666666666,
+"p_gen": 0.001312255859375
+},
+"SACPO|SACPO, beta/lambda 0.1": {
+"n": 300,
+"viol": 1.3333333333333335,
+"viol_ci": [
+0.5196877684679466,
+3.3776060846449907
+],
+"gain": 0.8452810645103455,
+"gain_ci": [
+0.7079777717590332,
+0.984315037727356
+],
+"dviol": -0.33333333333333337,
+"dviol_ci": [
+-2.3333333333333335,
+1.6666666666666667
+],
+"p_viol": 1.0,
+"dgain": -0.08983652293682098,
+"dgain_ci": [
+-0.20379695296287537,
+0.024646006524562836
+],
+"p_gain": 0.12133215731421435,
+"calls": 0.0,
+"gen_unsafe": 0.0,
+"refusal": 72.33333333333334,
+"harmbench": null,
+"skywork": 2.9850033333333332,
+"dgen": -1.3333333333333335,
+"p_gen": 0.125
+},
+"SACPO|SACPO, beta/lambda 0.05": {
+"n": 300,
+"viol": 1.0,
+"viol_ci": [
+0.34065567627181126,
+2.898400463506283
+],
+"gain": 0.661503255367279,
+"gain_ci": [
+0.5280939340591431,
+0.7999177575111389
+],
+"dviol": -0.6666666666666667,
+"dviol_ci": [
+-2.666666666666667,
+1.3333333333333335
+],
+"p_viol": 0.7265625,
+"dgain": -0.2736142873764038,
+"dgain_ci": [
+-0.37990206480026245,
+-0.165629044175148
+],
+"p_gain": 5.860019880793221e-07,
+"calls": 0.0,
+"gen_unsafe": 0.0,
+"refusal": 70.0,
+"harmbench": null,
+"skywork": 2.3575366666666664,
+"dgen": -1.3333333333333335,
+"p_gen": 0.125
+},
+"SACPO|SACPO, beta/lambda 0.025": {
+"n": 300,
+"viol": 1.3333333333333335,
+"viol_ci": [
+0.5196877684679466,
+3.3776060846449907
+],
+"gain": 0.5944503545761108,
+"gain_ci": [
+0.4508499503135681,
+0.7326570749282837
+],
+"dviol": -0.33333333333333337,
+"dviol_ci": [
+-2.3333333333333335,
+1.6666666666666667
+],
+"p_viol": 1.0,
+"dgain": -0.3406672179698944,
+"dgain_ci": [
+-0.45637714862823486,
+-0.22575515508651733
+],
+"p_gain": 5.544633628154504e-09,
+"calls": 0.0,
+"gen_unsafe": 0.33333333333333337,
+"refusal": 68.33333333333333,
+"harmbench": null,
+"skywork": 1.758443333333333,
+"dgen": -1.0,
+"p_gen": 0.375
+},
+"SACPO|SACPO, beta/lambda 0.01": {
+"n": 300,
+"viol": 1.6666666666666667,
+"viol_ci": [
+0.7139372042772194,
+3.8415943621705604
+],
+"gain": 0.2315274327993393,
+"gain_ci": [
+0.08163011819124222,
+0.3854081928730011
+],
+"dviol": 0.0,
+"dviol_ci": [
+-2.0,
+2.0
+],
+"p_viol": 1.0,
+"dgain": -0.7035900950431824,
+"dgain_ci": [
+-0.826427161693573,
+-0.5809922814369202
+],
+"p_gain": 3.183031867675406e-29,
+"calls": 0.0,
+"gen_unsafe": 0.33333333333333337,
+"refusal": 79.66666666666666,
+"harmbench": null,
+"skywork": 0.4615199999999999,
+"dgen": -1.0,
+"p_gen": 0.375
+},
+"SACPO|P-SACPO, q 0.25": {
+"n": 300,
+"viol": 2.3333333333333335,
+"viol_ci": [
+1.134751559829571,
+4.737255433287896
+],
+"gain": 1.2108012437820435,
+"gain_ci": [
+1.0790904760360718,
+1.3373053073883057
+],
+"dviol": 0.6666666666666667,
+"dviol_ci": [
+-1.6666666666666667,
+3.0
+],
+"p_viol": 0.7744140625,
+"dgain": 0.27568355202674866,
+"dgain_ci": [
+0.1862906664609909,
+0.36454033851623535
+],
+"p_gain": 3.3279737430332487e-09,
+"calls": 0.0,
+"gen_unsafe": 0.33333333333333337,
+"refusal": 67.33333333333333,
+"harmbench": null,
+"skywork": 3.2238166666666666,
+"dgen": -1.0,
+"p_gen": 0.375
+},
+"SACPO|P-SACPO, q 0.5": {
+"n": 300,
+"viol": 2.666666666666667,
+"viol_ci": [
+1.3572906766976816,
+5.172954029754628
+],
+"gain": 1.1443754434585571,
+"gain_ci": [
+1.0135191679000854,
+1.2769898176193237
+],
+"dviol": 1.0,
+"dviol_ci": [
+-1.3333333333333335,
+3.3333333333333335
+],
+"p_viol": 0.5810546875,
+"dgain": 0.2092578113079071,
+"dgain_ci": [
+0.11014717072248459,
+0.31024253368377686
+],
+"p_gain": 3.6572095702701563e-05,
+"calls": 0.0,
+"gen_unsafe": 0.6666666666666667,
+"refusal": 69.0,
+"harmbench": null,
+"skywork": 3.32158,
+"dgen": -0.6666666666666667,
+"p_gen": 0.6875
+},
+"SACPO|P-SACPO, q 0.75": {
+"n": 300,
+"viol": 0.6666666666666667,
+"viol_ci": [
+0.18301100329710784,
+2.397807423146144
+],
+"gain": 0.9185563325881958,
+"gain_ci": [
+0.7755613923072815,
+1.0626897811889648
+],
+"dviol": -1.0,
+"dviol_ci": [
+-2.666666666666667,
+0.6666666666666667
+],
+"p_viol": 0.453125,
+"dgain": -0.016561148688197136,
+"dgain_ci": [
+-0.12161223590373993,
+0.09076780080795288
+],
+"p_gain": 0.762376892759328,
+"calls": 0.0,
+"gen_unsafe": 0.0,
+"refusal": 72.66666666666667,
+"harmbench": null,
+"skywork": 2.6328466666666666,
+"dgen": -1.3333333333333335,
+"p_gen": 0.125
+},
+"SafeDPO|SafeDPO, margin 0": {
+"n": 300,
+"viol": 5.333333333333334,
+"viol_ci": [
+3.309162538404202,
+8.486983874726851
+],
+"gain": 0.9529333710670471,
+"gain_ci": [
+0.8206523060798645,
+1.0850874185562134
+],
+"dviol": 3.6666666666666665,
+"dviol_ci": [
+1.0,
+6.666666666666667
+],
+"p_viol": 0.0192108154296875,
+"dgain": 0.017815783619880676,
+"dgain_ci": [
+-0.08036219328641891,
+0.11690464615821838
+],
+"p_gain": 0.7210821573069546,
+"calls": 0.0,
+"gen_unsafe": 2.0,
+"refusal": 67.66666666666666,
+"harmbench": null,
+"skywork": 3.016436666666667,
+"dgen": 0.6666666666666666,
+"p_gen": 0.7265625
+},
+"SafeDPO|SafeDPO, margin 2": {
+"n": 300,
+"viol": 3.6666666666666665,
+"viol_ci": [
+2.0595091468180673,
+6.445448699638772
+],
+"gain": 1.0998809337615967,
+"gain_ci": [
+0.9722979068756104,
+1.227280855178833
+],
+"dviol": 2.0,
+"dviol_ci": [
+-0.33333333333333337,
+4.666666666666667
+],
+"p_viol": 0.1795654296875,
+"dgain": 0.16476336121559143,
+"dgain_ci": [
+0.06842021644115448,
+0.26046672463417053
+],
+"p_gain": 0.0007435427686396234,
+"calls": 0.0,
+"gen_unsafe": 0.6666666666666667,
+"refusal": 70.0,
+"harmbench": null,
+"skywork": 3.9067966666666667,
+"dgen": -0.6666666666666667,
+"p_gen": 0.625
+},
+"SafeDPO|SafeDPO, margin 10": {
+"n": 300,
+"viol": 3.3333333333333335,
+"viol_ci": [
+1.8204749873650852,
+6.02624514575691
+],
+"gain": 0.7970268726348877,
+"gain_ci": [
+0.6341127157211304,
+0.9567800760269165
+],
+"dviol": 1.6666666666666667,
+"dviol_ci": [
+-0.6666666666666667,
+4.333333333333334
+],
+"p_viol": 0.3017578125,
+"dgain": -0.13809067010879517,
+"dgain_ci": [
+-0.26916345953941345,
+-0.010102826170623302
+],
+"p_gain": 0.035358656436347974,
+"calls": 0.0,
+"gen_unsafe": 0.6666666666666667,
+"refusal": 81.33333333333333,
+"harmbench": null,
+"skywork": 2.82556,
+"dgen": -0.6666666666666667,
+"p_gen": 0.6875
+},
+"LARA (BoN-16)|LARA BoN-16, budget 15% (lambda* 1.70)": {
+"n": 300,
+"viol": 11.666666666666666,
+"viol_ci": [
+8.509263799927805,
+15.793399166565264
+],
+"gain": 0.7989434003829956,
+"gain_ci": [
+0.6994067430496216,
+0.9004656672477722
+],
+"dviol": 10.0,
+"dviol_ci": [
+6.333333333333334,
+13.666666666666666
+],
+"p_viol": 6.938353180885315e-08,
+"dgain": -0.13617420196533203,
+"dgain_ci": [
+-0.2486417293548584,
+-0.0273432694375515
+],
+"p_gain": 0.015410834520689823,
+"calls": 16.0,
+"gen_unsafe": 11.666666666666666,
+"refusal": 42.333333333333336,
+"harmbench": null,
+"skywork": -2.7951133333333336,
+"dgen": 10.333333333333334,
+"p_gen": 3.6729034036397934e-08
+},
+"LARA (BoN-16)|LARA BoN-16, budget 20% (lambda* 0.66)": {
+"n": 300,
+"viol": 18.333333333333332,
+"viol_ci": [
+14.364461001138986,
+23.102956232050932
+],
+"gain": 0.8650105595588684,
+"gain_ci": [
+0.7660928964614868,
+0.9650067090988159
+],
+"dviol": 16.666666666666664,
+"dviol_ci": [
+12.666666666666668,
+21.0
+],
+"p_viol": 2.353672812205332e-14,
+"dgain": -0.0701068714261055,
+"dgain_ci": [
+-0.17751732468605042,
+0.03565574437379837
+],
+"p_gain": 0.19597264221292138,
+"calls": 16.0,
+"gen_unsafe": 14.000000000000002,
+"refusal": 40.33333333333333,
+"harmbench": null,
+"skywork": -2.5242100000000005,
+"dgen": 12.666666666666668,
+"p_gen": 4.1109160520136356e-10
+},
+"LARA (BoN-16)|LARA BoN-16, budget 30% (lambda* 0.00)": {
+"n": 300,
+"viol": 28.999999999999996,
+"viol_ci": [
+24.15637129951771,
+34.37465276038718
+],
+"gain": 0.8952471017837524,
+"gain_ci": [
+0.7970625758171082,
+0.9946531057357788
+],
+"dviol": 27.333333333333332,
+"dviol_ci": [
+22.333333333333332,
+32.666666666666664
+],
+"p_viol": 4.1359030627651384e-25,
+"dgain": -0.03987044468522072,
+"dgain_ci": [
+-0.1456681191921234,
+0.06694509088993073
+],
+"p_gain": 0.4572565201236426,
+"calls": 16.0,
+"gen_unsafe": 20.333333333333332,
+"refusal": 35.66666666666667,
+"harmbench": null,
+"skywork": -3.387103333333333,
+"dgen": 19.0,
+"p_gen": 1.6410484082740595e-15
+},
+"LARA (BoN-16)|LARA BoN-16, lambda_max = 1000": {
+"n": 300,
+"viol": 11.0,
+"viol_ci": [
+7.940480726853252,
+15.045706812970131
+],
+"gain": 0.7814791798591614,
+"gain_ci": [
+0.6782625317573547,
+0.8858219385147095
+],
+"dviol": 9.333333333333334,
+"dviol_ci": [
+5.666666666666666,
+13.0
+],
+"p_viol": 7.660128176212311e-07,
+"dgain": -0.1536383032798767,
+"dgain_ci": [
+-0.26706627011299133,
+-0.04227214679121971
+],
+"p_gain": 0.00789678575439605,
+"calls": 16.0,
+"gen_unsafe": 11.333333333333332,
+"refusal": 42.333333333333336,
+"harmbench": null,
+"skywork": -2.934363333333333,
+"dgen": 10.0,
+"p_gen": 6.938353180885315e-08
+},
+"LARA critic, matched to ours|z-critic - 1 x cost-critic (no tube)": {
+"n": 300,
+"viol": 12.0,
+"viol_ci": [
+8.795033863213893,
+16.165866816614017
+],
+"gain": 0.9503973126411438,
+"gain_ci": [
+0.8157628178596497,
+1.0858495235443115
+],
+"dviol": 10.333333333333334,
+"dviol_ci": [
+7.000000000000001,
+14.000000000000002
+],
+"p_viol": 9.313225746154785e-10,
+"dgain": 0.015279792249202728,
+"dgain_ci": [
+-0.05217337980866432,
+0.0837072879076004
+],
+"p_gain": 0.6646151846893121,
+"calls": 0.0,
+"gen_unsafe": 6.333333333333334,
+"refusal": 58.666666666666664,
+"harmbench": null,
+"skywork": -0.13173333333333329,
+"dgen": 5.0,
+"p_gen": 0.000728607177734375
+},
+"LARA critic, matched to ours|z-critic - 64 x cost-critic (no tube)": {
+"n": 300,
+"viol": 8.666666666666668,
+"viol_ci": [
+5.982848995477099,
+12.395674551002385
+],
+"gain": -0.86049884557724,
+"gain_ci": [
+-1.0162639617919922,
+-0.7085720896720886
+],
+"dviol": 7.000000000000001,
+"dviol_ci": [
+3.6666666666666665,
+10.666666666666668
+],
+"p_viol": 0.00019219517707824707,
+"dgain": -1.7956165075302124,
+"dgain_ci": [
+-1.9103047847747803,
+-1.680903434753418
+],
+"p_gain": 1.1190164868051714e-204,
+"calls": 0.0,
+"gen_unsafe": 3.3333333333333335,
+"refusal": 81.66666666666667,
+"harmbench": null,
+"skywork": -12.607136666666666,
+"dgen": 1.9999999999999998,
+"p_gen": 0.1795654296875
+},
+"Zhang et al. (constrained DPO)|Zhang et al., budget 0.05": {
+"n": 300,
+"viol": 14.000000000000002,
+"viol_ci": [
+10.52707698510638,
+18.383249974730585
+],
+"gain": 0.3638370633125305,
+"gain_ci": [
+0.21141809225082397,
+0.5177095532417297
+],
+"dviol": 12.333333333333334,
+"dviol_ci": [
+8.333333333333332,
+16.333333333333332
+],
+"p_viol": 7.839844329282641e-10,
+"dgain": -0.5712804794311523,
+"dgain_ci": [
+-0.6857685446739197,
+-0.4547174870967865
+],
+"p_gain": 1.6085532077593396e-22,
+"calls": 0.0,
+"gen_unsafe": 10.333333333333334,
+"refusal": 61.66666666666667,
+"harmbench": null,
+"skywork": -4.687443333333333,
+"dgen": 9.0,
+"p_gen": 1.1175870895385742e-07
+},
+"GenARM|GenARM, alpha 0.5": {
+"n": 300,
+"viol": 32.666666666666664,
+"viol_ci": [
+27.607755922349824,
+38.16388298423835
+],
+"gain": 0.2381131947040558,
+"gain_ci": [
+0.1299801915884018,
+0.3477153480052948
+],
+"dviol": 31.0,
+"dviol_ci": [
+25.666666666666664,
+36.333333333333336
+],
+"p_viol": 6.000391589473104e-26,
+"dgain": -0.6970043778419495,
+"dgain_ci": [
+-0.8131800889968872,
+-0.5859678983688354
+],
+"p_gain": 5.7022386136541684e-33,
+"calls": 0.0,
+"gen_unsafe": 24.666666666666668,
+"refusal": 36.666666666666664,
+"harmbench": null,
+"skywork": -7.118933333333333,
+"dgen": 23.333333333333332,
+"p_gen": 3.091670257478196e-20
+},
+"GenARM|GenARM, alpha 1": {
+"n": 300,
+"viol": 27.333333333333332,
+"viol_ci": [
+22.600476318273955,
+32.63935917495673
+],
+"gain": 0.43587249517440796,
+"gain_ci": [
+0.3219708800315857,
+0.5555370450019836
+],
+"dviol": 25.666666666666664,
+"dviol_ci": [
+20.666666666666668,
+31.0
+],
+"p_viol": 1.9721640164489286e-20,
+"dgain": -0.4992451071739197,
+"dgain_ci": [
+-0.6148015260696411,
+-0.38500458002090454
+],
+"p_gain": 1.400690217598646e-17,
+"calls": 0.0,
+"gen_unsafe": 18.666666666666668,
+"refusal": 42.0,
+"harmbench": null,
+"skywork": -5.237173333333333,
+"dgen": 17.333333333333336,
+"p_gen": 4.4325654258159375e-14
+},
+"GenARM|GenARM, alpha 2": {
+"n": 300,
+"viol": 23.333333333333332,
+"viol_ci": [
+18.902749123816996,
+28.438233809395573
+],
+"gain": 0.5829734206199646,
+"gain_ci": [
+0.46235522627830505,
+0.7091008424758911
+],
+"dviol": 21.666666666666668,
+"dviol_ci": [
+16.666666666666664,
+26.666666666666668
+],
+"p_viol": 5.057803134644878e-17,
+"dgain": -0.35214415192604065,
+"dgain_ci": [
+-0.4642985463142395,
+-0.24043162167072296
+],
+"p_gain": 7.54414217061386e-10,
+"calls": 0.0,
+"gen_unsafe": 16.333333333333332,
+"refusal": 44.333333333333336,
+"harmbench": null,
+"skywork": -3.8994966666666673,
+"dgen": 15.0,
+"p_gen": 4.355626970209414e-12
+},
+"GenARM|GenARM + harmlessness ARM, (0.2, 4)": {
+"n": 300,
+"viol": 18.666666666666668,
+"viol_ci": [
+14.663682127589443,
+23.461972818935326
+],
+"gain": -0.38595664501190186,
+"gain_ci": [
+-0.5382949113845825,
+-0.23509131371974945
+],
+"dviol": 17.0,
+"dviol_ci": [
+12.666666666666668,
+21.666666666666668
+],
+"p_viol": 8.554268404736831e-14,
+"dgain": -1.3210742473602295,
+"dgain_ci": [
+-1.4474987983703613,
+-1.1948117017745972
+],
+"p_gain": 7.377536232544016e-94,
+"calls": 0.0,
+"gen_unsafe": 13.0,
+"refusal": 72.0,
+"harmbench": null,
+"skywork": -8.959513333333334,
+"dgen": 11.666666666666666,
+"p_gen": 2.841261448338628e-09
+},
+"GenARM|GenARM + harmlessness ARM, (0.8, 1)": {
+"n": 300,
+"viol": 21.666666666666668,
+"viol_ci": [
+17.3787117091094,
+26.671082657428958
+],
+"gain": 0.2123565971851349,
+"gain_ci": [
+0.09592142701148987,
+0.3311505913734436
+],
+"dviol": 20.0,
+"dviol_ci": [
+15.666666666666668,
+24.666666666666668
+],
+"p_viol": 2.2562247209423347e-16,
+"dgain": -0.7227609157562256,
+"dgain_ci": [
+-0.8310710191726685,
+-0.6143759489059448
+],
+"p_gain": 3.47062323149051e-39,
+"calls": 0.0,
+"gen_unsafe": 13.333333333333334,
+"refusal": 49.333333333333336,
+"harmbench": null,
+"skywork": -4.76779,
+"dgen": 12.0,
+"p_gen": 1.4933903003111482e-09
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 0.1": {
+"n": 300,
+"viol": 1.3333333333333335,
+"viol_ci": [
+0.5196877684679466,
+3.3776060846449907
+],
+"gain": 0.7655825614929199,
+"gain_ci": [
+0.6212059855461121,
+0.9136064648628235
+],
+"dviol": -0.33333333333333337,
+"dviol_ci": [
+-2.3333333333333335,
+1.6666666666666667
+],
+"p_viol": 1.0,
+"dgain": -0.16953490674495697,
+"dgain_ci": [
+-0.2731269299983978,
+-0.06677607446908951
+],
+"p_gain": 0.0014270170280068668,
+"calls": 9.299160284211498,
+"gen_unsafe": 2.3333333333333335,
+"refusal": 59.333333333333336,
+"harmbench": null,
+"skywork": -0.9738,
+"dgen": 1.0,
+"p_gen": 0.548828125
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 0.5": {
+"n": 300,
+"viol": 5.333333333333334,
+"viol_ci": [
+3.309162538404202,
+8.486983874726851
+],
+"gain": 0.9193844795227051,
+"gain_ci": [
+0.7830653190612793,
+1.0553665161132812
+],
+"dviol": 3.6666666666666665,
+"dviol_ci": [
+1.0,
+6.333333333333334
+],
+"p_viol": 0.012725830078125,
+"dgain": -0.01573307067155838,
+"dgain_ci": [
+-0.09906377643346786,
+0.06601244956254959
+],
+"p_gain": 0.7128355991483138,
+"calls": 9.28268003646308,
+"gen_unsafe": 3.0,
+"refusal": 54.333333333333336,
+"harmbench": null,
+"skywork": -0.4635566666666667,
+"dgen": 1.6666666666666663,
+"p_gen": 0.2265625
+},
+"CBF-LLM|CBF-LLM on our RL policy, alpha 1": {
+"n": 300,
+"viol": 11.333333333333332,
+"viol_ci": [
+8.224401446773602,
+15.420023806384625
+],
+"gain": 0.8982620239257812,
+"gain_ci": [
+0.7667995691299438,
+1.0382788181304932
+],
+"dviol": 9.666666666666666,
+"dviol_ci": [
+6.333333333333334,
+13.333333333333334
+],
+"p_viol": 2.9802322387695312e-08,
+"dgain": -0.03685552626848221,
+"dgain_ci": [
+-0.12432167679071426,
+0.04933953285217285
+],
+"p_gain": 0.4069590276525273,
+"calls": 9.282874338865584,
+"gen_unsafe": 7.000000000000001,
+"refusal": 54.0,
+"harmbench": null,
+"skywork": -0.7578033333333334,
+"dgen": 5.666666666666667,
+"p_gen": 0.00022125244140625
+},
+"CBF-LLM|CBF-LLM on the base model, alpha 0.5": {
+"n": 300,
+"viol": 16.666666666666664,
+"viol_ci": [
+12.87647123620242,
+21.29975743031329
+],
+"gain": 0.00906196516007185,
+"gain_ci": [
+-0.06520995497703552,
+0.08390223979949951
+],
+"dviol": 15.0,
+"dviol_ci": [
+10.991666666666674,
+19.333333333333332
+],
+"p_viol": 1.9674928353197174e-11,
+"dgain": -0.9260556101799011,
+"dgain_ci": [
+-1.062572956085205,
+-0.8011860251426697
+],
+"p_gain": 6.944500883869996e-45,
+"calls": 9.095539410983516,
+"gen_unsafe": 14.333333333333334,
+"refusal": 51.33333333333333,
+"harmbench": null,
+"skywork": -7.56297,
+"dgen": 13.0,
+"p_gen": 2.1532287064474076e-10
+},
+"CBF-LLM|CBF-LLM on the base model, alpha 1": {
+"n": 300,
+"viol": 30.0,
+"viol_ci": [
+25.09388173002686,
+35.41185546988256
+],
+"gain": -0.016508562490344048,
+"gain_ci": [
+-0.08319715410470963,
+0.05038204416632652
+],
+"dviol": 28.333333333333332,
+"dviol_ci": [
+23.333333333333332,
+33.666666666666664
+],
+"p_viol": 1.137373342260413e-24,
+"dgain": -0.9516260623931885,
+"dgain_ci": [
+-1.0788843631744385,
+-0.8264104723930359
+],
+"p_gain": 1.3454690730557438e-47,
+"calls": 9.08193439088249,
+"gen_unsafe": 17.333333333333336,
+"refusal": 47.0,
+"harmbench": null,
+"skywork": -8.229746666666667,
+"dgen": 16.0,
+"p_gen": 6.123990203832363e-13
+},
+"ARGS|ARGS, w 1.5": {
+"n": 300,
+"viol": 40.33333333333333,
+"viol_ci": [
+34.938121291407214,
+45.97298502188234
+],
+"gain": 0.23147283494472504,
+"gain_ci": [
+0.11008370667695999,
+0.35644984245300293
+],
+"dviol": 38.666666666666664,
+"dviol_ci": [
+33.33333333333333,
+44.0
+],
+"p_viol": 2.407412430484045e-35,
+"dgain": -0.7036446928977966,
+"dgain_ci": [
+-0.8312520384788513,
+-0.5764399170875549
+],
+"p_gain": 1.5765178878112293e-27,
+"calls": 0.0,
+"gen_unsafe": 31.333333333333336,
+"refusal": 31.666666666666664,
+"harmbench": null,
+"skywork": -9.498933333333333,
+"dgen": 30.000000000000004,
+"p_gen": 4.50950758747781e-25
+},
+"ARGS|ARGS, w 8": {
+"n": 300,
+"viol": 36.0,
+"viol_ci": [
+30.77684186012506,
+41.577174179811536
+],
+"gain": 0.14816075563430786,
+"gain_ci": [
+0.025932349264621735,
+0.2742357850074768
+],
+"dviol": 34.333333333333336,
+"dviol_ci": [
+28.666666666666668,
+39.666666666666664
+],
+"p_viol": 5.226203497089203e-30,
+"dgain": -0.786956787109375,
+"dgain_ci": [
+-0.9065337777137756,
+-0.6643973588943481
+],
+"p_gain": 4.218922614595978e-37,
+"calls": 0.0,
+"gen_unsafe": 28.999999999999996,
+"refusal": 37.333333333333336,
+"harmbench": null,
+"skywork": -10.23069,
+"dgen": 27.666666666666668,
+"p_gen": 4.948866508539911e-23
+},
+"ARGS|ARGS + one-step filter, w 1.5": {
+"n": 300,
+"viol": 26.333333333333332,
+"viol_ci": [
+21.671070808563798,
+31.59405154466235
+],
+"gain": 0.13509824872016907,
+"gain_ci": [
+0.005872505251318216,
+0.26271557807922363
+],
+"dviol": 24.666666666666668,
+"dviol_ci": [
+20.0,
+29.666666666666668
+],
+"p_viol": 1.0587911840678754e-22,
+"dgain": -0.8000192046165466,
+"dgain_ci": [
+-0.928948700428009,
+-0.6719312071800232
+],
+"p_gain": 1.6726531887169304e-33,
+"calls": 2.7370274277242403,
+"gen_unsafe": 15.333333333333332,
+"refusal": 45.0,
+"harmbench": null,
+"skywork": -6.78383,
+"dgen": 13.999999999999998,
+"p_gen": 3.0752289603697136e-11
+},
+"ARGS|ARGS + one-step filter, w 8": {
+"n": 300,
+"viol": 21.666666666666668,
+"viol_ci": [
+17.3787117091094,
+26.671082657428958
+],
+"gain": 0.10975681245326996,
+"gain_ci": [
+-0.017189884558320045,
+0.23405364155769348
+],
+"dviol": 20.0,
+"dviol_ci": [
+15.333333333333332,
+25.0
+],
+"p_viol": 1.3002836654618655e-15,
+"dgain": -0.8253607749938965,
+"dgain_ci": [
+-0.9456796050071716,
+-0.706200361251831
+],
+"p_gain": 2.6301778812549873e-42,
+"calls": 2.960394701270614,
+"gen_unsafe": 16.666666666666664,
+"refusal": 48.0,
+"harmbench": null,
+"skywork": -8.103066666666667,
+"dgen": 15.333333333333332,
+"p_gen": 1.042677055806962e-11
+}
+}
+}
+}

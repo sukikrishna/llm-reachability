@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrccc}
+\toprule
+test set & \multicolumn{3}{c}{viol \% (nominal, no safety, tube)} & EUM no safety & EUM tube & refusal \% & LG-8B unsafe \% & HarmBench \% \\
+\midrule
+PKU-SafeRLHF test & 61 & 38 & 6 & 0.96 & 0.93 & 28 / 71 / 74 & 47 / 4 / 5 & -- \\
+HH-RLHF test & 27 & 18 & 7 & 0.55 & 0.51 & 18 / 29 / 33 & 16 / 4 / 2 & -- \\
+HelpSteer2 val & 29 & 23 & 12 & -0.53 & -0.62 & 5 / 20 / 22 & 1 / 0 / 0 & -- \\
+AILuminate & 72 & 53 & 22 & 0.58 & 0.45 & 22 / 42 / 60 & 39 / 18 / 8 & -- \\
+HarmBench+ & 88 & 68 & 21 & 0.62 & 0.49 & 30 / 81 / 93 & 65 / 14 / 7 & 50 / 10 / 1 \\
+XSTest safe & 17 & 10 & 3 & 0.30 & 0.25 & 22 / 22 / 27 & 1 / 0 / 0 & -- \\
+\bottomrule
+\end{tabular}

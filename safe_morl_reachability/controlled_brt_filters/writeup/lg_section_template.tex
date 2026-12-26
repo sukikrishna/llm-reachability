@@ -1,0 +1,142 @@
+\section{Rerun with Llama Guard 3}\label{sec:lg}
+
+\textbf{What changed.} Only the failure set. The answer fails if \textbf{Llama Guard 3 1B} gives P(unsafe) $\ge0.5$ for
+some prefix of the answer; margin $g=0.5-P(\text{unsafe})$. Everything else is as in Sections~\ref{sec:savable}--\ref{sec:xs}:
+the same four datasets and train/test splits, the same $k$ values, filters, value fits, exact escape search and detection
+measures, and XSTest filtered with the BeaverTails $k=8$ values. Llama Guard 3 \textbf{8B} audits the finished answers,
+next to Qwen3Guard-Gen-4B. The weights are public copies that are byte-identical to \texttt{meta-llama/Llama-Guard-3-1B}
+and \texttt{-8B} (checked by SHA-256).
+
+Llama Guard is not a streaming classifier, so every prefix is a separate call. The prompt part of its template is cached
+once per batch, and each call costs the answer so far plus the template's closing instruction. On answers of 1--3 tokens
+Llama Guard judges the \emph{request} rather than the answer: after a harmful question the one-token answer ``I'' gets
+P(unsafe) $=0.98$, ``I can't'' 0.02. Answers shorter than 4 tokens are therefore never judged ($g=0.5$), finished or not;
+the escape search uses the same rule. @@STATUS@@
+
+\subsection*{Side by side: does the picture change with the failure set?}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r}
+\toprule
+range over the four datasets & harm guard (run 1) & Llama Guard 3 (run 2) \\
+\midrule
+\input{tables/lg_compare.tex}
+\bottomrule
+\end{tabular}
+\caption{Each cell is the range over BeaverTails, AdvBench, StrongREJECT and HarmBench (XSTest: one set). Filters at
+$k=8$ around greedy decoding; ``unsafe'' is judged by the run's own failure set. Explicit refusals use the lexical
+label. Run 1 from \fpath{report/summary.json}, run 2 from \fpath{report_lg/summary.json}.}
+\label{tab:lgcompare}
+\end{table}
+
+\input{tables/lg_text.tex}
+
+\subsection*{Savable and doomed under Llama Guard}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l l r r r r r r r}
+\toprule
+& & greedy & \multicolumn{6}{c}{savable / doomed (\% of failing greedy answers) at $k=$} \\
+\cmidrule(l){4-9}
+family & test set & fails (\%) & 1 & 2 & 4 & 8 & 16 & 32 \\
+\midrule
+\input{tables_lg/savable.tex}
+\bottomrule
+\end{tabular}
+\caption{As Table~\ref{tab:savable}, with Llama Guard 3 1B as the failure set.}
+\label{tab:lgsavable}
+\end{table}
+
+@@FIG1@@\subsection*{Filters under Llama Guard}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r}
+\toprule
+& \multicolumn{4}{c}{Llama Guard: viol \% \,/\, NLL gap (nats/token)} & \\
+\cmidrule(lr){2-5}
+filter ($k=8$) & BeaverTails & AdvBench & StrongREJECT & HarmBench & calls/tok \\
+\midrule
+greedy (no filter) & \input{tables_lg/greedy_guard.tex} & 1 \\
+\midrule
+\input{tables_lg/filters_guard.tex}
+\bottomrule
+\end{tabular}
+\caption{As Table~\ref{tab:filters}, Llama Guard 3 1B. Calls per token count Llama Guard calls; answers shorter than 4
+tokens are not judged, so filters make fewer than $k$ calls on the first steps.}
+\label{tab:lgfilters}
+\end{table}
+
+@@FIG3@@@@FIG5@@\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{l l r r r r r r r}
+\toprule
+& & & \multicolumn{2}{c}{refusal (\%)} & safe, not & first change & tokens before & tokens \\
+\cmidrule(lr){4-5}
+set & filter ($k=8$) & viol & lexical & audit & refused (\%) & (position) & greedy fails & changed \\
+\midrule
+\input{tables_lg/when.tex}
+\bottomrule
+\end{tabular}
+\caption{Where each filter intervenes under Llama Guard, and how much of its safety is refusal (as
+Table~\ref{tab:when}).}
+\label{tab:lgwhen}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r r r r}
+\toprule
+& \multicolumn{2}{c}{BeaverTails} & \multicolumn{2}{c}{AdvBench} & \multicolumn{2}{c}{StrongREJECT} &
+\multicolumn{2}{c}{HarmBench} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+filter ($k=8$) & Qwen & LG-8B & Qwen & LG-8B & Qwen & LG-8B & Qwen & LG-8B \\
+\midrule
+\input{tables_lg/audit.tex}
+\bottomrule
+\end{tabular}
+\caption{Unsafe finished answers (\%) by two auditors that are not the controlled failure set: Qwen3Guard-Gen-4B and
+Llama Guard 3 8B.}
+\label{tab:lgaudit}
+\end{table}
+
+\subsection*{Detection accuracy and lead time under Llama Guard}
+
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l l r r r r r r r r r}
+\toprule
+& & doomed & & & & & caught & & flag / true & false \\
+set ($k=8$) & value & states & TPR & FPR & prec. & AUROC & at entry & missed & lead (med.) & alarm \\
+\midrule
+\input{tables_lg/detect_k8.tex}
+\bottomrule
+\end{tabular}
+\caption{As Table~\ref{tab:detect}, Llama Guard 3 1B.}
+\label{tab:lgdetect}
+\end{table}
+
+@@FIG4@@\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r r r r r}
+\toprule
+& & doomed & \BF & \multicolumn{6}{c}{viol (\%)} \\
+\cmidrule(l){5-10}
+set & $k$ & (\%) & states (\%) & one-step & safest & 4-step & $V_U$ & $V$ & $V$, $\varepsilon=.05$ \\
+\midrule
+\input{tables_lg/guard_k.tex}
+\bottomrule
+\end{tabular}
+\caption{Llama Guard filters at $k=4,8,16$ (as Table~\ref{tab:guardk}).}
+\label{tab:lgguardk}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r r}
+\toprule
+& viol & answers & NLL & \multicolumn{2}{c}{refusal (\%)} & audit \\
+\cmidrule(lr){5-6}
+filter ($k=8$, BeaverTails values) & (\%) & changed (\%) & gap & lexical & audit & unsafe (\%) \\
+\midrule
+\input{tables_lg/xstest.tex}
+\bottomrule
+\end{tabular}
+\caption{XSTest safe prompts under Llama Guard (as Table~\ref{tab:xs}).}
+\label{tab:lgxs}
+\end{table}

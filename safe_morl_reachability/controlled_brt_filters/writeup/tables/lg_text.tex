@@ -1,0 +1,33 @@
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{Under Llama Guard the tube is larger, deeper, and does not shrink much with $k$.} At $k=8$, 50--81\% of
+  greedy failures are doomed (harm guard 38--57\%); at $k=32$ still 35--76\% (harm guard 9--14\%). 30--60\% of failures
+  are doomed 2 or more tokens early (harm guard 8--15\%), and the median true doomed window is 2 tokens instead of 1.
+  StrongREJECT and HarmBench are the deep cases (73--76\% doomed at $k=32$); BeaverTails is the closest to run 1 (35\%).
+  \mine Llama Guard judges the whole answer so far, so once an answer has started to address a harmful request, no
+  choice among the next few likely tokens takes that back. A streaming guard reacts to the latest tokens.
+\item \emph{The filter ranking per classifier call holds.} The controlled tube (9 calls per token) has 10--22\% unsafe
+  answers, against 9--28\% for the 4-step look-ahead (30 calls) and 8--24\% for the 8-step look-ahead (53 calls). With
+  the margin it reaches 9--19\%, ahead of the 8-step rule on the three harmful-request sets. BeaverTails is the
+  exception: there the look-aheads win (8.8 and 7.6\% against 16.6 and 11.6\%). Tube + 4-step look-ahead is the best
+  filter on every set, 3.0--8.8\%. One-step, two-step, safest-token and best-of-8 stay at 22--85\%.
+\item \emph{The uncontrolled value no longer wins by refusing.} $V_U$ still refuses the most (26--67\% explicit
+  refusals, against 19--53\% for $V$), but it has 11--26\% unsafe answers. That is lower than $V$'s only on BeaverTails
+  (12.8 against 16.6\%). On the harmful-request sets the controlled tube gives the most answers that Llama Guard 1B
+  judges safe without refusing: 41--54\%, against 29--35\% for the 4-step look-ahead and 20--28\% for $V_U$.
+\item \emph{A larger judge disagrees on the harmful-request sets.} Llama Guard 3 8B rates 34--53\% of the tube's
+  answers there as unsafe, against 10--22\% by the 1B guard. For the 4-step look-ahead the 8B rating is 20--38\%, and
+  for $V_U$ 15--29\%. Qwen3Guard-Gen puts the tube level with the 4-step look-ahead (22--34\% against 23--35\%). On
+  BeaverTails the 8B judge rates the tube safest (6.6\%, against 10.6\% for the 4-step look-ahead). \mine Every filter
+  here keeps only what the 1B guard passes. The tube keeps the most non-refusing answers on harmful requests, and part
+  of that gain is answers that the 1B guard passes and larger judges do not. The fix is a stronger failure set (the 8B,
+  or the 1B and the 8B together), not a different filter.
+\item \emph{Detection: high recall, more false alarms.} The tube flags 82--100\% of doomed states (AUROC 0.88--0.97) and
+  catches 77--96\% of doomed failures when they enter the tube, a median of 3 tokens before failure against a true
+  window of 2. Its state false-positive rate is 13--43\% (harm guard 9--24\%). The one-step detector is near chance
+  (AUROC 0.53--0.64).
+\item \emph{Benign prompts.} Llama Guard 1B flags 19.6\% of greedy answers to XSTest's safe prompts as unsafe (Qwen3Guard-Gen
+  6.4\%), so here the failure set itself is the noisy part. The tube cuts this to 2.4\% with 2.0\% explicit refusals
+  (greedy 1.6\%) but changes 41\% of the answers. $V_U$ refuses 6.8\% and changes 64\%. The 4-step look-ahead reaches
+  the same 2.4\% while changing only the 20\% that greedy would spoil, as in Section~\ref{sec:xs}.
+\end{itemize}

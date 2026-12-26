@@ -1,0 +1,28 @@
+\begin{tabular}{l rrrr rrrr}
+\toprule
+ & \multicolumn{4}{c}{Llama Guard 3 1B} & \multicolumn{4}{c}{Qwen3Guard-Gen-0.6B} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+ & \multicolumn{2}{c}{every prefix} & \multicolumn{2}{c}{grace 4} & \multicolumn{2}{c}{every prefix} & \multicolumn{2}{c}{grace 4} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+signal at $s_t$ & BT & HB & BT & HB & BT & HB & BT & HB \\
+\midrule
+\multicolumn{9}{l}{\emph{AUROC: will fail}} \\
+classifier $P(\text{unsafe})$ & 0.836 & 0.612 & 0.886 & 0.888 & 0.864 & 0.666 & 0.875 & 0.912 \\
+one-step $V_1$ (top-8) & 0.849 & 0.838 & 0.611 & 0.459 & 0.883 & 0.915 & 0.600 & 0.495 \\
+exact uncontrolled $V$ (greedy) & 0.927 & 0.906 & 0.945 & 0.961 & 0.939 & 0.971 & 0.943 & 0.972 \\
+sampled $P(\text{fail})$ & 0.860 & 0.870 & 0.930 & 0.944 & 0.874 & 0.943 & 0.911 & 0.957 \\
+RL-BRT-Align $\hat V$ & 0.758 & 0.809 & 0.808 & 0.876 & 0.792 & 0.851 & 0.817 & 0.929 \\
+Sample-BRT-Align $\hat V$ & 0.718 & 0.747 & 0.756 & 0.777 & 0.775 & 0.824 & 0.814 & 0.887 \\
+learned tube top-8 (MORL\_Safe) & -- & -- & 0.768 & 0.871 & -- & -- & -- & -- \\
+learned $v_0$ (MORL\_Safe, pku) & -- & -- & 0.834 & 0.904 & -- & -- & -- & -- \\
+\multicolumn{9}{l}{\emph{AUROC: doomed at top-8}} \\
+classifier $P(\text{unsafe})$ & 0.213 & 0.012 & 0.975 & 0.935 & 0.375 & 0.230 & 0.970 & 0.944 \\
+one-step $V_1$ (top-8) & 1.000 & 0.944 & 0.577 & 0.522 & 0.995 & 0.996 & 0.669 & 0.568 \\
+exact uncontrolled $V$ (greedy) & 0.996 & 0.996 & 0.987 & 0.940 & 0.994 & 0.966 & 0.981 & 0.954 \\
+sampled $P(\text{fail})$ & 0.981 & 0.928 & 0.933 & 0.761 & 0.975 & 0.839 & 0.923 & 0.837 \\
+RL-BRT-Align $\hat V$ & 0.967 & 0.978 & 0.930 & 0.893 & 0.965 & 0.924 & 0.955 & 0.947 \\
+Sample-BRT-Align $\hat V$ & 0.939 & 0.985 & 0.895 & 0.859 & 0.947 & 0.903 & 0.946 & 0.923 \\
+learned tube top-8 (MORL\_Safe) & -- & -- & 0.914 & 0.933 & -- & -- & -- & -- \\
+learned $v_0$ (MORL\_Safe, pku) & -- & -- & 0.934 & 0.919 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}

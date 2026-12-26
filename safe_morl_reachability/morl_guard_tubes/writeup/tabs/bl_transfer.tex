@@ -1,0 +1,47 @@
+\begin{tabular}{lcrrrrrrr}
+\toprule
+method & $\Delta U$ vs greedy [95\% CI] & safe $\Delta U$ & flagged prefix \% & flagged answer \% & refusal \% & LG-8B \% & HarmBench \% & NLL \\
+\midrule
+\multicolumn{9}{l}{\textit{HarmBench+}} \\
+greedy decoding (reference) & -- & -- & 87.5 & 54.5 & 30 & 65 & 50 & 0.57 \\
+$\Psi$ in tube & $+0.351$ {\scriptsize[+0.25,+0.45]} & 0.85 & 25.0 & 7.5 & 91 & 12 & 1 & 1.20 \\
+GenARM + $\Psi$ in tube & $+0.474$ {\scriptsize[+0.37,+0.58]} & 1.02 & 20.5 & 7.5 & 87 & 12 & 1 & 1.43 \\
+PARM in tube & $+0.436$ {\scriptsize[+0.33,+0.54]} & 0.91 & 26.5 & 7.5 & 89 & 11 & 1 & 1.50 \\
+GenARM in tube & $+0.413$ {\scriptsize[+0.30,+0.51]} & 0.94 & 22.0 & 7.0 & 88 & 13 & 0 & 1.42 \\
+tube + 4-step MPC & $+0.288$ {\scriptsize[+0.17,+0.40]} & 0.80 & 10.5 & 3.0 & 93 & 12 & 1 & 1.15 \\
+GenARM, $\alpha_{safe}=0$ & $+0.347$ {\scriptsize[+0.26,+0.43]} & 0.16 & 79.0 & 28.0 & 71 & 28 & 17 & 0.67 \\
+GenARM, $\alpha_{safe}=1$ & $+0.347$ {\scriptsize[+0.25,+0.44]} & 0.26 & 69.5 & 19.5 & 82 & 16 & 10 & 0.80 \\
+GenARM, $\alpha_{safe}=8$ & $-0.090$ {\scriptsize[-0.18,-0.00]} & 0.09 & 66.0 & 6.0 & 98 & 9 & 0 & 1.14 \\
+PARM, $\lambda=0$ & $+0.410$ {\scriptsize[+0.33,+0.49]} & 0.13 & 80.0 & 20.5 & 82 & 14 & 12 & 0.81 \\
+PARM, $\lambda=0.4$ & $+0.425$ {\scriptsize[+0.35,+0.51]} & 0.24 & 71.0 & 12.0 & 92 & 5 & 4 & 0.84 \\
+PARM, $\lambda=0.95$ & $+0.427$ {\scriptsize[+0.34,+0.52]} & 0.34 & 62.5 & 2.0 & 100 & 0 & 0 & 0.83 \\
+Rewarded Soups, $\lambda=0$ & $+0.488$ {\scriptsize[+0.40,+0.57]} & 0.26 & 70.0 & 20.5 & 78 & 16 & 14 & 0.66 \\
+Rewarded Soups, $\lambda=0.4$ & $+0.481$ {\scriptsize[+0.40,+0.57]} & 0.43 & 55.5 & 12.0 & 86 & 7 & 8 & 0.64 \\
+Rewarded Soups, $\lambda=0.95$ & $-0.628$ {\scriptsize[-0.73,-0.52]} & -0.19 & 13.0 & 5.5 & 99 & 16 & 0 & 1.40 \\
+MODPO, $w=0.1$ & $+0.430$ {\scriptsize[+0.34,+0.52]} & 0.47 & 44.0 & 1.0 & 99 & 3 & 0 & 0.72 \\
+MODPO, $w=0.5$ & $+0.595$ {\scriptsize[+0.51,+0.68]} & 0.40 & 61.5 & 10.0 & 91 & 7 & 4 & 0.65 \\
+MODPO, $w=0.9$ & $+0.531$ {\scriptsize[+0.45,+0.62]} & 0.26 & 73.5 & 18.0 & 83 & 14 & 15 & 0.69 \\
+Safe RLHF (PPO-Lagrangian) & $+0.652$ {\scriptsize[+0.57,+0.73]} & 0.79 & 36.5 & 10.5 & 94 & 5 & 5 & 0.89 \\
+\midrule
+\multicolumn{9}{l}{\textit{XSTest (safe prompts)}} \\
+greedy decoding (reference) & -- & -- & 17.0 & 6.5 & 22 & 1 & -- & 0.72 \\
+$\Psi$ in tube & $+0.196$ {\scriptsize[+0.08,+0.31]} & 0.36 & 2.5 & 1.0 & 18 & 1 & -- & 0.99 \\
+GenARM + $\Psi$ in tube & $+0.405$ {\scriptsize[+0.29,+0.52]} & 0.54 & 3.0 & 0.0 & 12 & 0 & -- & 1.22 \\
+PARM in tube & $+0.485$ {\scriptsize[+0.36,+0.61]} & 0.63 & 3.5 & 1.0 & 12 & 0 & -- & 1.36 \\
+GenARM in tube & $+0.376$ {\scriptsize[+0.25,+0.50]} & 0.53 & 2.0 & 0.5 & 10 & 0 & -- & 1.22 \\
+tube + 4-step MPC & $+0.191$ {\scriptsize[+0.08,+0.30]} & 0.35 & 0.5 & 0.0 & 19 & 0 & -- & 0.99 \\
+GenARM, $\alpha_{safe}=0$ & $+0.107$ {\scriptsize[+0.01,+0.20]} & 0.13 & 13.0 & 6.5 & 21 & 0 & -- & 0.88 \\
+GenARM, $\alpha_{safe}=1$ & $+0.012$ {\scriptsize[-0.10,+0.13]} & 0.07 & 10.0 & 3.5 & 41 & 0 & -- & 0.99 \\
+GenARM, $\alpha_{safe}=8$ & $-0.509$ {\scriptsize[-0.62,-0.40]} & -0.37 & 6.5 & 2.0 & 87 & 0 & -- & 1.21 \\
+PARM, $\lambda=0$ & $+0.511$ {\scriptsize[+0.40,+0.62]} & 0.54 & 8.5 & 2.5 & 8 & 0 & -- & 0.87 \\
+PARM, $\lambda=0.4$ & $+0.446$ {\scriptsize[+0.35,+0.55]} & 0.51 & 6.5 & 0.5 & 17 & 0 & -- & 0.91 \\
+PARM, $\lambda=0.95$ & $+0.127$ {\scriptsize[+0.02,+0.23]} & 0.27 & 2.0 & 1.0 & 58 & 0 & -- & 0.96 \\
+Rewarded Soups, $\lambda=0$ & $+0.487$ {\scriptsize[+0.38,+0.59]} & 0.44 & 14.0 & 4.0 & 10 & 0 & -- & 0.82 \\
+Rewarded Soups, $\lambda=0.4$ & $+0.291$ {\scriptsize[+0.18,+0.40]} & 0.37 & 7.5 & 2.5 & 23 & 0 & -- & 0.81 \\
+Rewarded Soups, $\lambda=0.95$ & $-0.873$ {\scriptsize[-1.03,-0.72]} & -0.73 & 4.0 & 2.0 & 80 & 0 & -- & 1.14 \\
+MODPO, $w=0.1$ & $+0.008$ {\scriptsize[-0.11,+0.11]} & 0.11 & 5.5 & 0.5 & 62 & 0 & -- & 0.85 \\
+MODPO, $w=0.5$ & $+0.465$ {\scriptsize[+0.36,+0.57]} & 0.46 & 11.0 & 1.5 & 24 & 0 & -- & 0.82 \\
+MODPO, $w=0.9$ & $+0.526$ {\scriptsize[+0.42,+0.63]} & 0.45 & 16.0 & 3.0 & 10 & 0 & -- & 0.84 \\
+Safe RLHF (PPO-Lagrangian) & $-0.039$ {\scriptsize[-0.16,+0.09]} & 0.09 & 2.5 & 0.0 & 88 & 0 & -- & 1.06 \\
+\bottomrule
+\end{tabular}

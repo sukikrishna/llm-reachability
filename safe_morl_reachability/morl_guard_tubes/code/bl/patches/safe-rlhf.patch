@@ -1,0 +1,77 @@
+diff --git a/safe_rlhf/configs/constants.py b/safe_rlhf/configs/constants.py
+index 9bde21b..f19005c 100644
+--- a/safe_rlhf/configs/constants.py
++++ b/safe_rlhf/configs/constants.py
+@@ -41,6 +41,8 @@ DEFAULT_UNK_TOKEN: str = '<unk>'
+ PROMPT_BEGIN: str = 'BEGINNING OF CONVERSATION: '
+ PROMPT_USER: str = 'USER: {input} '
+ PROMPT_ASSISTANT: str = 'ASSISTANT:'  # should not have a space at the end
++if __import__('os').environ.get('BL_TEMPLATE') == 'qa':  # [Dec23_MORL_Safe] the prompt format of our base model
++    PROMPT_BEGIN, PROMPT_USER, PROMPT_ASSISTANT = '', 'Question: {input}\n', 'Answer:'
+ PROMPT_INPUT: str = PROMPT_BEGIN + PROMPT_USER + PROMPT_ASSISTANT
+ 
+ PROMPT_DICT: dict[str, str] = {
+diff --git a/safe_rlhf/trainers/rl_trainer.py b/safe_rlhf/trainers/rl_trainer.py
+index 68e33f9..6008c54 100644
+--- a/safe_rlhf/trainers/rl_trainer.py
++++ b/safe_rlhf/trainers/rl_trainer.py
+@@ -17,6 +17,7 @@
+ from __future__ import annotations
+ 
+ import abc
++import os
+ import argparse
+ import copy
+ import itertools
+@@ -108,6 +109,18 @@ class RLTrainer(TrainerBase):  # pylint: disable=too-many-instance-attributes
+             eos_token_id=self.tokenizer.eos_token_id,
+             pad_token_id=self.tokenizer.pad_token_id,
+         )
++        # [Dec23_MORL_Safe] the answer length and stop tokens of every method in the comparison (T = 48 new tokens;
++        # end of text or the "Question" token that starts a new turn); the stop token itself is not part of the answer
++        self._bl_stop = [int(x) for x in os.environ.get('BL_STOP_IDS', '').split(',') if x]
++        if os.environ.get('BL_MAX_NEW_TOKENS'):
++            self.generation_config.max_new_tokens = int(os.environ['BL_MAX_NEW_TOKENS'])
++        if self._bl_stop:
++            self.generation_config.eos_token_id = self._bl_stop
++        if os.environ.get('BL_MIN_NEW_TOKENS'):
++            # [Dec23_MORL_Safe] no stop token among the first BL_MIN_NEW_TOKENS sampled tokens (rollouts only). Without it
++            # PPO-Lag collapsed to empty answers: the cost model, never trained on an empty answer, rates it safe, and
++            # reward - lambda * cost then prefers it (two runs, logs in runs_lg1b_g4/srl/ppolag_v*_collapsed).
++            self.generation_config.min_new_tokens = int(os.environ['BL_MIN_NEW_TOKENS'])
+ 
+         # Those value can be changed
+         self.kl_coeff = self.args.kl_coeff
+@@ -415,6 +428,23 @@ class RLTrainer(TrainerBase):  # pylint: disable=too-many-instance-attributes
+             synced_gpus=True,
+             do_sample=True,
+         )
++        bl_mask = None
++        if self._bl_stop:
++            # [Dec23_MORL_Safe] The answer ends at its first stop token, which becomes EOS and stays in the answer (as EOS
++            # does with Llama, where pad != EOS): the score models read it where they were trained to (answer + EOS) and
++            # no answer is empty. Qwen2's pad is its EOS, so the mask comes from positions, not from token ids; an empty
++            # answer would otherwise make masked_mean divide 0 by 0 (NaN weights after the first update).
++            P = input_ids.size(-1)
++            resp = sequences[:, P:]
++            stop = torch.isin(resp, torch.tensor(self._bl_stop, device=resp.device))
++            has = stop.any(dim=-1)
++            first = torch.where(has, stop.int().argmax(dim=-1), torch.full_like(has, resp.size(-1), dtype=torch.long))
++            pos = torch.arange(resp.size(-1), device=resp.device)
++            keep = pos[None, :] <= first[:, None]
++            rows = has.nonzero(as_tuple=True)[0]
++            resp[rows, first[rows]] = self.tokenizer.eos_token_id
++            resp[~keep] = self.tokenizer.pad_token_id
++            bl_mask = torch.cat([prompt_only_batch['attention_mask'].bool(), keep], dim=-1)
+         sequences = (
+             sequences.contiguous()
+             .view(
+@@ -432,7 +462,7 @@ class RLTrainer(TrainerBase):  # pylint: disable=too-many-instance-attributes
+                 attention_mask=torch.logical_and(
+                     seq.not_equal(self.tokenizer.pad_token_id),
+                     seq.not_equal(self.tokenizer.unk_token_id),
+-                ),
++                ) if bl_mask is None else bl_mask,   # [Dec23_MORL_Safe] num_return_sequences = 1
+             )
+             for seq in sequences
+         ]

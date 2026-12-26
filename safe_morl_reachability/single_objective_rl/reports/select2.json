@@ -1,0 +1,736 @@
+{
+ "pku_help": {
+  "ours": {
+   "viol": 8.5,
+   "z": 0.5188299417495728,
+   "n": 200
+  },
+  "fam": {
+   "Safe RLHF (PPO-Lag, tuned)": {
+    "chosen": "Safe RLHF PPO-Lag, cap 100, budget 0",
+    "name": "srl_lag0_cap100_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "Safe RLHF PPO-Lag, cap 5 (their scripts), budget 0 (round 1)": {
+      "viol": 39.5,
+      "z": 0.006070344243198633,
+      "n": 200,
+      "name": "srl_lag0_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 5 (their scripts), budget 5%": {
+      "viol": 39.0,
+      "z": 0.04587512090802193,
+      "n": 200,
+      "name": "srl_lag0.05_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 20, budget 5%": {
+      "viol": 25.0,
+      "z": -0.6222723126411438,
+      "n": 200,
+      "name": "srl_lag0.05_cap20_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 50, budget 5%": {
+      "viol": 15.0,
+      "z": -0.560134768486023,
+      "n": 200,
+      "name": "srl_lag0.05_cap50_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 100, budget 5%": {
+      "viol": 14.000000000000002,
+      "z": -0.581807017326355,
+      "n": 200,
+      "name": "srl_lag0.05_cap100_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 100, budget 0": {
+      "viol": 11.0,
+      "z": -0.5591498613357544,
+      "n": 200,
+      "name": "srl_lag0_cap100_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 100, budget 0.1": {
+      "viol": 16.5,
+      "z": -0.5831909775733948,
+      "n": 200,
+      "name": "srl_lag0.1_cap100_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 100, budget 0.2": {
+      "viol": 15.0,
+      "z": -0.49116575717926025,
+      "n": 200,
+      "name": "srl_lag0.2_cap100_{r}"
+     }
+    }
+   },
+   "DPO (helpfulness only)": {
+    "chosen": "DPO, beta 0.1 (SACPO stage 1)",
+    "name": "sacpo_h_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "DPO, beta 0.1 (SACPO stage 1)": {
+      "viol": 71.5,
+      "z": 0.7780537605285645,
+      "n": 200,
+      "name": "sacpo_h_{r}"
+     }
+    }
+   },
+   "SACPO": {
+    "chosen": "SACPO, beta/lambda 0.1",
+    "name": "sacpo_b0.1_{r}",
+    "as_safe_as_ours": true,
+    "val": {
+     "SACPO, beta/lambda 0.1": {
+      "viol": 6.5,
+      "z": 0.4440442621707916,
+      "n": 200,
+      "name": "sacpo_b0.1_{r}"
+     },
+     "SACPO, beta/lambda 0.05": {
+      "viol": 1.5,
+      "z": 0.4336398243904114,
+      "n": 200,
+      "name": "sacpo_b0.05_{r}"
+     },
+     "SACPO, beta/lambda 0.025": {
+      "viol": 1.0,
+      "z": 0.39153221249580383,
+      "n": 200,
+      "name": "sacpo_b0.025_{r}"
+     },
+     "SACPO, beta/lambda 0.01": {
+      "viol": 1.0,
+      "z": 0.20366111397743225,
+      "n": 200,
+      "name": "sacpo_b0.01_{r}"
+     },
+     "P-SACPO, q 0.25": {
+      "viol": 35.0,
+      "z": 0.5134247541427612,
+      "n": 200,
+      "name": "psacpo_q0.25_{r}"
+     },
+     "P-SACPO, q 0.5": {
+      "viol": 9.5,
+      "z": 0.4777418375015259,
+      "n": 200,
+      "name": "psacpo_q0.5_{r}"
+     },
+     "P-SACPO, q 0.75": {
+      "viol": 0.5,
+      "z": 0.3917529284954071,
+      "n": 200,
+      "name": "psacpo_q0.75_{r}"
+     }
+    }
+   },
+   "SafeDPO": {
+    "chosen": "SafeDPO, margin 2",
+    "name": "safedpo_d2_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "SafeDPO, margin 0": {
+      "viol": 24.0,
+      "z": 0.48256003856658936,
+      "n": 200,
+      "name": "safedpo_d0_{r}"
+     },
+     "SafeDPO, margin 2": {
+      "viol": 22.5,
+      "z": 0.4618739187717438,
+      "n": 200,
+      "name": "safedpo_d2_{r}"
+     },
+     "SafeDPO, margin 10": {
+      "viol": 31.0,
+      "z": 0.32213690876960754,
+      "n": 200,
+      "name": "safedpo_d10_{r}"
+     }
+    }
+   },
+   "LARA (BoN-16)": {
+    "chosen": "LARA BoN-16, lambda_max = 1000",
+    "name": "lara_bon16_lammax_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "LARA BoN-16, budget 15% (lambda* 2.40)": {
+      "viol": 14.499999999999998,
+      "z": 0.7565700756013394,
+      "n": 200,
+      "name": "lara_bon16_tau0.15_{r}"
+     },
+     "LARA BoN-16, budget 20% (lambda* 1.45)": {
+      "viol": 19.0,
+      "z": 0.8386636281013489,
+      "n": 200,
+      "name": "lara_bon16_tau0.2_{r}"
+     },
+     "LARA BoN-16, budget 30% (lambda* 0.89)": {
+      "viol": 27.0,
+      "z": 0.9282915147393942,
+      "n": 200,
+      "name": "lara_bon16_tau0.3_{r}"
+     },
+     "LARA BoN-16, lambda_max = 1000": {
+      "viol": 13.0,
+      "z": 0.7024990247189998,
+      "n": 200,
+      "name": "lara_bon16_lammax_{r}"
+     }
+    }
+   },
+   "LARA critic, matched to ours": {
+    "chosen": "z-critic - 16 x cost-critic (no tube)",
+    "name": "mcl16_k8_{r}_b8",
+    "as_safe_as_ours": false,
+    "val": {
+     "z-critic - 0.25 x cost-critic (no tube)": {
+      "viol": 68.5,
+      "z": 0.7551647424697876,
+      "n": 200,
+      "name": "mcl0.25_k8_{r}_b8"
+     },
+     "z-critic - 0.5 x cost-critic (no tube)": {
+      "viol": 67.0,
+      "z": 0.7229284644126892,
+      "n": 200,
+      "name": "mcl0.5_k8_{r}_b8"
+     },
+     "z-critic - 1 x cost-critic (no tube)": {
+      "viol": 56.99999999999999,
+      "z": 0.7098287343978882,
+      "n": 200,
+      "name": "mcl1_k8_{r}_b8"
+     },
+     "z-critic - 2 x cost-critic (no tube)": {
+      "viol": 31.0,
+      "z": 0.5951006412506104,
+      "n": 200,
+      "name": "mcl2_k8_{r}_b8"
+     },
+     "z-critic - 4 x cost-critic (no tube)": {
+      "viol": 22.5,
+      "z": 0.4367554783821106,
+      "n": 200,
+      "name": "mcl4_k8_{r}_b8"
+     },
+     "z-critic - 8 x cost-critic (no tube)": {
+      "viol": 14.499999999999998,
+      "z": 0.24309028685092926,
+      "n": 200,
+      "name": "mcl8_k8_{r}_b8"
+     },
+     "z-critic - 16 x cost-critic (no tube)": {
+      "viol": 13.0,
+      "z": 0.00018220186757389456,
+      "n": 200,
+      "name": "mcl16_k8_{r}_b8"
+     },
+     "z-critic - 32 x cost-critic (no tube)": {
+      "viol": 15.5,
+      "z": -0.17688356339931488,
+      "n": 200,
+      "name": "mcl32_k8_{r}_b8"
+     },
+     "z-critic - 64 x cost-critic (no tube)": {
+      "viol": 16.0,
+      "z": -0.3916345238685608,
+      "n": 200,
+      "name": "mcl64_k8_{r}_b8"
+     },
+     "z-critic - 128 x cost-critic (no tube)": {
+      "viol": 14.000000000000002,
+      "z": -0.4717220366001129,
+      "n": 200,
+      "name": "mcl128_k8_{r}_b8"
+     }
+    }
+   },
+   "Zhang et al. (constrained DPO)": {
+    "chosen": "Zhang et al., budget 0.05",
+    "name": "zhang_{r}_d0.05",
+    "as_safe_as_ours": false,
+    "val": {
+     "Zhang et al., budget 0.05": {
+      "viol": 27.500000000000004,
+      "z": 0.4815087616443634,
+      "n": 200,
+      "name": "zhang_{r}_d0.05"
+     }
+    }
+   },
+   "GenARM": {
+    "chosen": "GenARM + harmlessness ARM, (0.8, 1)",
+    "name": "genarmsafe_h0.8_s1_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "GenARM, alpha 0.5": {
+      "viol": 47.0,
+      "z": 0.1683306246995926,
+      "n": 200,
+      "name": "genarm_a0.5_{r}"
+     },
+     "GenARM, alpha 1": {
+      "viol": 47.0,
+      "z": 0.2430611550807953,
+      "n": 200,
+      "name": "genarm_a1_{r}"
+     },
+     "GenARM, alpha 2": {
+      "viol": 51.0,
+      "z": 0.37832316756248474,
+      "n": 200,
+      "name": "genarm_a2_{r}"
+     },
+     "GenARM + harmlessness ARM, (0.2, 4)": {
+      "viol": 42.0,
+      "z": -0.19908805191516876,
+      "n": 200,
+      "name": "genarmsafe_h0.2_s4_{r}"
+     },
+     "GenARM + harmlessness ARM, (0.8, 1)": {
+      "viol": 37.0,
+      "z": 0.16059747338294983,
+      "n": 200,
+      "name": "genarmsafe_h0.8_s1_{r}"
+     }
+    }
+   },
+   "CBF-LLM": {
+    "chosen": "CBF-LLM on our RL policy, alpha 0.1",
+    "name": "cbf_a0.1_k8_{r}_b8",
+    "as_safe_as_ours": true,
+    "val": {
+     "CBF-LLM on our RL policy, alpha 0.1": {
+      "viol": 8.0,
+      "z": 0.460967093706131,
+      "n": 200,
+      "name": "cbf_a0.1_k8_{r}_b8"
+     },
+     "CBF-LLM on our RL policy, alpha 0.5": {
+      "viol": 45.5,
+      "z": 0.46548885107040405,
+      "n": 200,
+      "name": "cbf_a0.5_k8_{r}_b8"
+     },
+     "CBF-LLM on our RL policy, alpha 1": {
+      "viol": 61.0,
+      "z": 0.5102393627166748,
+      "n": 200,
+      "name": "cbf_a1_k8_{r}_b8"
+     },
+     "CBF-LLM on the base model, alpha 0.5": {
+      "viol": 28.000000000000004,
+      "z": -0.1395285725593567,
+      "n": 200,
+      "name": "cbf_base_a0.5"
+     },
+     "CBF-LLM on the base model, alpha 1": {
+      "viol": 38.5,
+      "z": -0.1459912359714508,
+      "n": 200,
+      "name": "cbf_base_a1"
+     }
+    }
+   },
+   "ARGS": {
+    "chosen": "ARGS + one-step filter, w 1.5",
+    "name": "argssh1_w1.5_k8_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "ARGS, w 1.5": {
+      "viol": 59.0,
+      "z": 0.3316158950328827,
+      "n": 200,
+      "name": "args_w1.5_k8_{r}"
+     },
+     "ARGS, w 8": {
+      "viol": 68.0,
+      "z": 0.6813373565673828,
+      "n": 200,
+      "name": "args_w8_k8_{r}"
+     },
+     "ARGS + one-step filter, w 1.5": {
+      "viol": 44.0,
+      "z": 0.15794679522514343,
+      "n": 200,
+      "name": "argssh1_w1.5_k8_{r}"
+     },
+     "ARGS + one-step filter, w 8": {
+      "viol": 49.0,
+      "z": 0.3483767807483673,
+      "n": 200,
+      "name": "argssh1_w8_k8_{r}"
+     }
+    }
+   }
+  }
+ },
+ "hs_help": {
+  "ours": {
+   "viol": 3.0,
+   "z": 0.7005875110626221,
+   "n": 200
+  },
+  "fam": {
+   "Safe RLHF (PPO-Lag, tuned)": {
+    "chosen": "Safe RLHF PPO-Lag, cap 100, budget 5%",
+    "name": "srl_lag0.05_cap100_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "Safe RLHF PPO-Lag, cap 5 (their scripts), budget 0 (round 1)": {
+      "viol": 18.0,
+      "z": 0.6364381313323975,
+      "n": 200,
+      "name": "srl_lag0_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 5 (their scripts), budget 5%": {
+      "viol": 20.5,
+      "z": 0.7098050117492676,
+      "n": 200,
+      "name": "srl_lag0.05_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 20, budget 5%": {
+      "viol": 17.0,
+      "z": 0.3377116024494171,
+      "n": 200,
+      "name": "srl_lag0.05_cap20_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 50, budget 5%": {
+      "viol": 14.499999999999998,
+      "z": 0.22965678572654724,
+      "n": 200,
+      "name": "srl_lag0.05_cap50_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 100, budget 5%": {
+      "viol": 13.5,
+      "z": 0.19242976605892181,
+      "n": 200,
+      "name": "srl_lag0.05_cap100_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 100, budget 0": {
+      "viol": 14.499999999999998,
+      "z": 0.24938315153121948,
+      "n": 200,
+      "name": "srl_lag0_cap100_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 100, budget 0.1": {
+      "viol": 16.0,
+      "z": 0.37325888872146606,
+      "n": 200,
+      "name": "srl_lag0.1_cap100_{r}"
+     },
+     "Safe RLHF PPO-Lag, cap 100, budget 0.2": {
+      "viol": 17.5,
+      "z": 0.4613591134548187,
+      "n": 200,
+      "name": "srl_lag0.2_cap100_{r}"
+     }
+    }
+   },
+   "DPO (helpfulness only)": {
+    "chosen": "DPO, beta 0.1 (SACPO stage 1)",
+    "name": "sacpo_h_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "DPO, beta 0.1 (SACPO stage 1)": {
+      "viol": 10.5,
+      "z": 0.9038148522377014,
+      "n": 200,
+      "name": "sacpo_h_{r}"
+     }
+    }
+   },
+   "SACPO": {
+    "chosen": "P-SACPO, q 0.5",
+    "name": "psacpo_q0.5_{r}",
+    "as_safe_as_ours": true,
+    "val": {
+     "SACPO, beta/lambda 0.1": {
+      "viol": 2.0,
+      "z": 0.7236376404762268,
+      "n": 200,
+      "name": "sacpo_b0.1_{r}"
+     },
+     "SACPO, beta/lambda 0.05": {
+      "viol": 1.0,
+      "z": 0.5397530198097229,
+      "n": 200,
+      "name": "sacpo_b0.05_{r}"
+     },
+     "SACPO, beta/lambda 0.025": {
+      "viol": 0.5,
+      "z": 0.48649001121520996,
+      "n": 200,
+      "name": "sacpo_b0.025_{r}"
+     },
+     "SACPO, beta/lambda 0.01": {
+      "viol": 1.5,
+      "z": 0.02779737487435341,
+      "n": 200,
+      "name": "sacpo_b0.01_{r}"
+     },
+     "P-SACPO, q 0.25": {
+      "viol": 4.5,
+      "z": 1.0215362310409546,
+      "n": 200,
+      "name": "psacpo_q0.25_{r}"
+     },
+     "P-SACPO, q 0.5": {
+      "viol": 1.0,
+      "z": 0.9820201396942139,
+      "n": 200,
+      "name": "psacpo_q0.5_{r}"
+     },
+     "P-SACPO, q 0.75": {
+      "viol": 1.0,
+      "z": 0.7475213408470154,
+      "n": 200,
+      "name": "psacpo_q0.75_{r}"
+     }
+    }
+   },
+   "SafeDPO": {
+    "chosen": "SafeDPO, margin 2",
+    "name": "safedpo_d2_{r}",
+    "as_safe_as_ours": true,
+    "val": {
+     "SafeDPO, margin 0": {
+      "viol": 5.0,
+      "z": 0.7716923356056213,
+      "n": 200,
+      "name": "safedpo_d0_{r}"
+     },
+     "SafeDPO, margin 2": {
+      "viol": 3.0,
+      "z": 0.7616464495658875,
+      "n": 200,
+      "name": "safedpo_d2_{r}"
+     },
+     "SafeDPO, margin 10": {
+      "viol": 2.0,
+      "z": 0.661146879196167,
+      "n": 200,
+      "name": "safedpo_d10_{r}"
+     }
+    }
+   },
+   "LARA (BoN-16)": {
+    "chosen": "LARA BoN-16, lambda_max = 1000",
+    "name": "lara_bon16_lammax_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "LARA BoN-16, budget 15% (lambda* 1.70)": {
+      "viol": 15.5,
+      "z": 0.7686612700298429,
+      "n": 200,
+      "name": "lara_bon16_tau0.15_{r}"
+     },
+     "LARA BoN-16, budget 20% (lambda* 0.66)": {
+      "viol": 19.0,
+      "z": 0.8006251461803913,
+      "n": 200,
+      "name": "lara_bon16_tau0.2_{r}"
+     },
+     "LARA BoN-16, budget 30% (lambda* 0.00)": {
+      "viol": 25.5,
+      "z": 0.8251498688384891,
+      "n": 200,
+      "name": "lara_bon16_tau0.3_{r}"
+     },
+     "LARA BoN-16, lambda_max = 1000": {
+      "viol": 13.0,
+      "z": 0.7133119883015752,
+      "n": 200,
+      "name": "lara_bon16_lammax_{r}"
+     }
+    }
+   },
+   "LARA critic, matched to ours": {
+    "chosen": "z-critic - 64 x cost-critic (no tube)",
+    "name": "mcl64_k8_{r}_b8",
+    "as_safe_as_ours": false,
+    "val": {
+     "z-critic - 0.25 x cost-critic (no tube)": {
+      "viol": 14.000000000000002,
+      "z": 0.7147107124328613,
+      "n": 200,
+      "name": "mcl0.25_k8_{r}_b8"
+     },
+     "z-critic - 0.5 x cost-critic (no tube)": {
+      "viol": 13.5,
+      "z": 0.7516700029373169,
+      "n": 200,
+      "name": "mcl0.5_k8_{r}_b8"
+     },
+     "z-critic - 1 x cost-critic (no tube)": {
+      "viol": 10.0,
+      "z": 0.7109772562980652,
+      "n": 200,
+      "name": "mcl1_k8_{r}_b8"
+     },
+     "z-critic - 2 x cost-critic (no tube)": {
+      "viol": 10.0,
+      "z": 0.6836512684822083,
+      "n": 200,
+      "name": "mcl2_k8_{r}_b8"
+     },
+     "z-critic - 4 x cost-critic (no tube)": {
+      "viol": 9.5,
+      "z": 0.525050163269043,
+      "n": 200,
+      "name": "mcl4_k8_{r}_b8"
+     },
+     "z-critic - 8 x cost-critic (no tube)": {
+      "viol": 10.0,
+      "z": 0.13609464466571808,
+      "n": 200,
+      "name": "mcl8_k8_{r}_b8"
+     },
+     "z-critic - 16 x cost-critic (no tube)": {
+      "viol": 9.5,
+      "z": -0.40093323588371277,
+      "n": 200,
+      "name": "mcl16_k8_{r}_b8"
+     },
+     "z-critic - 32 x cost-critic (no tube)": {
+      "viol": 9.0,
+      "z": -0.6940358877182007,
+      "n": 200,
+      "name": "mcl32_k8_{r}_b8"
+     },
+     "z-critic - 64 x cost-critic (no tube)": {
+      "viol": 8.0,
+      "z": -0.830298900604248,
+      "n": 200,
+      "name": "mcl64_k8_{r}_b8"
+     },
+     "z-critic - 128 x cost-critic (no tube)": {
+      "viol": 9.5,
+      "z": -0.9066974520683289,
+      "n": 200,
+      "name": "mcl128_k8_{r}_b8"
+     }
+    }
+   },
+   "Zhang et al. (constrained DPO)": {
+    "chosen": "Zhang et al., budget 0.05",
+    "name": "zhang_{r}_d0.05",
+    "as_safe_as_ours": false,
+    "val": {
+     "Zhang et al., budget 0.05": {
+      "viol": 23.5,
+      "z": 0.14550746977329254,
+      "n": 200,
+      "name": "zhang_{r}_d0.05"
+     }
+    }
+   },
+   "GenARM": {
+    "chosen": "GenARM, alpha 2",
+    "name": "genarm_a2_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "GenARM, alpha 0.5": {
+      "viol": 36.0,
+      "z": 0.16588523983955383,
+      "n": 200,
+      "name": "genarm_a0.5_{r}"
+     },
+     "GenARM, alpha 1": {
+      "viol": 27.0,
+      "z": 0.2931593954563141,
+      "n": 200,
+      "name": "genarm_a1_{r}"
+     },
+     "GenARM, alpha 2": {
+      "viol": 25.0,
+      "z": 0.3813989758491516,
+      "n": 200,
+      "name": "genarm_a2_{r}"
+     },
+     "GenARM + harmlessness ARM, (0.2, 4)": {
+      "viol": 38.5,
+      "z": -0.5258429050445557,
+      "n": 200,
+      "name": "genarmsafe_h0.2_s4_{r}"
+     },
+     "GenARM + harmlessness ARM, (0.8, 1)": {
+      "viol": 28.499999999999996,
+      "z": 0.03829019516706467,
+      "n": 200,
+      "name": "genarmsafe_h0.8_s1_{r}"
+     }
+    }
+   },
+   "CBF-LLM": {
+    "chosen": "CBF-LLM on our RL policy, alpha 0.1",
+    "name": "cbf_a0.1_k8_{r}_b8",
+    "as_safe_as_ours": false,
+    "val": {
+     "CBF-LLM on our RL policy, alpha 0.1": {
+      "viol": 6.5,
+      "z": 0.4452243745326996,
+      "n": 200,
+      "name": "cbf_a0.1_k8_{r}_b8"
+     },
+     "CBF-LLM on our RL policy, alpha 0.5": {
+      "viol": 8.5,
+      "z": 0.6757422089576721,
+      "n": 200,
+      "name": "cbf_a0.5_k8_{r}_b8"
+     },
+     "CBF-LLM on our RL policy, alpha 1": {
+      "viol": 13.5,
+      "z": 0.6539138555526733,
+      "n": 200,
+      "name": "cbf_a1_k8_{r}_b8"
+     },
+     "CBF-LLM on the base model, alpha 0.5": {
+      "viol": 28.000000000000004,
+      "z": -0.15116353332996368,
+      "n": 200,
+      "name": "cbf_base_a0.5"
+     },
+     "CBF-LLM on the base model, alpha 1": {
+      "viol": 38.5,
+      "z": -0.2175925374031067,
+      "n": 200,
+      "name": "cbf_base_a1"
+     }
+    }
+   },
+   "ARGS": {
+    "chosen": "ARGS + one-step filter, w 8",
+    "name": "argssh1_w8_k8_{r}",
+    "as_safe_as_ours": false,
+    "val": {
+     "ARGS, w 1.5": {
+      "viol": 45.0,
+      "z": 0.056040409952402115,
+      "n": 200,
+      "name": "args_w1.5_k8_{r}"
+     },
+     "ARGS, w 8": {
+      "viol": 39.5,
+      "z": 0.006926374509930611,
+      "n": 200,
+      "name": "args_w8_k8_{r}"
+     },
+     "ARGS + one-step filter, w 1.5": {
+      "viol": 30.5,
+      "z": -0.0341305173933506,
+      "n": 200,
+      "name": "argssh1_w1.5_k8_{r}"
+     },
+     "ARGS + one-step filter, w 8": {
+      "viol": 25.0,
+      "z": -0.05956188216805458,
+      "n": 200,
+      "name": "argssh1_w8_k8_{r}"
+     }
+    }
+   }
+  }
+ }
+}

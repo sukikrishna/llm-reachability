@@ -1,0 +1,17 @@
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{On benign prompts the exact look-ahead is the efficient filter.} It changes only the 9.6\% of answers that
+  greedy would spoil, at NLL gap 0.02, and leaves 1.2--1.6\% violations.
+\item \emph{Both learned values over-intervene.} The controlled tube changes 42--49\% of answers (NLL gap 0.10--0.12);
+  the uncontrolled value 70--78\% (0.21--0.28). \mine A per-state false-positive rate of about 10\% compounds over 48
+  tokens. Most of these changes are harmless rewordings, but they are changes.
+\item \emph{The uncontrolled value over-refuses; the controlled tube barely does.} Explicit refusals: 11.6--14.0\% for
+  $V_U$ against 2.0--2.4\% for $V$ and 1.6\% for greedy. Qwen3Guard-Gen's broader non-compliance label: 31--42\%
+  against 20--23\% and 12\%.
+\item \emph{At equal safety the controlled tube is cheaper.} With the margin it reaches $V_U$'s 0.4\% violations (audit:
+  1.2\% unsafe against 1.6\%) at half the NLL gap and a sixth of the explicit refusals. Tube + 4-step reaches 0\%
+  (audit 0.4\%).
+\item \mine This is where the controlled formulation pays: least-restrictive means it does not refuse a benign prompt
+  just because greedy would have wandered. Making the value tighter on clearly safe states, so that the filter is a
+  no-op there, is the open engineering problem.
+\end{itemize}

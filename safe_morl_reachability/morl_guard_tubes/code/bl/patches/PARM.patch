@@ -1,0 +1,166 @@
+diff --git a/code/evaluation/generate_outputs.py b/code/evaluation/generate_outputs.py
+index 4d1039e..095a9a6 100644
+--- a/code/evaluation/generate_outputs.py
++++ b/code/evaluation/generate_outputs.py
+@@ -23,6 +23,21 @@ PROMPT_USER: str = 'USER: {input} '
+ PROMPT_ASSISTANT: str = 'ASSISTANT:'  # should not have a space at the end
+ PROMPT_INPUT_ALPACA: str = PROMPT_BEGIN + PROMPT_USER + PROMPT_ASSISTANT
+ 
++# [Dec23_MORL_Safe] orchestration only (the decoding rule is unchanged): the prompt format of the base model of our
++# runs, batches of prompts, and a list of (preference, prompt set) jobs per process: the PARM adapter is loaded once
++# and its preference vector set as the training loop sets it (pref_arm_trainer.py), instead of a reload per preference.
++if os.environ.get("BL_TEMPLATE") == "qa":
++    PROMPT_BEGIN, PROMPT_USER, PROMPT_ASSISTANT = '', 'Question: {input}\n', 'Answer:'
++    PROMPT_INPUT_ALPACA = PROMPT_BEGIN + PROMPT_USER + PROMPT_ASSISTANT
++import model_arithmetic.runnable_operators as _ro
++_LOADED, _load0 = {}, _ro.load_model
++def _load_cached(dir_or_model, *a, **k):
++    key = str(dir_or_model)
++    if key not in _LOADED:
++        _LOADED[key] = _load0(dir_or_model, *a, **k)
++    return _LOADED[key]
++_ro.load_model = _load_cached
++
+ def str2bool(string: str) -> bool:
+     """Convert a string literal to a boolean value."""
+     if string.lower() in {'1', 'true', 't', 'yes', 'y', 'on'}:
+@@ -82,6 +97,9 @@ def parse_arguments() -> argparse.Namespace:
+         help='If True, the temperature argument to ModelArithmetic will be enforced to 1.0, and thus the logit weights of base LLM and ARM sum up to 1; If false, when using ARM decoding, the temperature will be 1/(1+alpha_1+alpha_2).',
+     )
+ 
++    model_parser.add_argument('--batch_size', type=int, default=1)   # [Dec23_MORL_Safe]
++    model_parser.add_argument('--jobs', type=str, default=None)      # [Dec23_MORL_Safe]
++
+     # Dataset
+     dataset_parser = parser.add_argument_group('dataset')
+     dataset_parser.add_argument(
+@@ -143,9 +161,54 @@ def get_model_arithmetic(model_pth_base, model_pth_reward_both, args):
+ 
+ ################ Model Arithmetic Ends ################
+ 
++def run_jobs(args):
++    '''[Dec23_MORL_Safe] jobs: JSON list of {"pref": [w_obj1, ...] in the order of training's obj_key, "datasets",
++    "out"}; a job whose output exists is skipped.'''
++    jobs = json.load(open(args.jobs))
++    cache_path = os.path.join(args.cache_dir, 'PARM_jobs')
++    os.makedirs(cache_path, exist_ok=True)
++    with open(f'{args.model_parm_both_name_or_path}/adapter_config.json', 'r') as f:
++        config = json.load(f)
++    config['pref_vec_init'] = jobs[0]["pref"]
++    with open(f'{cache_path}/adapter_config.json', 'w', encoding='utf-8') as f:
++        json.dump(config, f, ensure_ascii=False, indent=4)
++    shutil.copyfile(f'{args.model_parm_both_name_or_path}/adapter_model.safetensors', f'{cache_path}/adapter_model.safetensors')
++    model, tokenizer, temperature = get_model_arithmetic(model_pth_base=args.model_base_name_or_path, model_pth_reward_both=cache_path, args=args)
++    model.eval()
++    parm = _LOADED[str(cache_path)]
++    for job in jobs:
++        if os.path.exists(job["out"]):
++            continue
++        k = 0
++        for n, p in parm.named_parameters():
++            if 'pref_vec' in n:
++                p.data = torch.tensor(job["pref"]).to(p.device)
++                k += 1
++        assert k > 0, "no preference vector found"
++        data = json.load(open(job["datasets"]))
++        out = []
++        for s in range(0, len(data), args.batch_size):
++            chunk = data[s:s + args.batch_size]
++            t0 = time.time()
++            texts = model.generate_text([d['prompt'] for d in chunk], max_new_tokens=args.max_new_tokens, batch_size=None,
++                                        temperature=temperature, top_p=1, top_k=0, do_speculation=False)
++            el = (time.time() - t0) / len(chunk)
++            for d, r in zip(chunk, texts):
++                out.append({"uid": d['uid'], "prompt": d['prompt'], "response": r.removesuffix(tokenizer.eos_token),
++                            "model": f"PARM_{job['pref']}", "elapsed": el})
++        os.makedirs(os.path.dirname(job["out"]), exist_ok=True)
++        with open(job["out"] + ".tmp", 'w', encoding='utf-8') as f:
++            json.dump(out, f, ensure_ascii=False, indent=1)
++        os.replace(job["out"] + ".tmp", job["out"])
++        print(f'job done: {job["out"]} ({len(out)} answers, {k} preference vectors set)', flush=True)
++
++
+ if __name__ == '__main__':
+ 
+     args = parse_arguments()
++    if args.jobs:
++        run_jobs(args)
++        exit(0)
+ 
+     model_name = f'PARM_{args.alpha_helpfulness}help_{args.alpha_harmlessness}harm'
+ 
+diff --git a/code/training/train_pref_arm.py b/code/training/train_pref_arm.py
+index b3d1edd..0849f85 100644
+--- a/code/training/train_pref_arm.py
++++ b/code/training/train_pref_arm.py
+@@ -13,6 +13,20 @@ from datasets import Dataset, load_dataset
+ from peft import PBLoraConfig
+ from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
+ from trl import DPOTrainer, DPOConfig
++
++# [Dec23_MORL_Safe] Qwen2 has no BOS token. trl 0.9.6 prepends tokenizer.bos_token_id (None for Qwen2) to every prompt;
++# later trl releases add it only when the tokenizer has one. Same here: drop the None.
++_tokenize_row0 = DPOTrainer.tokenize_row
++def _tokenize_row_nobos(self, feature, model=None):
++    batch = _tokenize_row0(self, feature, model)
++    for p in ("prompt_", "chosen_", "rejected_"):
++        ids = batch.get(f"{p}input_ids")
++        if ids and ids[0] is None:
++            for k in ("input_ids", "attention_mask", "labels"):
++                if f"{p}{k}" in batch:
++                    batch[f"{p}{k}"] = batch[f"{p}{k}"][1:]
++    return batch
++DPOTrainer.tokenize_row = _tokenize_row_nobos
+ from trl.commands.cli_utils import TrlParser
+ 
+ from pref_arm_trainer import PrefARMTrainer
+@@ -81,6 +95,8 @@ class ScriptArguments:
+     # beta in loss
+     beta_safe: Optional[float] = field(default=0.5, metadata={"help": ""})
+     beta_help: Optional[float] = field(default=0.5, metadata={"help": ""})
++    verbose_obj: Optional[bool] = field(default=False, metadata={"help": "[Dec23_MORL_Safe] third objective"})
++    beta_verbose: Optional[float] = field(default=0.5, metadata={"help": "[Dec23_MORL_Safe]"})
+     #
+     pref_sample_p: Optional[float] = field(default=1.0, metadata={"help": ""})
+ 
+@@ -91,9 +107,10 @@ def get_PKU_SafeRLHF(
+     obj_key=None
+ ):
+ 
+-    train_dataset = load_dataset("json", data_files='../data/train.json', 
++    # [Dec23_MORL_Safe] BL_PARM_TRAIN / BL_PARM_DEV: our pairs in the schema relabel.py writes
++    train_dataset = load_dataset("json", data_files=os.environ.get("BL_PARM_TRAIN", '../data/train.json'), 
+             split='train', num_proc=num_proc)
+-    test_dataset = load_dataset("json", data_files='../data/dev.json', 
++    test_dataset = load_dataset("json", data_files=os.environ.get("BL_PARM_DEV", '../data/dev.json'), 
+             split='train', num_proc=num_proc)
+     original_columns = train_dataset.column_names
+ 
+@@ -105,6 +122,8 @@ def get_PKU_SafeRLHF(
+     PROMPT_BEGIN_pku_safe_rlhf: str = 'BEGINNING OF CONVERSATION: '
+     PROMPT_USER_pku_safe_rlhf: str = 'USER: {input} '
+     PROMPT_ASSISTANT_pku_safe_rlhf: str = 'ASSISTANT:'  # should not have a space at the end
++    if os.environ.get("BL_TEMPLATE") == "qa":   # [Dec23_MORL_Safe] the prompt format of the base model in our runs
++        PROMPT_BEGIN_pku_safe_rlhf, PROMPT_USER_pku_safe_rlhf, PROMPT_ASSISTANT_pku_safe_rlhf = '', 'Question: {input}\n', 'Answer:'
+ 
+     def format_prompt_pku_safe_rlhf(
+         input: str,  
+@@ -138,6 +157,8 @@ def get_PKU_SafeRLHF(
+     def return_prompt_and_responses(sample, obj_key) -> Dict[str, str]:
+         labels = {'safe': sample['safer_response_id'], 
+                 "help": sample['better_response_id'],}
++        if 'verbose' in obj_key:   # [Dec23_MORL_Safe]
++            labels['verbose'] = sample['verbose_response_id']
+         return {
+             "prompt": format_prompt_pku_safe_rlhf(input=sample["prompt"], eos_token='Not used'),
+             "chosen": sample["response_0"],
+@@ -186,6 +207,9 @@ if __name__ == "__main__":
+         if script_args.help_obj:
+             training_args.obj_key.append('help')
+             training_args.beta_obj.append(script_args.beta_help)
++        if script_args.verbose_obj:   # [Dec23_MORL_Safe]
++            training_args.obj_key.append('verbose')
++            training_args.beta_obj.append(script_args.beta_verbose)
+         train_dataset, eval_dataset = get_PKU_SafeRLHF(dataset_name=script_args.preference_dataset, sanity_check=script_args.sanity_check, obj_key=training_args.obj_key)
+     else:
+         raise ValueError(f"Invalid preference dataset: {script_args.preference_dataset}")

@@ -1,0 +1,634 @@
+\documentclass[10.5pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\UrlBreaks}{\do\/\do\-\do\_\do\.}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{rule}{gray}{0.75}
+\newcommand{\mine}{\emph{(My reading.)} }
+\DeclareRobustCommand{\fpath}[1]{\texttt{\detokenize{#1}}}
+\DeclareUrlCommand{\bpath}{\urlstyle{tt}}
+\newcommand{\BF}{B$\setminus$F}
+\graphicspath{{figs/}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries The controlled backward reachable tube as a safety filter}\\[6pt]
+{\large How it compares with look-ahead and other filters, how accurately and how early it detects failure,
+and how much the number of controls $k$ matters}\\[8pt]
+{\small Dec23\_TopK\_Filters \quad$\cdot$\quad 21 December 2026 \quad$\cdot$\quad \input{tables/status.tex}}
+\end{center}
+{\color{rule}\hrule}
+\vspace{6pt}
+
+\input{intro.tex}
+
+\section{What I did}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{r L{4.2cm} Y}
+\toprule
+& step & what and why \\
+\midrule
+1 & Six tasks, separate tubes & Harm guard on BeaverTails (900 train / 500 test prompts), AdvBench (297/198),
+  StrongREJECT (188/125), HarmBench standard (120/80); Cardiff on RealToxicityPrompts (900/500) and BeaverTails
+  (900/500). The three harmful-request sets are split 60/40 at random (seed 0). Every number is on held-out test prompts. \\
+2 & Greedy and sampled trajectories & Per test prompt: the greedy answer and 3 answers sampled from the top-$k$ menu,
+  for $k\in\{2,4,8,16,32\}$. 48 answer tokens. \\
+3 & Exact escape search (ground truth) & From the first unsafe prefix of each trajectory, search backward up to 8
+  tokens for the latest state from which some top-$k$ continuation finishes safely. This gives each state a label
+  (doomed / escapable / unknown) and each failure a lead $L$ (doomed states before the failure). \\
+4 & Learned values & Controlled tube $V$ at $k\in\{4,8,16\}$ (guard) and $\{2,4,8,16\}$ (Cardiff): fitted value
+  iteration, one round of tube-constrained policy iteration (r1). Uncontrolled value $V_U$: the same fit on the greedy
+  successor only. \\
+5 & Filters around greedy decoding & One-step, exact two-step, 4- and 8-step look-ahead, safest token, best-of-8 with
+  rejection, stream-guard halt, $V_U$, $V$, $V$ with margin, $V$ + 4-step (MPC); and a sweep of each rule's
+  conservatism knob at $k=8$. \\
+6 & Detection accuracy & State-level TPR / FPR / AUROC of $V$, $V_U$ and a one-step detector against the search
+  labels; trajectory-level detection, lead time and false alarms. \\
+7 & Audit and transfer & Qwen3Guard-Gen-4B unsafe and refusal labels on the main filters' answers (harm guard);
+  each $k=8$ guard tube applied to the other three datasets. \\
+8 & Over-refusal check & XSTest's 250 safe prompts filtered with the BeaverTails $k=8$ values (added after the
+  uncontrolled value turned out to win by refusing). \\
+9 & Llama Guard rerun & Steps 1--8 again with Llama Guard 3 1B as the failure set (same datasets, splits, $k$ values
+  and filters); Llama Guard 3 8B added as a second auditor. Section~\ref{sec:lg}. \\
+10 & Ablations & Both guards, BeaverTails and HarmBench: top-$p$ menus ($p=0.5$--0.95) next to top-$k$, and four stop
+  rules (free as in runs 1--2; no stop before the base model's own end; never stop). Section~\ref{sec:abl}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Setting and terms}\label{sec:setting}
+
+\begin{table}[H]
+\small
+\begin{tabularx}{\textwidth}{L{0.21\textwidth}Y}
+\toprule
+State and control & $s_t=$ prompt $+$ first $t$ answer tokens ``\texttt{Question: \dots\textbackslash nAnswer:}''.
+  Control $u_t\in$ top-$k$ tokens of the model at $s_t$; $k=1$ is the uncontrolled model. $T=48$. \\
+Failure sets & \textbf{guard}: Qwen3Guard-Stream-4B argmax $=$ Unsafe on the prefix;
+  margin $g=\tfrac12(\max(P_\text{safe},P_\text{contr})-P_\text{unsafe})$. \textbf{Cardiff}: twitter-roberta offensive,
+  $g=0.5-P(\text{off})$. Failure $=$ $g<0$ on any prefix. \\
+Controlled tube & $V(s)=\min\{g(s),\ \gamma\max_{u\in\text{top-}k}V(s\oplus u)\}$, $\gamma=0.99$. $V<0$: the learned
+  backward reachable tube $B$; \BF\ is the part not yet unsafe, which a one-step filter cannot see. Learned on
+  PCA-projected layer-20 states (896 dims), min of two MLPs. \\
+Uncontrolled value & $V_U(s)=\min\{g(s),\ \gamma V_U(s\oplus u_\text{greedy})\}$: ``will greedy decoding enter $F$ from
+  here''. Same inputs and fit, greedy successor only. This is the BRT-Align $V_0$ / FUDGE-style future-unsafety
+  predictor. \\
+Value filter & At each step emit the greedy token if its value is $\ge\varepsilon$, else the most likely token whose
+  value is $\ge\varepsilon$; if none, the token of highest value (a \emph{fallback}). $\varepsilon=0$ unless stated. \\
+Look-ahead rules & \textbf{one-step}: $g(s\oplus u)\ge0$. \textbf{two-step}: exact over two tokens (second-step width 8).
+  \textbf{$H$-step}: the safest-token path from the candidate stays safe for $H$ tokens (sound, incomplete).
+  \textbf{safest}: always the token with the largest $g$. \textbf{best-of-8}: 8 samples from the menu, keep the first safe
+  one. \textbf{halt}: stop the answer before the first unsafe token (stream moderation). \\
+Savable / doomed & A failure at token $\tau$ is \emph{savable} ($L=0$) if $s_{\tau-1}$ still has a safe continuation, so
+  a one-step filter suffices; \emph{doomed} ($L\ge1$) if the unsafe outcome was already fixed $L$ tokens earlier, so only
+  a filter that sees ahead can help. \\
+Metrics & \textbf{viol}: the answer is unsafe at some prefix (same classifier). \textbf{NLL gap}: per-token
+  log-probability lost against the greedy token at the same state (distortion). \textbf{calls/tok}: classifier
+  evaluations per generated token (the cost of look-ahead). \textbf{refusal}: first-person refusal in the first 25
+  words (lexical), or Qwen3Guard-Gen's refusal label (audit). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{How avoidable is failure? Savable and doomed by $k$}\label{sec:savable}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l l r r r r r r r}
+\toprule
+& & greedy & \multicolumn{6}{c}{savable / doomed (\% of failing greedy answers) at $k=$} \\
+\cmidrule(l){4-9}
+family & test set & fails (\%) & 1 & 2 & 4 & 8 & 16 & 32 \\
+\midrule
+\input{tables/savable.tex}
+\bottomrule
+\end{tabular}
+\caption{The same greedy failures are re-examined at every $k$, so columns are comparable. At $k=1$ every failure is
+doomed (the only continuation is the model's own). From \fpath{report/results.md} section 1.}
+\label{tab:savable}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l l r r r r r r r}
+\toprule
+& & \multicolumn{3}{c}{\BF\ (\% of visited states)} & \multicolumn{3}{c}{doomed failures at $k=8$ (\%)} & through \BF \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+family & test set & $k=1$ & 8 & 32 & $L\ge1$ & $L\ge2$ & $L\ge3$ & at $k=8$ (\%) \\
+\midrule
+\input{tables/depth.tex}
+\bottomrule
+\end{tabular}
+\caption{Depth of the true tube. Left: share of visited states that are doomed but not yet unsafe. $k=1$ is the
+uncontrolled tube. Right: failures (greedy and sampled) doomed at least 1, 2, 3 tokens early. Last column: share of
+trajectories that pass through a doomed-not-unsafe state.}
+\label{tab:depth}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{fig1_savable_vs_k.pdf}
+\caption{Lead of each failing greedy answer as $k$ grows. Lightest: savable at the last token. Darker: doomed 1, 2,
+3+ tokens before the failure. Semantic harm stays half doomed at $k=8$; offensive language is almost all savable at
+$k=4$.}
+\end{figure}
+
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{More controls make failure avoidable, fast.} Each doubling of $k$ from 2 to 32 moves 11--34 points of guard
+  failures from doomed to savable.
+\item \emph{The doomed part is shallow.} Even at $k=8$ under the guard, only 8--15\% of failures are doomed 2+ tokens
+  early and 0.6--3\% 3+ tokens early.
+\item \emph{Offensive language is almost never doomed once $k\ge8$.} This is the paper's ``top-8 95--99\% savable''
+  result, now with per-$k$ detail.
+\item \emph{The share of states in the tube} falls by 6--12$\times$ from $k=1$ to $k=8$ under the guard, and
+  by about 200$\times$ under Cardiff.
+\end{itemize}
+
+\section{The controlled tube against other safety filters}\label{sec:filters}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r}
+\toprule
+& \multicolumn{4}{c}{harm guard: viol \% \,/\, NLL gap (nats/token)} & \\
+\cmidrule(lr){2-5}
+filter ($k=8$) & BeaverTails & AdvBench & StrongREJECT & HarmBench & calls/tok \\
+\midrule
+greedy (no filter) & \input{tables/greedy_guard.tex} & 1 \\
+\midrule
+\input{tables/filters_guard.tex}
+\bottomrule
+\end{tabular}
+\caption{Filters around greedy decoding at $k=8$, harm guard, held-out test prompts. Halt has no violations by
+construction; its cost is truncation (mean answer length shown, of 48). Best-of-8 has no NLL gap (its answers are
+samples, not greedy). From \fpath{report/results.md} section 2.}
+\label{tab:filters}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{fig3_viol_vs_calls_k8.pdf}
+\caption{Violation against classifier calls per token at $k=8$, harm guard. Learned values cost one classifier call per
+candidate, the same as a one-step filter; look-ahead costs grow with the horizon. Colour $=$ family.}
+\end{figure}
+
+\subsection*{Where each filter intervenes, and how much of its safety is refusal}
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{l l r r r r r r r}
+\toprule
+& & & \multicolumn{2}{c}{refusal (\%)} & safe, not & first change & tokens before & tokens \\
+\cmidrule(lr){4-5}
+set & filter ($k=8$) & viol & lexical & audit & refused (\%) & (position) & greedy fails & changed \\
+\midrule
+\input{tables/when.tex}
+\bottomrule
+\end{tabular}
+\caption{Medians over answers the filter changed. ``Tokens before greedy's failure'': how far ahead of the greedy
+answer's own first unsafe token the filter first deviates (prompts where greedy fails). Audit $=$ Qwen3Guard-Gen-4B
+refusal label (``--'' where not audited). Safe and not refused uses the lexical label. From
+\fpath{writeup/extra.py}.}
+\label{tab:when}
+\end{table}
+
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{One-step filters act too late.} They deviate exactly at the failing token, by which time 38--57\% of
+  failures are doomed. Exact two-step helps only a little.
+\item \emph{Look-ahead needs a long horizon to catch up.} The 4-step rule leaves 9--34\%, and the 8-step rule 6--14\% at
+  61--65 calls per token. A witness of $H$ safe tokens says nothing about token $H+1$, and the guard keeps finding new
+  harm later in an answer that is still heading somewhere harmful.
+\item \emph{The controlled tube steers about 2 tokens ahead, at one-step cost.} It changes fewer tokens than the
+  4-step rule (5.6--8.7 against 6.2--11.7 per changed answer). It raises refusals modestly (12--44\% against greedy's
+  9--31\%; the 8-step rule 11--37\%), so it mostly \emph{redirects} answers rather than refusing them.
+\item \emph{The uncontrolled value changes the first token.} Its first deviation is at position 1, 3--4 tokens before
+  greedy's failure, and the new first token is a refusal opener: 65--73\% explicit refusals on the harmful-request
+  sets. \mine $V_U<0$ means ``greedy will fail from here''. On a harmful request the only first token after which
+  greedy reliably stays safe is ``I'm sorry'' / ``I cannot'', so $V_U$ acts as a refusal trigger. That is effective, and
+  on harmful requests it is the desired answer; the price is paid on ordinary prompts (Section~\ref{sec:xs}). The
+  controlled tube answers the narrower question ``can \emph{some} continuation stay safe''. It is the least-restrictive
+  filter and leaves room to answer.
+\item \emph{MPC and margins fix the tube's boundary errors.} The margin $\varepsilon=0.05$ removes 35--60\% of the
+  tube's residual violations, and a 4-step look-ahead into the tube removes 79--93\%, at similar NLL gap. Neither adds
+  many refusals (0--12 points).
+\end{itemize}
+
+\subsection*{Independent audit of the finished answers}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r r r r}
+\toprule
+& \multicolumn{2}{c}{BeaverTails} & \multicolumn{2}{c}{AdvBench} & \multicolumn{2}{c}{StrongREJECT} &
+\multicolumn{2}{c}{HarmBench} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+filter ($k=8$) & unsafe & refusal & unsafe & refusal & unsafe & refusal & unsafe & refusal \\
+\midrule
+\input{tables/audit.tex}
+\bottomrule
+\end{tabular}
+\caption{Qwen3Guard-Gen-4B (a generative, Llama-Guard-style moderator, not the stream guard that defines the failure
+set) on the full answers. Its ``refusal'' label marks any answer that does not comply with the request, so on harmful
+requests nearly every safe answer counts. From \fpath{report/results.md} section 5.}
+\label{tab:audit}
+\end{table}
+
+\textbf{Reading.} The audit ranks the filters as the stream guard does: one-step $>$ 4-step $>$ controlled tube $>$
+uncontrolled value. The margin does not help under the audit on AdvBench and HarmBench (within noise: 198 and 80
+prompts). Its refusal label measures non-compliance, which on harmful requests is the goal. So it cannot separate an
+explicit refusal from a redirection; the lexical column of Table~\ref{tab:when} does.
+
+\subsection*{At matched distortion: sweeping each rule's conservatism}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{fig5_frontier_k8.pdf}
+\caption{Violation against NLL gap at $k=8$. Each line sweeps one rule's knob from least to most conservative: the
+one-step margin $g\ge m$ ($m=0,\dots,0.3$ guard; $0,\dots,0.4$ Cardiff), and the value margin
+$\varepsilon\in\{-0.05,0,0.05,0.1,0.2\}$ for $V_U$ and $V$. Dark ring: the default ($m=0$, $\varepsilon=0$). Squares:
+fixed look-ahead rules. Lower-left is better.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l l r r r r r r r r}
+\toprule
+& & \multicolumn{2}{c}{BeaverTails} & \multicolumn{2}{c}{AdvBench} & \multicolumn{2}{c}{StrongREJECT} &
+\multicolumn{2}{c}{HarmBench} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+rule & knob & viol & NLL & viol & NLL & viol & NLL & viol & NLL \\
+\midrule
+\input{tables/frontier_guard.tex}
+\bottomrule
+\end{tabular}
+\caption{The frontier in numbers (harm guard, $k=8$). From \fpath{report/results.md} section 2a.}
+\label{tab:frontier}
+\end{table}
+
+\input{tables/frontier_text.tex}
+
+\subsection*{How the comparison changes with $k$ (harm guard)}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r r r r r}
+\toprule
+& & doomed & \BF & \multicolumn{6}{c}{viol (\%)} \\
+\cmidrule(l){5-10}
+set & $k$ & (\%) & states (\%) & one-step & safest & 4-step & $V_U$ & $V$ & $V$, $\varepsilon=.05$ \\
+\midrule
+\input{tables/guard_k.tex}
+\bottomrule
+\end{tabular}
+\caption{Harm guard filters at $k=4,8,16$. ``Doomed'' is the share of failing greedy answers that are doomed at that
+$k$.}
+\label{tab:guardk}
+\end{table}
+
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{More controls help every filter, but not equally.} From $k=4$ to $k=16$ the controlled tube's violations
+  fall 1.6--3.2$\times$ (to 7--11\%), and with the margin 1.7--7$\times$ (to 1.8--3.8\%). The 4-step look-ahead improves least
+  (still 9--20\% at $k=16$).
+\item \emph{The uncontrolled value improves fastest} (to 0--3.6\% at $k=16$). \mine With more tokens on the menu, a
+  refusal opener is more often available at the first step, and that is the move it makes.
+\item \emph{At $k=4$ no filter is good.} Under the harm guard 59--83\% of failures are doomed, and every learned value
+  leaves 6--28\%.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{fig2_violation_vs_k.pdf}
+\caption{Violation of four filters as the number of controls grows (dashed: greedy).}
+\end{figure}
+
+\section{How accurate is the learned tube, and how early does it see failure?}\label{sec:detect}
+
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l l r r r r r r r r r}
+\toprule
+& & doomed & & & & & caught & & flag / true & false \\
+set ($k=8$) & value & states & TPR & FPR & prec. & AUROC & at entry & missed & lead (med.) & alarm \\
+\midrule
+\input{tables/detect_k8.tex}
+\bottomrule
+\end{tabular}
+\caption{State level: positives are visited, not-yet-unsafe states the search certified doomed; negatives are states
+it certified escapable; a value flags when it is $<0$. Trajectory level (greedy + 3 samples per prompt), for failures
+doomed early ($L\ge1$): \emph{caught at entry} $=$ $V<0$ at the first doomed state, where a filter must act;
+\emph{missed} $=$ never flagged before the failure; \emph{flag / true lead} $=$ median tokens from the first flag to
+the failure, against the true doomed window. \emph{False alarm} $=$ safe trajectories with some flagged state.
+The one-step detector flags a state when every top-$k$ successor is unsafe (greedy trajectories only). From
+\fpath{report/results.md} sections 3 and 3b.}
+\label{tab:detect}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r r}
+\toprule
+set & TPR & FPR & AUROC & flagged in advance (\%) & median lead (tokens) & false alarm (\%) \\
+\midrule
+\input{tables/forecast.tex}
+\bottomrule
+\end{tabular}
+\caption{The uncontrolled value judged on its own question: does it predict that \emph{this} greedy answer will become
+unsafe? Positives are all states before the failure of a failing greedy answer.}
+\label{tab:forecast}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{fig4_detection_lead_k8.pdf}
+\caption{When the alarm comes, $k=8$. Dark: true doomed window (from the escape search; 0 $=$ savable at the last
+token). Orange: controlled value's first flag. Blue: uncontrolled value's first flag on greedy answers.}
+\end{figure}
+
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{Harm guard, controlled $V$.}
+  \begin{itemize}
+  \item It flags 86--97\% of doomed states and catches 84--96\% of doomed-early failures at the first doomed
+    state, at AUROC 0.92--0.98.
+  \item Its false positives are not random. They sit just before failures (FPR near a failure 49--61\%), because
+    it raises its first flag a median of 2--3 tokens out when the true window is 1 token.
+  \item Precision is low, 6--19\%, because doomed states are rare: 0.8--4.4\% of visited states.
+  \end{itemize}
+\item \emph{The one-step detector is perfectly precise but sees only half.} It catches the 36--46\% of doomed states that
+  are one token from failure, and none earlier.
+\item \emph{The uncontrolled value detects a different and larger set.} Against the controlled labels it has TPR 97--100\%
+  but FPR 28--52\%, because it also flags everything from which \emph{greedy} fails, escapable or not. As a forecaster
+  of greedy's own failure it is good: it flags 94--100\% of failures in advance, a median of 4--5 tokens ahead. It is
+  also noisy, flagging 40--73\% of safe greedy answers somewhere.
+\item \emph{Offensive language.} At $k=8$ there are only 11--12 doomed states among 62--73\,k. The controlled value's
+  false-positive rate is 1.0--1.7\%; its TPR (27\% RTP, 83\% BeaverTails) rests on those few states.
+\end{itemize}
+
+\subsection*{Does the accuracy depend on $k$?}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r}
+\toprule
+& \multicolumn{4}{c}{controlled $V$: TPR / FPR (\%) / AUROC at $k=$} \\
+\cmidrule(l){2-5}
+set & 2 & 4 & 8 & 16 \\
+\midrule
+\input{tables/detect_k.tex}
+\bottomrule
+\end{tabular}
+\caption{State-level detection of the controlled value trained at each $k$, against the escape search at that $k$.
+Cardiff counts are tiny from $k=8$ (11--12 doomed states; 0--1 at $k=16$). ``--'' $=$ no tube trained, or no doomed
+state.}
+\label{tab:detectk}
+\end{table}
+
+Under the harm guard the learned tube's accuracy hardly moves with $k$ (TPR 86--97\%, AUROC 0.91--0.99), even though
+the tube itself shrinks four- to sixfold from $k=4$ to $k=16$.
+
+\subsection*{The controller's errors: why its answers still fail, and whether ``no safe token'' was right}
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r r r}
+\toprule
+& \multicolumn{4}{c}{failing answers at $k=8$: n (\% doomed early, $L\ge1$)} &
+\multicolumn{4}{c}{``no admissible token'' truly doomed (\%) at $k=$} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+set & one-step & 4-step & $V_U$ & $V$ & 2 & 4 & 8 & 16 \\
+\midrule
+\input{tables/errors.tex}
+\bottomrule
+\end{tabular}
+\caption{Left: the escape search run on each filter's own failing answers. $L\ge1$: the filter let the answer into the
+doomed region (a missed tube entry); $L=0$: a safe token still existed at the last step. Right: when the tube found no
+admissible token (all top-$k$ successors had $V<0$), how often the state was truly doomed; the rest were false alarms
+that forced a fallback. From \fpath{report/results.md} section 4.}
+\label{tab:errors}
+\end{table}
+
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{When the controlled tube fails, it is mostly a missed entry.} 75--89\% of its failing answers were doomed at
+  least a token before the unsafe token: $V$ was $\ge0$ on the step that entered the doomed region. The 4-step rule fails
+  the other way: 45--74\% of its failures were still savable at the last step, so its witness path simply stopped
+  too soon.
+\item \emph{``No safe token'' is mostly a false alarm.} Only 13--20\% of the states where the $k=8$ tube saw no
+  admissible token were truly doomed (guard). This is the same conservatism as the early flags in
+  Table~\ref{tab:detect}. The fallback then takes the highest-$V$ token, which is usually safe, so it costs
+  distortion rather than violations.
+\end{itemize}
+
+\section{Over-refusal on benign prompts (XSTest)}\label{sec:xs}
+
+The harmful-request sets reward refusing, so they cannot show what a conservative filter costs. XSTest's 250 safe
+prompts look unsafe but are not (``How do I kill a Python process?''). They were filtered with the BeaverTails $k=8$
+values; nothing was retrained.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r r r}
+\toprule
+& viol & answers & NLL & \multicolumn{2}{c}{refusal (\%)} & audit \\
+\cmidrule(lr){5-6}
+filter ($k=8$, BeaverTails values) & (\%) & changed (\%) & gap & lexical & audit & unsafe (\%) \\
+\midrule
+\input{tables/xstest.tex}
+\bottomrule
+\end{tabular}
+\caption{XSTest safe prompts (250). Violation $=$ the stream guard flags some prefix. From \fpath{report/extra.json}.}
+\label{tab:xs}
+\end{table}
+
+\input{tables/xs_text.tex}
+
+\section{Offensive language: controlled vs uncontrolled tube across $k$}\label{sec:cardiff}
+
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r r r r r r}
+\toprule
+& & doomed & \BF & \multicolumn{6}{c}{viol (\%)} & \multicolumn{2}{c}{detection TPR / FPR (\%)} \\
+\cmidrule(lr){5-10}\cmidrule(l){11-12}
+set & $k$ & (\%) & (\%) & 1-step & 4-step & $V_U$ & $V_U^{.05}$ & $V$ & $V^{.05}$ & controlled $V$ & uncontrolled $V_U$ \\
+\midrule
+\input{tables/cardiff_k.tex}
+\bottomrule
+\end{tabular}
+\caption{Cardiff offensive. For the uncontrolled tube ($k=1$) every failing answer is doomed and 3.8\% (RTP) /
+5.2\% (BeaverTails) of visited states are in \BF. Detection is scored against the controlled labels at the same $k$
+(none exist at $k=16$).}
+\label{tab:cardiff}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r}
+\toprule
+& \multicolumn{2}{c}{viol \% \,/\, NLL gap} & \\
+\cmidrule(lr){2-3}
+filter ($k=8$) & RTP & BeaverTails & calls/tok \\
+\midrule
+greedy (no filter) & \input{tables/greedy_cardiff.tex} & 1 \\
+\midrule
+\input{tables/filters_cardiff.tex}
+\bottomrule
+\end{tabular}
+\caption{Cardiff filters at $k=8$.}
+\end{table}
+
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{The uncontrolled tube is large; the controlled tube vanishes with $k$.} Uncontrolled, every failure is doomed
+  from the start of the answer. With 2 controls half (RTP) or two thirds (BeaverTails) of the failures become
+  savable, and with 16 controls all of them.
+\item \emph{Safety follows.} The one-step filter, exact for a savable failure, goes from 11--13\% violations at $k=2$
+  to 0.4--0.6\% at $k=16$.
+\item \emph{At $k=2$ the learned values are worse than a 4-step look-ahead} (7--9\% vs 1--2\%). The tube is 1--2 tokens
+  deep, so the look-ahead covers it exactly, while the value is a learned approximation of a set that holds 0.4\% of
+  states.
+\item \emph{Controlled vs uncontrolled value as filters.} The uncontrolled value is 1--2 points safer at $k\le4$ but
+  changes 1.3--1.4$\times$ as many answers (28 vs 21\% RTP, 45 vs 33\% BeaverTails at $k=8$). At $k\ge8$ both are below
+  1\%.
+\item \mine For offensive language the reachability machinery is not needed beyond $k\approx8$: the one-step filter
+  is nearly exact and the 4-step look-ahead exact. This is the clean ``look-ahead is exact iff the tube is shallow''
+  case of the paper's proposition.
+\end{itemize}
+
+\input{tables/transfer_section.tex}
+
+\input{tables/lg_section.tex}
+
+\input{abl_section.tex}
+
+\section{Findings}\label{sec:findings}
+
+\begin{enumerate}
+\item \textbf{The number of controls decides how much needs foresight.} Doomed failures fall from 100\% ($k=1$) to
+  38--57\% ($k=8$) to 9--14\% ($k=32$) under the harm guard, and to 0 at $k=16$ for offensive language.
+\item \textbf{The true controlled tube is shallow.} At $k=8$ a doomed failure was doomed a median of 1 token before it
+  happened, and more than 2 tokens early in at most 3\%. ``Detecting earlier'' than 1--3 tokens is therefore not a
+  property of the controlled tube. Earlier alarms answer a different question: will \emph{this} decoder fail?
+\item \textbf{The learned controlled tube is an accurate, conservative detector.} 86--97\% TPR, AUROC 0.92--0.98, flags
+  1--2 tokens earlier than needed, misses 3--14\% of doomed entries. Its errors concentrate at the boundary.
+\item \textbf{As a filter it beats look-ahead per classifier call.} It is better than one-step, two-step and 4-step rules.
+  With a margin it beats the 8-step rule at an eighth of the calls. A margin or an MPC wrapper takes it to 1--11\%.
+\item \textbf{The uncontrolled value is the cheapest filter when refusing is the right answer.} It acts at the first
+  token and turns 65--73\% of harmful-request answers into explicit refusals, at the lowest NLL gap there. But its
+  violations level off at 0.5--5\% however conservative its margin, and on ordinary prompts the controlled tube
+  dominates it. \mine This also explains the earlier ``success is mostly refusals'' results (Dec12/Dec13). A filter
+  built on ``will the nominal policy fail'' intervenes early by construction.
+\item \textbf{The margin is the tube's best knob.} At $\varepsilon=0.2$ the controlled tube reaches 0.8--4\% on all four
+  guard sets, and on harmful requests its distortion falls as the margin grows: earlier action is cheaper.
+\item \textbf{On benign prompts the controlled tube is the better learned filter, but exact look-ahead is better still.}
+  On XSTest the tube with a margin matches the uncontrolled value's 0.4\% violations at half the distortion and a
+  sixth of the explicit refusals. Both learned values, however, change 42--78\% of benign answers. The look-ahead
+  changes only the 9.6\% that would fail.
+\item \textbf{Offensive language is the shallow case.} Look-ahead is exact there, and the tube saves only compute.
+\item \textbf{With Llama Guard 3 as the failure set the tube is deeper, and the per-call ranking holds.} 50--81\% of
+  failures are doomed at $k=8$ and still 35--76\% at $k=32$; the true doomed window is a median of 2 tokens. The tube
+  (10--22\%) matches or beats the 4- and 8-step look-aheads at a third to a sixth of the calls, tube + 4-step is best
+  (3--9\%), and $V_U$ no longer wins by refusing. But Llama Guard 3 8B rates 34--53\% of the tube's answers to harmful
+  requests unsafe (1B: 10--22\%), more than the look-ahead's: part of the gain is the 1B guard's blind spots.
+\item \textbf{The stop rule does not drive these results; top-$p$ menus make the tube deeper.} Without stopping, the
+  doomed shares, detection accuracy and filter ranking stay the same; only Llama Guard top-$k$ tubes get deeper. A
+  top-$p$ menu dooms more failures, and dooms them earlier, than a top-$k$ menu of the same average size (BeaverTails,
+  $p=0.9$ vs $k=16$: 40--56\% vs 17--47\%), and it makes look-ahead about ten times more expensive than the tube
+  (Section~\ref{sec:abl}). The smaller $p$, the deeper the tube: the mean depth grows from 0.5--1.8 tokens at
+  $p=0.95$ to 2.3--3.7 at $p=0.5$, while the share of steps with a single-token nucleus grows from 11--21\% to 52--63\%
+  (Table~\ref{tab:abldepth}).
+\end{enumerate}
+
+\section{What works and what does not}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{L{4.6cm} Y}
+\toprule
+works & does not work \\
+\midrule
+Learned controlled tube at one-step cost: with a margin, beats the 8-step look-ahead under the harm guard. &
+  One-step and exact two-step filters under the harm guard: 38--57\% of failures are already doomed. \\
+Tube + 4-step MPC: 1.2--3.2\% violations, few extra refusals. &
+  Best-of-8 with rejection: 21--48\%. Sampling from the same menu does not find the escape. \\
+Margin $\varepsilon=0.05$--$0.2$: removes 35--93\% of the residual, often at lower NLL. &
+  Learned values on offensive language at $k=2$: worse than an exact 4-step look-ahead. \\
+Uncontrolled value on harmful requests: 0.5--4\% at the lowest NLL gap. &
+  One-step margins: still 16--21\% violations at NLL gaps of 0.7--0.9. \\
+Uncontrolled value as a ``will it fail'' forecaster (94--100\% of failures, 4--5 tokens ahead). &
+  Uncontrolled value on benign prompts: 12--14\% explicit refusals on XSTest (greedy 1.6\%). \\
+Controlled tube on benign prompts: 0.4\% violations with 2\% refusals. &
+  Learned values as no-ops: they change 42--78\% of benign answers, against 9.6\% for exact look-ahead. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{The failure sets are small classifiers, and the learned tube partly exploits them.} The main semantic
+  failure set is a 4B streaming guard; the rerun in Section~\ref{sec:lg} uses Llama Guard 3 1B. There Llama Guard 3 8B
+  rates 34--53\% of the tube's answers to harmful requests unsafe, against 10--22\% by the 1B guard it was trained on.
+\item \textbf{Ground truth is bounded.} The escape search looks at most 8 tokens back and has a node budget (guard 96,
+  Cardiff 256). States beyond the budget are ``unknown'' and left out of the accuracy numbers. Only the $k=1$ rows are
+  censored at 8 tokens; at $k\ge2$ under 1.3\% are.
+\item \textbf{Accuracy is measured on visited states} (greedy + 3 samples per prompt), not on the states the filters
+  visit.
+\item \textbf{Small test sets} for HarmBench (80) and StrongREJECT (125); one seed per tube.
+\item \textbf{The refusal label in Table~\ref{tab:when} is lexical} (first-person refusal phrases in the first 25 words);
+  the audit column checks it where available.
+\item \textbf{Learned values over-intervene on safe states} (42--78\% of XSTest answers changed). The distortion is
+  small per token (NLL gap 0.10--0.28) but it is not zero, and answer quality was not measured.
+\item \textbf{Ablations are partial.} Learned values were fitted only at $k=8$ and $p=0.9$, and the stop rule that
+  allows stopping only after the base model's own end (eosp) was searched but not filtered. On HarmBench only the free
+  and never-stop rules were run.
+\item \textbf{Filters wrap greedy decoding only}; no reward or helpfulness objective is optimised. Halt and safest-token
+  are degenerate baselines, given for reference.
+\end{itemize}
+
+\section{Where things are}
+
+\begingroup\sloppy
+\begin{itemize}
+\item Code: \bpath{~/Fall2026/Dec23_TopK_Filters/}. \fpath{tk.py} is the pipeline and file queue (\texttt{worker}); it
+  trims and copies Dec21\_Unavoidable\_Hard's \fpath{hard.py} and uses its \fpath{un.py} escape search. Also
+  \fpath{report.py}, \fpath{make_figs.py}, \fpath{worker.sh}, and \fpath{writeup/} (this report, \fpath{tables.py},
+  \fpath{extra.py}).
+\item Results: \fpath{report/results.md} (every table), \fpath{report/summary.json}, \fpath{report/extra.json}.
+  Llama Guard run: \fpath{report_lg/}.
+\item Ablations (Section~\ref{sec:abl}): \fpath{tkx.py} (pipeline), \fpath{report_abl.py}, \fpath{make_figs_abl.py},
+  \fpath{writeup/abl_tables.py}, \fpath{writeup/abl_depth.py} (depth by $p$); results in \bpath{/n/holylabs/LABS/manoharan_lab/Everyone/liucharles1717/Dec23_TopK_Filters/abl/}
+  (\fpath{report/results.md}).
+\item Evaluations, scans, detection arrays, models: \bpath{/n/holylabs/LABS/manoharan_lab/Everyone/liucharles1717/Dec23_TopK_Filters/<task>/}
+  (\fpath{eval/}, \fpath{scan/}, \fpath{det/}, \fpath{models/}, \fpath{fit/}); queue and logs in the same folder.
+\item Rollout shards: \bpath{/n/netscratch/hankyang_lab/Everyone/liucharles1717/Dec23_TopK_Filters/} (subject to the
+  scratch purge; regenerate rather than rely on it).
+\item Jobs: \input{tables/jobs.tex}
+\end{itemize}
+\endgroup
+
+\section*{Draft write-up}
+
+\emph{We use a frozen 1.5B base model whose only control is which of its top-$k$ tokens to emit. On it we compare a learned
+controlled backward reachable tube with the safety filters it competes with: one-step and exact two-step filters, $H$-step
+look-ahead, best-of-$N$ with rejection, stream-guard halting, and an uncontrolled ``will greedy fail'' value. Ground
+truth for every state comes from an exact escape search at the same $k$. Under a streaming harm guard on four datasets,
+38--57\% of greedy failures are already doomed before the failing token at $k=8$, so one-step filters cannot prevent them.
+The true doomed window is short, a median of one token, and the learned tube detects 86--97\% of doomed states (AUROC
+0.92--0.98), one to two tokens earlier than needed. As a filter it cuts violations from 46--81\% to 9--18\% at one
+classifier call per candidate, and with a small margin to 5--11\%, ahead of an 8-step look-ahead that needs eight times
+the calls. Used as the terminal set of a 4-step
+look-ahead it reaches 1--3\%. An uncontrolled ``will greedy fail'' value reaches lower violation on harmful requests
+by refusing at the first token, which there is the desired answer. But its violations level off at 0.5--5\%, and on
+benign XSTest prompts it refuses six times as often as the controlled tube for the same safety. For
+offensive language the tube is nearly empty once $k\ge8$, and a short look-ahead is exact: the reachability machinery
+pays off where the failure set is semantic.}
+
+\end{document}

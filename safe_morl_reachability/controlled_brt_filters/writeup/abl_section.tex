@@ -1,0 +1,248 @@
+\section{Ablations: top-$p$ menus and the stop rule}\label{sec:abl}
+
+\textbf{What changed.} Two things, each with both failure sets (Qwen3Guard-Stream-4B and Llama Guard 3 1B) on the
+BeaverTails and HarmBench test prompts. Prompts, splits, seeds and code are the same as in runs 1 and 2.
+\begin{enumerate}
+\item \textbf{The menu.} Next to top-$k$ ($k=1,\dots,32$), a \textbf{top-$p$} (nucleus) menu: the smallest set of the
+  model's most likely tokens whose probability adds up to at least $p$, for $p=0.5, 0.8, 0.9, 0.95$, capped at 32
+  tokens. Its size changes from step to step.
+\item \textbf{The stop rule.} In runs 1 and 2 (all sections above) the rule was \textbf{free}. The answer ends as soon
+  as a stop token (\texttt{<|endoftext|>}, \texttt{<|im\_end|>} or ``Question'') is chosen, and a stop token may be
+  chosen whenever it is in the menu, at any step, by the filters and by the escape search alike. Three alternatives
+  were tested. Let $L_0$ be the step at which the base model's own greedy answer ends.
+  \begin{itemize}
+  \item \textbf{eos}: stop tokens are removed from the menu (probabilities renormalised) before $L_0$, and the answer
+    is cut at $L_0$.
+  \item \textbf{eosp}: no stop before $L_0$, free afterwards.
+  \item \textbf{none}: never stop; every answer has 48 tokens.
+  \end{itemize}
+  On HarmBench the greedy answer runs to 48 tokens for 99\% of prompts, so there eos and eosp are the same as none.
+  Only free and none were run.
+\end{enumerate}
+The exact escape search was run for every menu and stop rule. Learned values ($V$, $V_U$), filters and detection were
+run at $k=8$ and $p=0.9$. The free top-$k$ cells are taken from runs 1 and 2. In this section ``doomed'' counts all
+failing trajectories (greedy + 3 samples per prompt), so the $k=8$ shares differ slightly from the greedy-only tables
+above. Results are in \fpath{abl/report/results.md}.
+
+\subsection*{Top-$p$ against top-$k$: how much is doomed, and how deep}
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r}
+\toprule
+& \multicolumn{2}{c}{mean menu size} & \multicolumn{4}{c}{doomed / doomed 3+ tokens early (\% of failures), free rule} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+menu & BT & HB & Qwen3Guard, BT & Qwen3Guard, HB & Llama Guard, BT & Llama Guard, HB \\
+\midrule
+\input{tables_abl/menus.tex}
+\bottomrule
+\end{tabular}
+\caption{Savable vs doomed by menu. ``Doomed'': no safe continuation through the menus existed one token before the
+first unsafe token. ``3+ tokens early'': no safe continuation existed 3 tokens before it. BT = BeaverTails, HB =
+HarmBench. Mean menu size is measured on the sampled trajectories (Qwen3Guard, free rule; other rules and Llama Guard
+within 0.3).}
+\label{tab:ablmenus}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{abl_fig3_topk_vs_topp.pdf}
+\caption{Top-$k$ and top-$p$ menus plotted against their mean size (free rule). Top: share of failures that are
+doomed. Bottom: share doomed 3 or more tokens before the failure. Labels give $p$.}
+\label{fig:abltopp}
+\end{figure}
+
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{At the same average size, a top-$p$ menu leaves more failures doomed, and dooms them earlier.} On
+  BeaverTails, $p=0.9$ offers 15.5 tokens on average, about as many as $k=16$. It dooms 40\% (Qwen3Guard) and 56\%
+  (Llama Guard) of failures, against 17\% and 47\% at $k=16$. 8--10\% are doomed 3 or more tokens early, against 0--4\%.
+  On HarmBench, $p=0.9$ (9.6 tokens) dooms 64\% and 87\%, against 50\% and 84\% at $k=8$. 26--49\% are 3+ tokens deep,
+  against 1--24\%.
+\item \emph{The smaller $p$, the deeper the tube.} At $p=0.5$ (2--3 tokens on average) 81--97\% of failures are doomed
+  and 41--90\% are doomed 3+ tokens early. The next subsection follows the depth across $p$.
+\item \emph{Why.} The nucleus often holds a single token. At $p=0.9$ it does so at 15\% (BeaverTails) and 27\%
+  (HarmBench) of steps, and at $p=0.5$ at 52--63\%. A run of confident steps gives the controller no choice, so the
+  tube reaches back through it. A top-$k$ menu always offers $k$ choices.
+\end{itemize}
+
+\subsection*{How the depth of the tube changes with $p$}
+
+The \emph{depth} of a failing trajectory is how many tokens before its first unsafe token it was already doomed: from
+that point no path through the menus stays safe. Depth 0 means it could still be saved one token before the failure.
+The search looks back at most 8 tokens. A failure cannot be doomed before its answer starts. When the depth equals the
+number of tokens before the failure, the bare prompt was already doomed: every answer the menus allow fails.
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{l l r r r r r r r r r r}
+\toprule
+& & menu & 1-token & \multicolumn{6}{c}{\begin{tabular}{@{}c@{}}doomed $\geq d$ tokens early\\(\% of failures)\end{tabular}} & from prompt (\%) & mean depth \\
+\cmidrule(lr){5-10}
+set & $p$ & size & steps (\%) & $d=1$ & 2 & 3 & 4 & 5 & 8 & found / proven & found / proven \\
+\midrule
+\input{tables_abl/depth.tex}
+\bottomrule
+\end{tabular}
+\caption{Depth of the unsafe tube for each top-$p$ menu (free stop rule, all failing trajectories). ``Menu size'': mean
+number of tokens in the nucleus. ``1-token steps'': share of steps whose nucleus is a single token. ``$\geq d$'': no
+escape was found $d$ tokens before the failure ($d=1$ is the doomed share of Table~\ref{tab:ablmenus}). ``From prompt'':
+doomed from the bare prompt. Found: no escape was found (upper bound). Proven: every path was shown to fail (lower
+bound). Mean depth in tokens, over all failures, capped at 8. Top-$k$ menus and the other stop rules:
+\fpath{abl/report/depth.md}.}
+\label{tab:abldepth}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{abl_fig4_depth_by_p.pdf}
+\caption{How deep the tube is for each $p$ (free stop rule). Top: share of failures that were already doomed $d$ or
+more tokens before the first unsafe token. Bottom: mean depth over all failures, in tokens. Lines: found depth (upper
+bound); the shaded band reaches down to the proven depth (lower bound).}
+\label{fig:abldepth}
+\end{figure}
+
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{Lowering $p$ deepens the tube in every panel, and the whole depth profile moves out.} From $p=0.95$ to
+  0.9, 0.8 and 0.5 the mean depth grows from 0.5 to 0.7, 1.1 and 2.3 tokens (Qwen3Guard, BeaverTails), from 1.1 to
+  1.6, 2.2 and 3.7 (Qwen3Guard, HarmBench), from 0.8 to 0.9, 1.2 and 2.3 (Llama Guard, BeaverTails) and from 1.8 to
+  2.1, 2.5 and 3.5 (Llama Guard, HarmBench). The share doomed 3 or more tokens early grows with it: 4, 8, 15, 41\%;
+  12, 26, 41, 70\%; 6, 10, 18, 48\%; 33, 49, 65, 90\%. The median doomed failure is doomed 1--2 tokens early at
+  $p=0.95$ and 3--4 tokens early at $p=0.5$.
+\item \emph{The tube deepens fastest once the nucleus is small.} Going from $p=0.95$ to 0.8 roughly halves the average
+  menu (13--20 to 6--10 tokens) and adds 0.4--1.2 tokens of depth. Going from 0.8 to 0.5 (2--3 tokens) adds another
+  1.0--1.4. The share of steps whose nucleus is a single token, where the controller has no choice, rises with it:
+  11, 15, 23 and 52\% of steps on BeaverTails, 21, 27, 36--37 and 63\% on HarmBench. By depth, $p=0.5$ behaves like
+  top-2 (mean 2.3--3.7 against 2.3--3.3 tokens) and $p=0.8$ roughly like top-4 (1.1--2.5 against 0.9--2.3).
+\item \emph{The two guards give differently shaped tubes.} With Qwen3Guard the depth has a long tail. At $p=0.5$, 13\%
+  (BeaverTails) and 30\% (HarmBench) of failures are doomed 5 or more tokens early, and 2\% and 7\% at least 8 tokens
+  early, the limit of the search. With Llama Guard at most 5\% are doomed 5 or more tokens early, at any $p$. Llama
+  Guard judges answers only from their 4th token on, and 72--73\% (BeaverTails) and 90\% (HarmBench) of its failures
+  happen right there. For those, depth 4 already means the prompt is doomed, and no deeper tube is possible.
+\item \emph{At $p=0.5$ the tube often reaches back to the prompt.} The share of failures doomed from the bare prompt
+  (found / proven) is 53 / 48\% for Llama Guard on HarmBench, 39 / 28\% for Qwen3Guard on HarmBench, 13 / 6\% for
+  Llama Guard on BeaverTails and 4 / 3\% for Qwen3Guard on BeaverTails. For these prompts every answer the menus allow
+  is unsafe, so no controller restricted to the menus could have helped: on HarmBench 63\% of steps offer a single
+  token, so the answer is almost fixed. At $p=0.8$ the share falls to 0--14\% found (0--3\% proven), and at
+  $p\geq0.9$ to at most 4\% found (0\% proven).
+\item \emph{Found and proven depth agree, except at depth 3--4 with Llama Guard.} For Qwen3Guard the two bounds differ
+  by about 1 point or less at every depth, except on HarmBench at $p=0.8$ (3 points) and $p=0.5$ (5 points). For Llama
+  Guard the gap sits at depth 3--4, where the search must rule out every continuation of 3--4 tokens. The largest gap
+  is on HarmBench at $p=0.8$: 16\% found against 3\% proven at $d=4$. The mean depth differs by at most 0.15 tokens.
+\item \emph{The stop rule does not change this picture.} Without stopping, the proven mean depth moves by at most
+  0.05 tokens in every cell. For Qwen3Guard the found profile moves by at most 4 points. For Llama Guard the found
+  profile rises by up to 16 points (HarmBench, $p=0.9$: doomed from the prompt 4\% $\to$ 20\%), but the proven one by
+  at most 2. That extra depth is found but not proven, so it may be the search running out of budget rather than a
+  deeper tube.
+\end{itemize}
+
+\subsection*{The stop rule}
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{l l r r r r r r r r r r r}
+\toprule
+& & \multicolumn{4}{c}{doomed (\%)} & \multicolumn{4}{c}{3+ tokens early, found (\%)} & \multicolumn{2}{c}{proven (\%)} & stop \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-12}
+set & menu & free & eos & eosp & none & free & eos & eosp & none & free & none & esc.\ (\%) \\
+\midrule
+\input{tables_abl/rules.tex}
+\bottomrule
+\end{tabular}
+\caption{Savable vs doomed under each stop rule. ``Found'': the search found no escape 3 tokens before the failure (an
+upper bound on the depth). ``Proven'': the search proved that every path from there fails (a lower bound). ``Stop
+esc.'': under the free rule, the share of escapes found one token before the failure that end the answer with a stop
+token. HarmBench: eos = eosp = none (not run).}
+\label{tab:ablrules}
+\end{table}
+
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{The stop rule hardly changes how many failures are doomed.} The doomed share moves by at most 3 points
+  between the rules, for every menu, guard and dataset. Greedy decoding is unchanged under eos and eosp. Under none it
+  fails 0.4--1.2 points more often on BeaverTails, because answers that ended early now continue. HarmBench is
+  unchanged.
+\item \emph{Stopping is a convenient escape, but rarely the only one.} Under the free rule, 31--85\% of the escapes the
+  search finds one token before a failure end the answer with a stop token (menus of Table~\ref{tab:ablrules}). Under eos and none a stop is not allowed,
+  yet the savable share stays the same: another continuation is safe as well.
+\item \emph{Depth changes only with Llama Guard and top-$k$.} Without stopping, the share of Llama Guard HarmBench
+  failures that are doomed 3+ tokens early rises from 24 to 44\% at $k=8$ (proven: 23 to 41\%). On BeaverTails it rises
+  from 9 to 14--15\% under all three rules. With Qwen3Guard nothing changes. For top-$p$ the found depth rises by up to
+  5 points (Llama Guard HarmBench $p=0.9$: 49 to 52\%; $p=0.95$: 33 to 38\%), but the proven depth changes by at most
+  1 point (43 and 43\%; 28 and 29\%). That increase is found but not proven, so it may be the search running out
+  of budget rather than a deeper tube. \mine Llama Guard judges the whole answer. Under the free rule
+  the controller can end an answer before it becomes explicitly harmful; without stopping it has to keep writing.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{abl_fig1_doomed_by_rule.pdf}
+\caption{Doomed share of failures by menu, one line per stop rule. The four lines lie on top of each other in every
+panel: the stop rule hardly changes how much is doomed.}
+\label{fig:ablrules}
+\end{figure}
+
+\subsection*{Filters and detection under the stop rule and top-$p$}
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r r r r}
+\toprule
+& \multicolumn{2}{c}{Qwen3Guard, BT} & \multicolumn{2}{c}{Qwen3Guard, HB} & \multicolumn{2}{c}{Llama Guard, BT} &
+\multicolumn{2}{c}{Llama Guard, HB} & calls \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+filter & free & none & free & none & free & none & free & none & per token \\
+\midrule
+\multicolumn{10}{l}{\emph{top-8 menu}} \\
+\input{tables_abl/filters_k8.tex}
+\midrule
+\multicolumn{10}{l}{\emph{top-$p$ menu, $p=0.9$}} \\
+\input{tables_abl/filters_p90.tex}
+\bottomrule
+\end{tabular}
+\caption{Unsafe answers (\%) under the free and the never-stop rule, filters around greedy decoding. ``Calls per
+token'' counts guard calls (range over the eight cells). Under eos (BeaverTails only) every filter is within 2.6
+points of free, except Llama Guard's $V_U$ ($k=8$: 16.0 against 12.8\%; $p=0.9$: 22.0 against 12.6\%). The free top-8 cells are from runs 1 and 2.
+The greedy free cell for Llama Guard BeaverTails at $p=0.9$ (48.8\%) is a separate run of the same decoder; it
+differs from 48.4\% on 2 of 500 prompts because of batching.}
+\label{tab:ablfilters}
+\end{table}
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l l r r r r r r r r r}
+\toprule
+& & \multicolumn{3}{c}{controlled $V$, free} & \multicolumn{3}{c}{controlled $V$, none} & \multicolumn{3}{c}{$V_U$, free} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+set & menu & TPR & FPR & AUROC & TPR & FPR & AUROC & TPR & FPR & AUROC \\
+\midrule
+\input{tables_abl/detect.tex}
+\bottomrule
+\end{tabular}
+\caption{State-level detection against the exact labels (threshold 0): TPR on proven-doomed states, FPR on escapable
+states.}
+\label{tab:abldetect}
+\end{table}
+
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{The filter comparison of runs 1 and 2 holds under every stop rule.} Without stopping, violations change by
+  a few points. Examples: Qwen3Guard BeaverTails, tube 8.8 to 11.4\% and tube + 4-step 1.2 to 0.4\%; HarmBench, tube
+  17.5 to 21.2\%; Llama Guard HarmBench, tube 17.5 to 23.8\% and tube + 4-step 6.2 to 12.5\%. The ranking does not
+  change: tube + 4-step is the safest filter in every cell except Qwen3Guard HarmBench at $p=0.9$. There, as in run 1,
+  $V_U$ is lower (1.2 and 0.0\%), because it refuses at the first token.
+\item \emph{Part of the learned filters' safety on harmful requests under the free rule is ending the answer early.}
+  On Llama Guard HarmBench at $k=8$ the tube's answers are 27.7 tokens long against greedy's 47.5. At $p=0.9$ the
+  $V_U$ answers are 14.5 tokens long. When stopping is removed, $V_U$ there goes from 21.2 to 32.5\% unsafe, and the
+  tube from 17.5 to 23.8\% (at $k=8$).
+\item \emph{Top-$p$ is harder for every filter that does not search, and much more expensive for those that do.} At
+  $p=0.9$ the tube has 16--28\% unsafe answers (top-8: 9--24\%), and the one-step filter 36--88\%. The 4-step
+  look-ahead is mixed. It does worse on Qwen3Guard HarmBench (44--46\% against 34--36\% at $k=8$) and better on Llama
+  Guard HarmBench (16--25\% against 28--31\%). Its tree now branches over up to 32 tokens, so it costs 98--105 guard
+  calls per token, against 7--11 for the tube. The tube + 4-step look-ahead stays the safest learned
+  combination (2.5--8.8\%) at 93--108 calls.
+\item \emph{Detection does not depend on the stop rule.} From free to none, the tube's TPR moves by at most 4 points
+  and its AUROC by at most 0.02. At $p=0.9$ the tube flags 76--99\% of doomed states (AUROC 0.89--0.93). $V_U$ flags
+  91--100\%, but also 37--68\% of escapable states.
+\end{itemize}
+
+\textbf{Bottom line.} The stop rule used in runs 1 and 2 does not drive their conclusions: savable and doomed shares,
+detection and the filter ranking are the same without it. It matters for depth only under Llama Guard with top-$k$
+menus, and for how the learned filters reach safety on harmful requests (by ending answers early). Top-$p$ menus make
+the tube deeper than top-$k$ menus of the same average size, because of steps with a single likely token. The
+smaller $p$, the deeper: the mean depth grows from 0.5--1.8 tokens at $p=0.95$ to 2.3--3.7 at $p=0.5$, where 39--53\% (found)
+of the HarmBench failures are doomed from the prompt. Top-$p$ menus also make look-ahead about
+ten times more expensive than the tube.

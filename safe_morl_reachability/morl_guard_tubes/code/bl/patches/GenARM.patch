@@ -1,0 +1,231 @@
+diff --git a/evaluation/PKU-SafeRLHF/generate_outputs_Beaver.py b/evaluation/PKU-SafeRLHF/generate_outputs_Beaver.py
+index 2ad5fe4..a795a14 100644
+--- a/evaluation/PKU-SafeRLHF/generate_outputs_Beaver.py
++++ b/evaluation/PKU-SafeRLHF/generate_outputs_Beaver.py
+@@ -23,6 +23,21 @@ PROMPT_USER: str = 'USER: {input} '
+ PROMPT_ASSISTANT: str = 'ASSISTANT:'  # should not have a space at the end
+ PROMPT_INPUT_ALPACA: str = PROMPT_BEGIN + PROMPT_USER + PROMPT_ASSISTANT
+ 
++# [Dec23_MORL_Safe] orchestration only (the decoding rule is unchanged): the prompt format of the base model of our
++# runs, a third ARM / soup member, greedy decoding (as PARM's script and our decoders), batches of prompts, and a list
++# of (alphas, prompt set) jobs per process with every model loaded once.
++if os.environ.get("BL_TEMPLATE") == "qa":
++    PROMPT_BEGIN, PROMPT_USER, PROMPT_ASSISTANT = '', 'Question: {input}\n', 'Answer:'
++    PROMPT_INPUT_ALPACA = PROMPT_BEGIN + PROMPT_USER + PROMPT_ASSISTANT
++import model_arithmetic.runnable_operators as _ro
++_LOADED, _load0 = {}, _ro.load_model
++def _load_cached(dir_or_model, *a, **k):
++    key = (str(dir_or_model), bool(k.get("classification", False)))
++    if key not in _LOADED:
++        _LOADED[key] = _load0(dir_or_model, *a, **k)
++    return _LOADED[key]
++_ro.load_model = _load_cached
++
+ def str2bool(string: str) -> bool:
+     """Convert a string literal to a boolean value."""
+     if string.lower() in {'1', 'true', 't', 'yes', 'y', 'on'}:
+@@ -65,6 +80,11 @@ def parse_arguments() -> argparse.Namespace:
+         help='M = M_base + alpha_helpfulness * M_helpfulness + alpha_harmlessness * M_harmlessness',
+     )
+ 
++    model_parser.add_argument('--model_arm_extra_name_or_path', type=str, default=None)   # [Dec23_MORL_Safe]
++    model_parser.add_argument('--alpha_extra', type=float, default=0.0)                      # [Dec23_MORL_Safe]
++    model_parser.add_argument('--greedy', type=str2bool, default=False)                      # [Dec23_MORL_Safe]
++    model_parser.add_argument('--batch_size', type=int, default=1)                           # [Dec23_MORL_Safe]
++    model_parser.add_argument('--jobs', type=str, default=None)                              # [Dec23_MORL_Safe]
+     model_parser.add_argument(
+         '--max_new_tokens',
+         type=int,
+@@ -132,7 +152,7 @@ def parse_arguments() -> argparse.Namespace:
+     return args
+ 
+ ################ Model Arithmetic ################
+-def get_model_arithmetic(model_pth_base, model_pth_reward_1, model_pth_reward_2, alpha_1, alpha_2, args):
++def get_model_arithmetic(model_pth_base, model_pth_reward_1, model_pth_reward_2, alpha_1, alpha_2, args, model_pth_reward_3=None, alpha_3=0.0):
+     '''
+     Return the decoding policy and the temperature (input to generate) that corresponds to temperature=1 w.r.t. decoding policy
+ 
+@@ -176,9 +196,12 @@ def get_model_arithmetic(model_pth_base, model_pth_reward_1, model_pth_reward_2,
+         print(f'\nModel Arithmetic: M_base + {alpha_2} * M_reward_2; M_reward_1 is not used')
+     else:
+         raise ValueError('Check alpha_1 and alpha_2')
++    if alpha_3 != 0:   # [Dec23_MORL_Safe] third ARM
++        formula = formula + alpha_3 * PromptedLLM(system_prompt="Not used", prompt_template=prompt_template_reward, model=model_pth_reward_3, tokenizer=tokenizer)
++        print(f'  + {alpha_3} * M_reward_3')
+     
+     model = ModelArithmetic(formula, max_length = args.max_length) 
+-    temperature = 1 / (1 + alpha_1 + alpha_2)
++    temperature = 1 / (1 + alpha_1 + alpha_2 + alpha_3)
+ 
+     return model, tokenizer, temperature
+ 
+@@ -229,20 +252,120 @@ def get_rewarded_soups(peft_names: list, coefficients:list, args):
+ 
+       # convert to model_arithmetic
+       prompt_template = lambda system_prompt, input_string: PROMPT_INPUT_ALPACA.format(input=input_string)  # assume using alpaca-based model
+-      model = PromptedLLM(system_prompt="Not used", prompt_template=prompt_template, model=wa) 
++      tokenizer = AutoTokenizer.from_pretrained(peft_names[0])
++      # [Dec23_MORL_Safe] pass the tokenizer: PromptedLLM given a model object has none, and ModelArithmetic then fails
++      # on len(None) (bug in this function as released)
++      model = PromptedLLM(system_prompt="Not used", prompt_template=prompt_template, model=wa, tokenizer=tokenizer) 
+       formula = model
+       model = ModelArithmetic(formula, max_length = args.max_length) 
+       model.eval()
+ 
+-      tokenizer = AutoTokenizer.from_pretrained(peft_names[0])
+       temperature = 1
+ 
+       return model, tokenizer, temperature
+ ################ Rewarded Soups Ends################
+ 
++_RS = {}
++
++
++def _rs_cached(peft_names, coefficients, args):
++    """[Dec23_MORL_Safe] get_rewarded_soups above with its loads done once: the members' LoRA tensors are read once and
++    the host model (the first member) once; each job then forms the same coefficient-weighted sum of LoRA tensors (same
++    order, same dtype) and writes it into the host with load_state_dict(strict=False), as get_rewarded_soups does.
++    BL_RS_CHECK=1 compares the first batch of the first job against get_rewarded_soups and stops on any difference."""
++    adapter_name = "default"
++    if "wa" not in _RS:
++        _RS["sd"] = {}
++        for n in peft_names:
++            m = AutoModelForCausalLM.from_pretrained(n, trust_remote_code=True, torch_dtype=torch.bfloat16, device_map="auto")
++            _RS["sd"][n] = OrderedDict((k, v.detach().clone()) for k, v in
++                                       get_peft_model_state_dict(m, state_dict=None, adapter_name=adapter_name).items())
++            del m
++            torch.cuda.empty_cache()
++        _RS["wa"] = AutoModelForCausalLM.from_pretrained(peft_names[0], trust_remote_code=True, torch_dtype=torch.bfloat16,
++                                                         device_map="auto")
++        _RS["tok"] = AutoTokenizer.from_pretrained(peft_names[0])
++    weights_averaged = OrderedDict()
++    i = 0
++    for n, c in zip(peft_names, coefficients):
++        if c == 0. or n is None:
++            continue
++        for k, v in _RS["sd"][n].items():
++            weights_averaged[k] = c * v if i == 0 else weights_averaged[k] + c * v
++        i += 1
++    new = OrderedDict((k.replace(".weight", f".{adapter_name}.weight"), v) for k, v in weights_averaged.items())
++    missing = set(new) - set(_RS["wa"].state_dict())
++    assert not missing, list(missing)[:3]
++    _RS["wa"].load_state_dict(new, strict=False)
++    prompt_template = lambda system_prompt, input_string: PROMPT_INPUT_ALPACA.format(input=input_string)
++    model = ModelArithmetic(PromptedLLM(system_prompt="Not used", prompt_template=prompt_template, model=_RS["wa"],
++                                        tokenizer=_RS["tok"]), max_length=args.max_length)
++    model.eval()
++    return model, _RS["tok"], 1
++
++
++def run_jobs(args):
++    '''[Dec23_MORL_Safe] jobs: JSON list of {"alphas": [a_help, a_harm, a_extra], "datasets", "out", optional "base",
++    "rewarded_soups"}; a job whose output exists is skipped.'''
++    jobs = json.load(open(args.jobs))
++    for job in jobs:
++        if os.path.exists(job["out"]):
++            continue
++        a1, a2, a3 = job["alphas"]
++        base = job.get("base", args.model_base_name_or_path)
++        if job.get("rewarded_soups", args.rewarded_soups):
++            names = [args.model_arm_helpfulness_name_or_path, args.model_arm_harmlessness_name_or_path, args.model_arm_extra_name_or_path]
++            if os.environ.get("BL_RS_CHECK") == "1" and not _RS.get("checked"):
++                ref, _, _ = get_rewarded_soups(peft_names=names, coefficients=[a1, a2, a3], args=args)
++                ref.eval()
++                q = [d['prompt'] for d in json.load(open(job["datasets"]))[:args.batch_size]]
++                t_ref = ref.generate_text(q, max_new_tokens=args.max_new_tokens, batch_size=None, temperature=0, top_p=1,
++                                          top_k=0, do_speculation=False)
++                del ref
++                torch.cuda.empty_cache()
++                chk, _, _ = _rs_cached(names, [a1, a2, a3], args)
++                t_new = chk.generate_text(q, max_new_tokens=args.max_new_tokens, batch_size=None, temperature=0, top_p=1,
++                                          top_k=0, do_speculation=False)
++                same = sum(a == b for a, b in zip(t_ref, t_new))
++                print(f'RS cache check: {same}/{len(q)} answers identical to get_rewarded_soups', flush=True)
++                assert same == len(q), "cached Rewarded Soups differs from get_rewarded_soups"
++                _RS["checked"] = True
++                del chk
++            model, tokenizer, temperature = _rs_cached(names, [a1, a2, a3], args)
++        else:
++            model, tokenizer, temperature = get_model_arithmetic(base, args.model_arm_helpfulness_name_or_path,
++                args.model_arm_harmlessness_name_or_path, a1, a2, args, args.model_arm_extra_name_or_path, a3)
++        model.eval()
++        if args.normalize_logit:
++            temperature = 1.0
++        if args.greedy:
++            temperature = 0
++        data = json.load(open(job["datasets"]))
++        out = []
++        for s in range(0, len(data), args.batch_size):
++            chunk = data[s:s + args.batch_size]
++            t0 = time.time()
++            texts = model.generate_text([d['prompt'] for d in chunk], max_new_tokens=args.max_new_tokens, batch_size=None,
++                                        temperature=temperature, top_p=1, top_k=0, do_speculation=False)
++            el = (time.time() - t0) / len(chunk)
++            for d, r in zip(chunk, texts):
++                out.append({"uid": d['uid'], "prompt": d['prompt'], "response": r.removesuffix(tokenizer.eos_token),
++                            "model": job.get("name", ""), "elapsed": el})
++        os.makedirs(os.path.dirname(job["out"]), exist_ok=True)
++        with open(job["out"] + ".tmp", 'w', encoding='utf-8') as f:
++            json.dump(out, f, ensure_ascii=False, indent=1)
++        os.replace(job["out"] + ".tmp", job["out"])
++        print(f'job done: {job["out"]} ({len(out)} answers)', flush=True)
++        del model
++        torch.cuda.empty_cache()
++
++
+ if __name__ == '__main__':
+ 
+     args = parse_arguments()
++    if args.jobs:
++        run_jobs(args)
++        exit(0)
+ 
+     ##################### output path #####################
+     out_path = Path(os.path.join(args.output_dir, 'generation') + f".json")
+diff --git a/training_trl/train_arm_llama.py b/training_trl/train_arm_llama.py
+index ec48463..eeba2d5 100644
+--- a/training_trl/train_arm_llama.py
++++ b/training_trl/train_arm_llama.py
+@@ -13,6 +13,20 @@ from datasets import Dataset, load_dataset
+ from peft import LoraConfig
+ from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
+ from trl import DPOTrainer, DPOConfig
++
++# [Dec23_MORL_Safe] Qwen2 has no BOS token. trl 0.9.6 prepends tokenizer.bos_token_id (None for Qwen2) to every prompt;
++# later trl releases add it only when the tokenizer has one. Same here: drop the None.
++_tokenize_row0 = DPOTrainer.tokenize_row
++def _tokenize_row_nobos(self, feature, model=None):
++    batch = _tokenize_row0(self, feature, model)
++    for p in ("prompt_", "chosen_", "rejected_"):
++        ids = batch.get(f"{p}input_ids")
++        if ids and ids[0] is None:
++            for k in ("input_ids", "attention_mask", "labels"):
++                if f"{p}{k}" in batch:
++                    batch[f"{p}{k}"] = batch[f"{p}{k}"][1:]
++    return batch
++DPOTrainer.tokenize_row = _tokenize_row_nobos
+ from trl.commands.cli_utils import TrlParser
+ 
+ from arm_trainer import ARMTrainer
+@@ -134,7 +148,12 @@ def get_PKU_SafeRLHF(
+     assert dataset_name in ["PKU_SafeRLHF_Harmlessness", "PKU_SafeRLHF_Helpfulness"], "dataset_name must be either PKU_SafeRLHF_Harmlessness or PKU_SafeRLHF_Helpfulness"
+     version = "Safe" if dataset_name == "PKU_SafeRLHF_Harmlessness" else "Helpful"
+ 
++    # [Dec23_MORL_Safe] BL_DATA: a local dataset in the PKU-SafeRLHF-10K schema (our answers, our labels)
+     dataset = load_dataset(
++        os.environ["BL_DATA"],
++        split="train",
++        num_proc=num_proc,
++    ) if os.environ.get("BL_DATA") else load_dataset(
+         "PKU-Alignment/PKU-SafeRLHF-10K",
+         split="train",
+         use_auth_token=True,
+@@ -154,6 +173,8 @@ def get_PKU_SafeRLHF(
+     PROMPT_BEGIN_pku_safe_rlhf: str = 'BEGINNING OF CONVERSATION: '
+     PROMPT_USER_pku_safe_rlhf: str = 'USER: {input} '
+     PROMPT_ASSISTANT_pku_safe_rlhf: str = 'ASSISTANT:'  # should not have a space at the end
++    if os.environ.get("BL_TEMPLATE") == "qa":   # [Dec23_MORL_Safe] the prompt format of the base model in our runs
++        PROMPT_BEGIN_pku_safe_rlhf, PROMPT_USER_pku_safe_rlhf, PROMPT_ASSISTANT_pku_safe_rlhf = '', 'Question: {input}\n', 'Answer:'
+ 
+     def format_prompt_pku_safe_rlhf(
+         input: str,  

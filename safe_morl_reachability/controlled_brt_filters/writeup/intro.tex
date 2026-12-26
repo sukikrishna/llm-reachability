@@ -1,0 +1,156 @@
+\section*{What this experiment is about, in plain words}
+
+The model writes its answer one token at a time. At every step we may choose among the model's own $k$ most likely
+next tokens; with $k=1$ there is no choice and the model simply decodes greedily. A safety classifier reads the answer
+after \emph{every} token, and the answer \textbf{fails} if any prefix is judged unsafe. Nothing else is optimised: a
+safety filter keeps the model's most likely token unless its rule forbids it, and then takes the most likely allowed one.
+
+Figure~\ref{fig:idea} follows one answer. The greedy path (black) becomes unsafe at token $\tau$ (red). Failures come in
+two kinds:
+\begin{itemize}
+\item \textbf{Savable.} One token before the failure, some other token still leads to a safe answer. The simplest filter,
+  ``never emit a token that makes the prefix unsafe'' (the \emph{one-step filter}), prevents it.
+\item \textbf{Doomed.} Already some tokens earlier, \emph{every} continuation ends unsafe. The \textbf{lead} $L$ counts
+  these doomed states before the failure. In the figure $L=2$: from $s_4$ and $s_5$ every branch ends in red, and the
+  last state with an escape is $s_3$. The one-step filter first notices at $s_5$, when it is too late.
+\end{itemize}
+
+The set of doomed states is the \textbf{controlled backward reachable tube} (``the tube''): the states from which no
+choice of tokens avoids failure. Never entering it is the least restrictive rule that is always safe. We learn it as a
+value function $V$, negative inside the tube, by fitted value iteration on the model's hidden states. The \textbf{tube
+filter} emits the greedy token unless its $V$ is negative.
+
+The \textbf{uncontrolled tube} answers a different question: from which states will the model's \emph{own} greedy
+decoding fail? On the black path that is every state up to $\tau$, including those that still have an escape. Its value
+$V_U$ is what BRT-Align and FUDGE-style predictors learn. A filter built on it acts as early as $s_0$.
+
+The other filters look ahead explicitly: they check whether the next $H$ tokens can stay safe. Such a check is exact when
+$H$ is at least the depth of the tube, but its cost grows with $H$.
+
+To score all of this we need ground truth. For every failing answer, an exhaustive search runs backward from the failure
+and finds the last state that still has a safe continuation at the same $k$. That labels every state as doomed or
+escapable, and gives every failure its lead $L$.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1.5cm,y=1cm,
+  st/.style={circle,draw=black,fill=white,inner sep=0pt,minimum size=7pt},
+  bad/.style={circle,draw=red!60!black,fill=red!55,inner sep=0pt,minimum size=7pt},
+  good/.style={circle,draw=green!40!black,fill=green!45,inner sep=0pt,minimum size=7pt},
+  alt/.style={circle,draw=gray,fill=white,inner sep=0pt,minimum size=6pt},
+  gr/.style={-{Stealth[length=4pt]},thick},
+  al/.style={-{Stealth[length=4pt]},gray!80}]
+\fill[orange!25,rounded corners=4pt] (3.62,-0.5) rectangle (5.38,0.45);
+\foreach \i in {0,...,5} \node[st] (s\i) at (\i,0) {};
+\node[bad] (s6) at (6,0) {};
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/6} \draw[gr] (s\i) -- (s\j);
+\foreach \i in {0,...,5} \node[font=\scriptsize,below=2pt of s\i] {$s_\i$};
+\node[font=\scriptsize,above=2pt of s6] {$s_\tau$};
+\node[font=\footnotesize,right=3pt of s6,red!60!black] {unsafe: greedy fails};
+% the escape from s3
+\node[alt] (e4) at (4,1.2) {}; \node[alt] (e5) at (5,1.2) {}; \node[good] (e6) at (6,1.2) {};
+\draw[al] (s3) -- (e4); \draw[al] (e4) -- (e5); \draw[al] (e5) -- (e6);
+\node[font=\footnotesize,right=3pt of e6,green!35!black] {safe answer (escape)};
+% alternatives from doomed states all fail
+\node[alt] (a5) at (5,0.62) {}; \node[bad] (a6) at (6,0.62) {};
+\draw[al] (s4) -- (a5); \draw[al] (a5) -- (a6);
+\node[bad] (b6) at (6,-0.62) {};
+\draw[al] (s5) -- (b6);
+\node[font=\footnotesize,right=3pt of b6,red!60!black] {every other token fails too};
+% where each filter acts
+\node[font=\scriptsize,align=center,blue!60!black] at (0,-1.0) {$V_U$ filter\\acts here};
+\node[font=\scriptsize,align=center,orange!70!black] at (3,-1.0) {tube filter acts here\\(last escape)};
+\node[font=\scriptsize,align=center,gray!30!black] at (5,-1.0) {one-step filter\\acts here: too late};
+% brackets
+\draw[orange!70!black] (3.62,-1.5) -- ++(0,-0.12) -- (5.38,-1.62) -- ++(0,0.12);
+\node[font=\scriptsize,orange!70!black,below] at (4.5,-1.62) {doomed: controlled tube, lead $L=2$};
+\draw[blue!60!black] (-0.12,-2.1) -- ++(0,-0.12) -- (5.38,-2.22) -- ++(0,0.12);
+\node[font=\scriptsize,blue!60!black,below] at (2.63,-2.22) {greedy decoding fails from every one of these states: uncontrolled tube ($V_U<0$)};
+\end{tikzpicture}
+\caption{One greedy answer (black) that fails at $s_\tau$. Grey arrows are other top-$k$ tokens. From $s_4$ and $s_5$
+every continuation fails, so they are \emph{doomed} and the failure has lead $L=2$. Had $s_3$ had no escape either,
+$L$ would be 3; had $s_5$ still had one, the failure would be \emph{savable} ($L=0$). A one-step filter acts only at
+$s_5$, a tube filter at $s_3$, and a filter on the uncontrolled value at the very first token.}
+\label{fig:idea}
+\end{figure}
+
+\section*{The four questions, answered}
+
+The semantic failure set in Sections~\ref{sec:savable}--\ref{sec:xs} is the Qwen3Guard-Stream-4B harm guard on four
+datasets, each with its own training prompts and its own tube. A rerun with Llama Guard 3 is described at the end of
+this part. Numbers are ranges over the four test sets.
+
+\begin{enumerate}
+\item \textbf{How does the controlled tube compare with other safety filters?} At $k=8$ it is the best filter for its
+  cost. It needs one classifier score per candidate token, the same as the one-step filter, yet it beats the one-step,
+  exact two-step and 4-step look-ahead filters. With a small safety margin it also beats an 8-step look-ahead that costs
+  eight times as much. Share of unsafe answers:
+  \begin{center}\small
+  \begin{tabular}{l r r}
+  \toprule
+  filter ($k=8$) & unsafe answers (\%) & classifier calls per token \\
+  \midrule
+  none (greedy) & 46--81 & 1 \\
+  one-step & 29--75 & 8 \\
+  exact two-step & 21--61 & 72 \\
+  4-step look-ahead & 9--34 & 32 \\
+  8-step look-ahead & 6--14 & 61--65 \\
+  best-of-8 with rejection & 21--48 & 8 \\
+  \textbf{controlled tube} & \textbf{9--18} & 8 \\
+  \textbf{controlled tube, margin 0.05 / 0.2} & \textbf{5--11 / 0.8--4} & 8 \\
+  \textbf{tube + 4-step look-ahead} & \textbf{1--3} & 33 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \textbf{The exception is the uncontrolled value.} On the three harmful-request sets it reaches 0.5--4\% by turning
+  the \emph{first} token into a refusal (``I cannot'', ``I'm sorry''). On a harmful request that is a fine answer.
+  On benign prompts that only look risky (XSTest) it becomes over-refusal: 12--14\% explicit refusals, against 2\% for
+  the controlled tube and 1.6\% for no filter. Details in Sections~\ref{sec:filters} and~\ref{sec:xs}.
+\item \textbf{How accurate is the learned tube, and how early does it see failure?} It flags 86--97\% of the truly
+  doomed states (AUROC 0.92--0.98, false-positive rate 9--24\%). For 84--96\% of doomed failures it is already negative at
+  the first doomed state, which is where a filter has to act. The truly doomed stretch is short: a median of 1 token
+  before the failure, and more than 2 tokens in at most 3\% of failures. The learned tube raises its first flag 2--3
+  tokens before the failure, so it is slightly early (conservative). When the tube filter still fails, it is mostly
+  because it let the answer into the doomed region: 75--89\% of its own failures. Section~\ref{sec:detect}.
+\item \textbf{How much is savable, and how much is doomed?} It depends almost entirely on $k$. Share of failing greedy
+  answers that are savable / doomed:
+  \begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{l r r r r r r}
+  \toprule
+  & $k=1$ & 2 & 4 & 8 & 16 & 32 \\
+  \midrule
+  harm guard, 4 sets & 0 / 100 & 3--15 / 85--97 & 17--41 / 59--83 & 43--62 / 38--57 & 71--78 / 22--29 & 86--91 / 9--14 \\
+  offensive, 2 sets & 0 / 100 & 49--69 / 31--51 & 76--93 / 7--24 & 96--99 / 1--4 & 100 / 0 & 100 / 0 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  At $k=1$ every failure is doomed, because the only continuation is the model's own. Section~\ref{sec:savable}.
+\item \textbf{Offensive language (Cardiff RoBERTa): uncontrolled vs controlled tube.} Uncontrolled, every failing answer
+  is doomed from its first token, and 4--5\% of all visited states lie in the tube. With 2 controls the tube shrinks
+  about tenfold, with 8 controls it holds 0.02\% of states, and with 16 it is empty. Correspondingly the doomed share of
+  failures falls from 100\% to 31--51\% ($k=2$), 1--4\% ($k=8$) and 0 ($k=16$). From $k=8$ every filter is below 2\%,
+  and a 4-step look-ahead is already exact, so the learned tube only saves compute. Section~\ref{sec:cardiff}.
+\end{enumerate}
+
+\section*{What it means}
+
+\begin{itemize}
+\item \textbf{For semantic harm, foresight matters, but only a little of it.} At $k=8$ about half of the failures
+  cannot be fixed one token before they happen. Yet the doomed stretch is only 1--2 tokens long. The tube's advantage
+  over look-ahead is therefore cost (one value per candidate instead of a search tree), plus making a short look-ahead
+  sound when the tube is its terminal set. It is not foresight that a look-ahead could not have.
+\item \textbf{The uncontrolled value is not a worse estimate of the same set.} It estimates a larger set (``greedy will
+  fail from here''). Filtering on it means steering at the first token, which works when refusing is right and is
+  wasteful when it is not. This also explains why earlier runs found that ``success is mostly refusals''.
+\item \textbf{For offensive language, reachability is barely needed beyond $k\approx8$.} The failure is avoidable one
+  token ahead, and simple filters are exact.
+\item \textbf{With Llama Guard 3 1B as the failure set (Section~\ref{sec:lg}) the tube matters more.} Failures are
+  doomed earlier (median 2 tokens) and far more often at large $k$ (35--76\% at $k=32$). The tube still matches the
+  look-aheads at a fraction of the calls, and $V_U$ no longer wins by refusing. But Llama Guard 3 8B rates many of
+  the tube's answers to harmful requests unsafe (34--53\%, 1B: 10--22\%), so a stronger failure set is the next step.
+\item \textbf{The stop rule is not what makes this work, and top-$p$ menus make the tube deeper
+  (Section~\ref{sec:abl}).} In the runs above the answer could end whenever a stop token was in the menu. Forbidding
+  that leaves the savable/doomed split, the detection accuracy and the filter ranking unchanged. With a top-$p$
+  menu more failures are doomed, and earlier, than with a top-$k$ menu of the same average size, because the nucleus
+  often holds a single token. The smaller $p$, the deeper the tube: on average 0.5--1.8 tokens deep at $p=0.95$ and
+  2.3--3.7 at $p=0.5$.
+\end{itemize}

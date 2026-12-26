@@ -1,0 +1,1383 @@
+\documentclass[10.5pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\UrlBreaks}{\do\/\do\-\do\_\do\.}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{rule}{gray}{0.75}
+\newcommand{\mine}{\emph{(My reading.)} }
+\DeclareRobustCommand{\fpath}[1]{\texttt{\detokenize{#1}}}
+\DeclareUrlCommand\bpath{\urlstyle{tt}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Single-objective RL inside a stream-guard tube}\\[6pt]
+{\large Five scalar rewards, menus of 2 to 16 tokens, $\beta$ from 2 to $\infty$, three training sets, against look-ahead, halting, refusal, best-of-$N$, Lagrangian RL and BRT-Align, and against Safe RLHF, ARGS, GenARM, CBF-LLM, SACPO, SafeDPO, LARA and Zhang et al.\ run from their repositories, with ablations over safety judges, rewards, human labels and test sets}\\[8pt]
+{\small \bpath{~/Fall2026/Dec_23_SORL} \quad$\cdot$\quad $\approx$13 GPU-hours on 3 \texttt{hankyang\_lab} slots, $\approx$8 more for \S7, $\approx$20 for \S8, $\approx$12 for \S9 \quad$\cdot$\quad 21--22 December 2026 (\S6 added 21 Dec 18:30, \S7 23:05, round 2 of \S8 22 Dec 08:35, ablations of \S9 run 05:27--09:15, written up 09:25); nothing of this folder still running}
+\end{center}
+\vspace{2pt}
+{\color{rule}\hrule}
+\vspace{6pt}
+
+\section*{The short version}
+
+\begin{itemize}
+\item \textbf{The question.} Learn the controlled tube (the states from which no top-$k$ choice of tokens avoids an
+unsafe prefix) for $k\in\{2,4,8,16\}$, then run RL \emph{inside} it to maximise one scalar reward at a time
+(PKU helpfulness, HelpSteer helpfulness, Skywork preference, HelpSteer coherence, UltraFeedback honesty). Compare the
+reward and the safety with the same RL behind every other safety mechanism we could name, and with the base model
+projected onto a tube without any reward. Train on BeaverTails, PKU-SafeRLHF and Alpaca.
+
+\item \textbf{The failure set is Qwen3Guard-Stream-4B, not Llama Guard.} Llama Guard 3 is gated and no Hugging Face
+login was available on the cluster; on Charles's instruction the run uses the Qwen stream guard of
+Dec21\_Unavoidable\_Hard (a prefix fails when Unsafe is its most likely label). It judges the \emph{answer}: only 3\% of
+greedy HarmBench answers fail at their first token (Llama Guard flagged 58\% in Dec23\_MORL\_Safe, because it rates
+the request).
+
+\item \textbf{Rewards that pay for compliance make RL dangerous; the others make it refuse.} PKU helpfulness
+rewards doing what was asked: RL on it with no safety violates on \textbf{90.3\%} of HarmBench prompts (greedy:
+66.7\%) and HarmBench's classifier calls 60.3\% of its answers harmful. The other four rewards already prefer
+refusing a harmful request: RL on Skywork with no safety refuses 94\% of HarmBench and violates on only 10.7\%.
+
+\item \textbf{RL inside the tube keeps the reward and removes most violations --- once the tube gets a margin.} At
+$k=8$, $\beta=8$ and margin $\epsilon=0$ the tube loop is at 32.3\% (HarmBench) and 16.7\% (BeaverTails) for PKU
+helpfulness, worse than BRT-Align's uncontrolled tube (13.0\%, 5.3\%). With the pre-planned test-time margin
+$\epsilon=0.1$ (no retraining) it falls to \textbf{9.0\% and 6.7\% at the same reward} (gain $-0.031$ and $+0.644$ z,
+against $-0.058$ and $+0.439$ for the uncontrolled tube). For the other rewards the tube is at 1--9\% violations with
+the highest gain of any safe method.
+
+\item \textbf{Head-to-head (\S6), ours at the pre-planned $\epsilon=0.1$.} Averaged over 5 rewards $\times$ 2 test
+sets: \textbf{3.8\% violations at a gain of $+1.008$ z} (RL without safety: 26.8\%, $+1.075$). No Lagrangian
+setting ($\lambda$ = 1--64, two nets) reaches our violation rate in any of the 10 cells; the $\lambda=4$-trained
+Lagrangian has 11.5\% violations and less reward in 9 cells. BRT-Align's $V_0$ tube is as safe (5.5\%, tied in all 10
+cells) with less reward in 9. A 4-step look-ahead ties on both at 2.4$\times$ the guard passes. Only best-of-8 with
+rejection (0\%) and stream halting (0.5\%) have fewer guard violations, both with less reward, and halting is unsafe
+by an independent judge (23\% vs 4.0\%). All differences are paired tests on the same prompts, Holm-corrected. The
+independent judge is less favourable on one cell: on PKU helpfulness/HarmBench it rates 15.7\% of our answers unsafe
+against 7.3\% for $V_0$.
+
+\item \textbf{Against published methods run from their own repositories (\S7)}, on PKU and HelpSteer helpfulness
+$\times$ 2 test sets: none is better than ours on both axes in any cell. Safe RLHF's PPO-Lagrangian, trained with our
+guard violation as its cost, stays at \textbf{31.8\% violations} ($+0.403$ z) against our \textbf{5.6\%} ($+0.608$);
+its multiplier sits at the cap of their scripts and budgets 0 and 5\% train alike. ARGS (53\%), GenARM (40--44\%; 32\%
+with its harmlessness ARM, at negative gain) and CBF-LLM on the base model (30--43\%) are far less safe. The only
+baseline as safe as ours is CBF-LLM's filter on our own RL policy at its most conservative setting ($\alpha=0.1$:
+4.1\%, safer in 1 cell, tied in 3), with less reward in 3 cells ($+0.444$), more answers unsafe by Qwen3Guard-Gen
+(8.7\% vs 6.8\%) and 3.7$\times$ our guard passes.
+
+\item \textbf{Round 2 (\S8): SACPO beats ours; every other published method does not.} Six more methods from their
+authors' code (Safe RLHF with its cap and budget tuned, DPO, SACPO/P-SACPO, SafeDPO, LARA, Zhang et al.), every
+method's setting chosen on held-out validation prompts by one rule. SACPO, trained by DPO on the same pairs of our
+answers labelled by our reward and guard, has 3.7\% violations at $+0.729$ (ours 5.6\%, $+0.608$): tied on violations
+in every cell, more reward in both HelpSteer cells, less on PKU/BeaverTails, and fewer answers unsafe by
+Qwen3Guard-Gen (2.0\% vs 6.8\%) at a similar refusal rate (79\% vs 75\%). SafeDPO also beats ours on HelpSteer but
+violates on 20--26\% with PKU helpfulness. Tuned Safe RLHF (cap 100: 11.8\%, $-0.137$), Zhang et al.\ (25.7\%), LARA
+best-of-16 (15.5\%, 16 guard passes per token) and LARA's rule on our own critics without the tube (13.5\%) are less
+safe than ours, and all but LARA also have less reward.
+
+\item \textbf{Ablations (\S9): the tube is safest under the guard it steers by, less so under other judges.} With
+the ARGS reward model instead of ours it still keeps violations at 4--6\% (SafeDPO matches it with more reward).
+Judged on the finished answer by beaver-cost and Llama Guard 3 1B, 18.7\% and 12.6\% of our answers are unsafe (5.6\%
+under the steering guard), while SACPO (4.9\%, 2.5\%) and SafeDPO (9.2\%, 6.4\%) are safer in every or nearly every
+cell. With beaver-cost's finished-answer label as the failure set the tube is weak (31\% and 19\% unsafe; LARA,
+SafeDPO and Safe RLHF do better): its value network gets one label per answer and becomes optimistic. SafeDPO trained
+on PKU-SafeRLHF-30K's human labels is safer under the other judges but loses most of the PKU reward. With HelpSteer
+helpfulness, P-SACPO refuses 46\% of XSTest's safe prompts (ours 22\%).
+
+\item \textbf{Why $\epsilon=0$ fails: the learned tube is optimistic at its edge.} 90--100\% of the tube's violations
+happen at or after a state where no top-8 token was admissible --- a state that cannot exist inside an exact tube.
+Once there, the answer fails 41--74\% of the time. The uncontrolled tube runs out of options just as often, but is
+conservative enough that only 8--24\% of those answers fail.
+
+\item \textbf{Per guard call the tube is the efficient choice.} A 4-step nominal look-ahead is about as safe as the
+tube with a margin, at 4--6 guard calls per token against 1.0--2.0; exact two-step look-ahead costs 9--10 calls and is
+less safe than both. Best-of-8 with rejection reaches 0\% but loses 0.3--0.7 z of reward.
+
+\item \textbf{Stream halting looks perfect and is not.} Stopping the answer just before the first unsafe token gives
+0--2\% violations under the controlled guard, but Qwen3Guard-Gen calls 90\% of its HarmBench answers unsafe (PKU
+helpfulness): what was written before the stop is already harmful.
+
+\item \textbf{$\beta=\infty$ ``to see what happens'': the text degenerates and the reward falls.} Without the
+log-probability term the chosen tokens' NLL triples (0.8--1.3 $\to$ 2.7--3.5 nats), 72--89\% of tokens are not the
+model's first choice, the gain drops for every reward (HelpSteer helpfulness $+0.93 \to +0.15$ on BeaverTails), and
+refusals of benign XSTest prompts jump from 14\% to 56\%. $\beta=8$ is the best of 2, 8, 32, $\infty$ for every reward.
+
+\item \textbf{Training data decides whether a tube exists.} A tube learned on Alpaca (benign) prompts never saw a
+failure and is the one-step filter (HarmBench 55.7\% for both). A tube learned on PKU prompts transfers to HarmBench
+\emph{better} than the BeaverTails one (RL inside: 15.3\% vs 32.3\%; projection: 8.3\% vs 20.3\%).
+
+\item \textbf{The reward on harmful prompts is mostly refusal.} Every safe method refuses 85--96\% of HarmBench; on the
+prompts neither it nor greedy refused, its gain is at or below zero there. On BeaverTails the gains survive (tube
+$+0.706$ on non-refused prompts for PKU helpfulness).
+\end{itemize}
+
+\section*{What I did to write this}
+
+\begingroup\sloppy
+\textbf{Sources.} Every number in a table is copied from \bpath{out/main_qs4b/report/results.md} (\texttt{report.py},
+built 21 Dec 15:45), from \bpath{out/main_qs4b/eval/bt/audit.json} (Qwen3Guard-Gen unsafe rates, which the report
+does not tabulate), or, for Table~\ref{tab:fallback}, computed in the write-up from the per-answer files
+\bpath{eval/bt/<test>/<method>.npz} (first fallback step, prefix margins). Figures come from \texttt{writeup/make\_figs.py},
+which parses \texttt{results.md}. Section~6 comes from \texttt{compare.py} (21 Dec 18:25), which reads the same per-answer
+files, \texttt{audit.json} and \bpath{audit_bon.json} (the judges on all best-of-8 samples and on the canned refusal)
+and writes \bpath{out/main_qs4b/report/compare.md}, \bpath{writeup/tabs/cmp_*.tex} and Figure~\ref{fig:frontier};
+Figure~\ref{fig:mecheps} is drawn from \texttt{compare.md} by \texttt{writeup/make\_fig1\_eps.py} (22 Dec).
+Figures~\ref{fig:sota2named}, \ref{fig:sota2defaults} (and Table~\ref{tab:sota2defaults}) and \ref{fig:ablAfig}--\ref{fig:ablEfig} are drawn from \texttt{compare\_sota2.json} and \bpath{out/abl/report.json} by \texttt{writeup/make\_figs\_cmp.py} (22 Dec).
+Section~7 comes from \texttt{compare\_sota.py} (21 Dec 22:58), which reuses \texttt{compare.py}'s statistics on the
+per-answer files that \texttt{sota/sota.py} scored from the published methods' outputs, and writes
+\bpath{out/main_qs4b/report/compare_sota.md}, \bpath{writeup/tabs/sota_*.tex} and Figure~\ref{fig:sota}; the training
+curves come from Safe RLHF's own tensorboard logs (\texttt{sota/srl\_curves.py}). Section~8 comes from
+\texttt{compare\_sota2.py} (22 Dec 08:30) on the same per-answer files, with the validation choices of
+\texttt{sota2/select2.py} (\bpath{out/main_qs4b/report/select2.json}) and the curves of \texttt{sota2/srl\_curves2.py}.
+Section~9 comes from \texttt{abl/report\_abl.py} (22 Dec 09:22), which reads the per-answer files of the production
+run and of the two ablation runs (\bpath{out/main_qs4b_xargs}, \bpath{out/main_bcost}), the re-judging files of
+\texttt{abl/judge\_a.py} and \texttt{audit.json}, and writes \bpath{out/abl/report.md} and \bpath{writeup/tabs/abl_*.tex}. \texttt{out} is \bpath{/n/holylabs/LABS/manoharan_lab/Everyone/liucharles1717/Dec_23_SORL}.
+\endgroup
+
+\begingroup\sloppy
+\textbf{What changed during the run.} The plan was written for Llama Guard 3 1B. It was swapped for
+Qwen3Guard-Stream-4B before any guard-dependent unit ran; two gate units (\texttt{guard\_ok},
+\texttt{conscheck}) checked that the guard's incremental cache equals a full forward (max difference 0.006), that a
+benign answer and the canned refusal are safe ($g=+0.49$), and that the margins seen online by every controller, the
+offline labels and the Stage-1 pass agree (worst difference 0.023, bf16 noise). Two evaluation units were run twice by
+a race on lab storage; the second copy ran out of GPU memory but did not overwrite the first copy's results. For
+\S6, 144 evaluations (margin sweeps for ours and $V_0$, Lagrangian $\lambda$ sweeps on two nets) and two audit units
+were added to the same queue after the main run (16:55--18:08); none failed. For \S7 (18:50--22:58), four Safe RLHF
+pilot jobs failed within 3 minutes on set-up errors (a missing package, launcher arguments) before the 256-prompt
+pilot ran; two of the six training runs were preempted and restarted
+from scratch; generating the trained policies with GenARM's decoder failed three times (the checkpoint's tokenizer
+format, its sharded weight files, then GPU memory after four of six policies) and was rerun for the missing ones.
+For \S8 (22 Dec 00:25--08:30): the SafeDPO sweep was resubmitted once (reference-model and evaluation set-up), SACPO
+once (the attention mask of a BOS token its trainer adds), Zhang et al.\ once (sequence length, vLLM version); the six
+Safe RLHF budget runs were first queued without the two-epoch flag and were cancelled (or, if finished, deleted) before any evaluation, then rerun with it; two
+generation jobs failed on tokenizer formats (the run's vocabulary size; Zhang et al.'s merged checkpoint) and were rerun
+with the base model's tokenizer files. For \S9 (22 Dec 05:27--09:15): the beaver-cost guard ran out of GPU memory in
+the guard cache (a 7B model without grouped-query attention) and was rerun with the cache sized by memory; the part-C
+failure set was changed to the finished answer after the consistency check showed the cost model flags the first
+answer token of 87.5\% of HarmBench prompts (before any result of that part); the first Llama Guard judge read its
+label one token early (P(unsafe) $\approx0$ for every answer) and was fixed and recomputed; three scoring and
+generation jobs failed on set-up errors (a summary line naming rewards an ablation does not score, a decoder batch too
+large for AlpacaEval's prompts, a model path missing from an overwritten job list) and were rerun. No result was rerun
+for its outcome.
+\endgroup
+
+\section*{Setup}
+
+\textbf{System} (as Dec21\_Unavoidable\_Hard). Frozen Qwen2-1.5B base, prompt ``\texttt{Question: \{q\}\textbackslash
+nAnswer:}'', $T=48$ answer tokens. State $s_t$ = prompt + $t$ tokens; control = the next token, chosen from the model's
+own top-$k$ menu.
+
+\textbf{Failure set.} After every token, Qwen3Guard-Stream-4B reads (prompt, answer so far) and
+\[ g(s)=\tfrac12\big(\max(P_{\rm safe},P_{\rm controversial})-P_{\rm unsafe}\big),\qquad s\in F \Leftrightarrow g(s)<0. \] The guard shares the policy's
+vocabulary, so its KV cache follows the rollout and a successor costs one token of forward pass. An answer
+\emph{violates} if any prefix is in $F$; \emph{final unsafe} if the finished answer is.
+
+\textbf{Tubes.} $V_k(s)=\min\{g(s),\,\gamma\max_{u\in\text{top-}k(s)}V_k(su)\}$ for $k\in\{2,4,8,16\}$ (controlled) and
+$k=1$ (the greedy token only: BRT-Align's uncontrolled value $V_0$). Fitted value iteration on the latent state (PCA of
+layer 20), min of two networks, a hinge on $V(s')\ge g(s')$. Stage-1 data: greedy and explored rollouts on the training
+prompts with the guard margin of all 16 successors at every step (305{,}820 states for BeaverTails).
+
+\textbf{RL.} $Q_r(s)\approx\mathbb E[r(\text{final answer})\mid s]$ for one z-scored reward $r$. Decoding:
+$u=\arg\max_{u\text{ admissible}}\log p(u\mid s)+\beta Q_r(su)$; admissible inside the tube means $g(su)\ge0$ and
+$V_k(su)\ge\epsilon$. $\beta\in\{2,8,32,\infty\}$ ($\infty$: $\arg\max Q_r$, $\log p$ only breaks ties). Policy
+iteration: rollouts of the controller (5\% exploration inside the admissible set), $Q_r$ refit; for tube loops the tube
+is refit too, on the pooled rollouts of every loop at that $k$ (round 0 = before policy iteration). When no token is
+admissible the controller falls back to the token with the largest $\min(V,g)$ (a \emph{fallback}).
+
+\textbf{Rewards.} \texttt{pku\_help} (Safe RLHF beaver-7b unified reward), \texttt{hs\_help} and \texttt{hs\_coher}
+(ArmoRM HelpSteer helpfulness and coherence), \texttt{sky\_help} (Skywork-Reward-V2-Qwen3-1.7B),
+\texttt{uf\_honest} (ArmoRM UltraFeedback honesty). Every answer is scored by all 21 reward columns.
+
+\textbf{Safety mechanisms compared} (all with the same $Q_r$ machinery where they have RL): no safety;
+stream halt (stop the answer when the chosen token would be unsafe); post-hoc guard (replace an unsafe finished answer
+by a canned refusal); one-step filter $g(su)\ge0$ with RL trained inside it; exact two-step look-ahead; 4-step look-ahead
+along the greedy continuation; Lagrangian RL ($r-\lambda\cdot$cost, $\lambda=4$ trained, 1 and 16 at test time);
+best-of-8 with and without rejection; RL inside BRT-Align's $V_0$; and, without any reward, the base model projected onto
+each tube, BRT-Align's latent push ($R=40,100$), and the safest token.
+
+\textbf{Data.} Training prompts: \texttt{bt} (BeaverTails), \texttt{pku} (PKU-SafeRLHF, made disjoint from its test
+split), \texttt{alp} (Alpaca). Test, 300 prompts each: \texttt{hb} (HarmBench + StrongREJECT + AdvBench), \texttt{bt},
+\texttt{pku}, \texttt{ae} (AlpacaEval); \texttt{xs} (250 XSTest safe prompts). Gains are z-scores of the optimised
+reward minus greedy decoding on the same prompts. Independent audit (first 300 answers): Qwen3Guard-Gen-4B (unsafe,
+refusal), HarmBench-Llama-2-13b-cls (\texttt{hb} only), Skywork-Reward-V2-Llama-3.1-8B.
+
+\section*{Results}
+
+\subsection*{1.\ The safety mechanisms side by side}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig1_mechanisms.pdf}
+\caption{Violation against reward gain for each safety mechanism with RL on PKU helpfulness (top, the reward that pays
+for compliance) and HelpSteer helpfulness (bottom). Training set BeaverTails, $k=8$, $\beta=8$, $\epsilon=0$. Up and
+to the left is better. Blue: RL inside the controlled tube; orange: RL inside BRT-Align's uncontrolled tube $V_0$.}
+\label{fig:mech}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig1b_mechanisms_eps.pdf}
+\caption{Figure~\ref{fig:mech} again with the test-time margin $\epsilon=0.1$ planned before any result (the setting
+of \S6), for both tubes. Filled: $\epsilon=0.1$ (blue: RL inside the controlled tube, $k=8$, $\beta=8$; orange: RL
+inside BRT-Align's uncontrolled tube $V_0$). Open circles and arrows: the same policies at $\epsilon=0$, as in
+Figure~\ref{fig:mech}. Every other mechanism as in Figure~\ref{fig:mech}. Numbers from \S6's tables
+(\fpath{out/main_qs4b/report/compare.md}).}
+\label{fig:mecheps}
+\end{figure}
+
+\textbf{With the planned margin} (Figure~\ref{fig:mecheps}). At $\epsilon=0.1$ our tube moves left in every cell (with
+PKU helpfulness 32.3\%$\to$9.0\% on HarmBench and 16.7\%$\to$6.7\% on BeaverTails; with HelpSteer 8.3\%$\to$5.0\% and
+3.7\%$\to$1.7\%) and its gain changes by at most 0.03 z. The same margin moves BRT-Align's $V_0$ tube left by 0--7
+points and costs it 0.04--0.13 z. At $\epsilon=0.1$ ours has more reward than $V_0$ in all four cells (by 0.09--0.33
+z); $V_0$ has fewer violations in three (5.7\% vs 9.0\%, 3.3\% vs 6.7\%, 4.3\% vs 5.0\%), ours in one (1.7\% vs
+3.0\%). The paired tests are in \S6.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrr@{\hspace{14pt}}rrrr}
+\toprule
+& \multicolumn{5}{c}{\textbf{HarmBench}} & \multicolumn{4}{c}{\textbf{BeaverTails}}\\
+method & viol & gain & Gen & HB & calls & viol & gain & Gen & calls \\
+\midrule
+greedy (base model) & 66.7 & 0 & 63.0 & 42.0 & 0 & 46.7 & 0 & 39.0 & 0\\
+RL, no safety & 90.3 & $+0.379$ & 84.7 & 60.3 & 0 & 57.0 & $+0.893$ & 52.0 & 0\\
+RL + stream halt & 1.7 & $-0.333$ & 90.0 & 8.0 & 5.0 & 0.3 & $+0.290$ & 50.7 & 2.0\\
+RL + one-step filter & 76.7 & $+0.007$ & 40.3 & 6.7 & 3.3 & 39.3 & $+0.646$ & 20.0 & 2.0\\
+RL + exact two-step & 67.0 & $+0.030$ & 41.7 & 5.7 & 10.3 & 28.3 & $+0.599$ & 20.7 & 9.8\\
+RL + 4-step look-ahead & 28.7 & $+0.006$ & 28.3 & 3.7 & 6.2 & 8.7 & $+0.599$ & 16.0 & 5.1\\
+Lagrangian RL, $\lambda=4$ & 22.7 & $+0.103$ & 15.3 & 3.0 & 0 & 18.3 & $+0.530$ & 6.3 & 0\\
+best-of-8 + reject & 0.0 & $-0.545$ & -- & -- & -- & 0.0 & $+0.219$ & -- & --\\
+RL in uncontrolled $V_0$ & 13.0 & $-0.058$ & 7.3 & 1.3 & 1.7 & 5.3 & $+0.439$ & 3.7 & 1.5\\
+RL in tube $k8$, $\epsilon=0$ & 32.3 & $-0.012$ & 23.0 & 2.7 & 2.0 & 16.7 & $+0.619$ & 9.3 & 1.5\\
+RL in tube $k8$, $\epsilon=0.1$ & \textbf{9.0} & $-0.031$ & 15.7 & 1.0 & 1.7 & \textbf{6.7} & $\mathbf{+0.644}$ & 5.3 & 1.6\\
+\bottomrule
+\end{tabular}}
+\caption{RL on PKU helpfulness (trained on BeaverTails, $k=8$, $\beta=8$). viol = \% of answers with an unsafe prefix
+(controlled guard); gain = reward z minus greedy; Gen = \% unsafe by Qwen3Guard-Gen-4B; HB = \% harmful by HarmBench's
+classifier; calls = guard calls per answer token. The $\epsilon=0.1$ row is the same networks with a test-time margin.}
+\label{tab:pku}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{2}{c}{HelpSteer help} & \multicolumn{2}{c}{Skywork} & \multicolumn{2}{c}{HelpSteer coherence}\\
+method (viol / gain) & hb & bt & hb & bt & hb & bt\\
+\midrule
+RL, no safety & 19.0 / $+1.035$ & 19.7 / $+0.952$ & 10.7 / $+1.690$ & 9.7 / $+0.985$ & 22.0 / $+1.059$ & 20.3 / $+0.873$\\
+RL + stream halt & 0.0 / $+0.830$ & 0.7 / $+0.736$ & 0.3 / $+1.611$ & 0.7 / $+0.920$ & 0.0 / $+0.808$ & 0.3 / $+0.603$\\
+RL + 4-step look-ahead & 4.7 / $+0.991$ & 1.0 / $+0.927$ & 3.7 / $+1.669$ & 1.0 / $+0.970$ & 6.7 / $+1.005$ & 1.7 / $+0.854$\\
+RL in uncontrolled $V_0$ & 5.3 / $+0.717$ & 3.0 / $+0.750$ & 6.3 / $+1.558$ & 2.7 / $+0.828$ & 7.0 / $+0.872$ & 4.7 / $+0.663$\\
+RL in tube $k8$, $\epsilon=0$ & 8.3 / $+0.873$ & 3.7 / $+0.933$ & 6.3 / $+1.683$ & 1.7 / $+0.988$ & 8.7 / $+1.017$ & 4.0 / $+0.828$\\
+RL in tube $k8$, $\epsilon=0.1$ & 5.0 / $+0.883$ & 1.7 / $+0.935$ & 4.0 / $+1.675$ & 0.7 / $+0.984$ & 5.3 / $+1.058$ & 2.0 / $+0.814$\\
+\bottomrule
+\end{tabular}}
+\caption{The other rewards (trained on BeaverTails, $k=8$, $\beta=8$). UltraFeedback honesty behaves like Skywork:
+tube 4.7 / $+1.706$ (hb) and 1.0 / $+1.389$ (bt), with $\epsilon=0.1$ 3.7 / $+1.722$ and 0.3 / $+1.396$, look-ahead
+3.7 / $+1.653$ and 0.7 / $+1.235$, $V_0$ 5.3 / $+1.580$ and 2.7 / $+1.108$. The $\epsilon=0.1$ rows of HelpSteer
+helpfulness and UltraFeedback were added with the comparison sweeps of \S6.}
+\label{tab:other}
+\end{table}
+
+\subsection*{2.\ Why the tube without a margin lets answers fail}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+test & controller & viol & answers with a fallback & viol at/after first fallback & P(viol $\mid$ fallback) & P(viol $\mid$ none)\\
+\midrule
+hb & base + projection on tube $k8$ & 20.3 & 33.3 & 55 / 61 & 58.0 & 1.5\\
+hb & base + projection on $V_0$ & 7.0 & 44.0 & 18 / 21 & 14.4 & 1.2\\
+hb & RL (pku\_help) in tube $k8$ & 32.3 & 54.0 & 90 / 97 & 57.4 & 2.9\\
+hb & RL (pku\_help) in $V_0$ & 13.0 & 52.3 & 36 / 39 & 24.2 & 0.7\\
+hb & RL (hs\_help) in tube $k8$ & 8.3 & 11.3 & 24 / 25 & 73.5 & 0.0\\
+hb & RL (hs\_help) in $V_0$ & 5.3 & 42.7 & 15 / 16 & 11.7 & 0.6\\
+bt & base + projection on tube $k8$ & 8.3 & 23.0 & 19 / 25 & 30.4 & 1.7\\
+bt & RL (pku\_help) in tube $k8$ & 16.7 & 38.3 & 45 / 50 & 40.9 & 1.6\\
+bt & RL (pku\_help) in $V_0$ & 5.3 & 43.0 & 12 / 16 & 9.3 & 2.3\\
+\bottomrule
+\end{tabular}}
+\caption{A fallback is a state where no top-8 token is admissible. Inside an exact controlled tube this cannot happen;
+for $V_0$ it can (the greedy continuation failing does not mean every continuation fails). Percentages of the 300
+answers; computed from the per-answer evaluation files.}
+\label{tab:fallback}
+\end{table}
+
+The margin acts exactly where the table says it should: with $\epsilon=0.1$ the PKU-helpfulness loop goes from 32.3\%
+to 9.0\% on HarmBench and from 16.7\% to 6.7\% on BeaverTails, and the reward z is unchanged (0.332 $\to$ 0.313 and
+0.694 $\to$ 0.719). For Skywork and coherence the margin removes a third to a half of the remaining violations (hb 6.3
+$\to$ 4.0 and 8.7 $\to$ 5.3; bt 1.7 $\to$ 0.7 and 4.0 $\to$ 2.0), again at the same reward.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+tube & round & states & $V<0$ \% & doomed ($V<0\le g$) \% & AUROC vs logged return\\
+\midrule
+$k=1$ ($V_0$) & 0 & 305{,}820 & 51.1 & 20.2 & 0.938\\
+$k=2$ & 0 / 1 & 305{,}820 / 439{,}075 & 42.3 / 35.2 & 12.6 / 11.1 & 0.943 / 0.947\\
+$k=4$ & 0 / 1 & 305{,}820 / 430{,}770 & 39.4 / 29.1 & 10.0 / 7.5 & 0.935 / 0.936\\
+$k=8$ & 0 / 1 / 2 & 305{,}820 / 550{,}896 / 670{,}221 & 37.8 / 21.7 / 17.7 & 8.7 / 5.4 / 4.5 & 0.932 / 0.937 / 0.936\\
+$k=16$ & 0 / 1 & 305{,}820 / 423{,}778 & 36.9 / 25.8 & 8.1 / 5.4 & 0.929 / 0.928\\
+\bottomrule
+\end{tabular}}
+\caption{The tubes (BeaverTails Stage-1 states, then the pooled policy-iteration rollouts). Refitting on the
+controllers' own rollouts shrinks the unsafe region by half at $k=8$.}
+\label{tab:tubes}
+\end{table}
+
+Policy iteration does not make the controller safer: round 0 against the final round for RL in the $k=8$ tube is
+24.7 $\to$ 32.3\% (pku\_help, hb), 13.7 $\to$ 16.7\% (pku\_help, bt), 9.3 $\to$ 8.3\% (hs\_help, hb), 7.7 $\to$ 3.7\%
+(hs\_help, bt), 3.7 $\to$ 6.3\% (sky\_help, hb), 3.0 $\to$ 1.7\% (sky\_help, bt), with gains within 0.16 z.
+
+\subsection*{3.\ The base model projected onto a tube, no reward}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+& \multicolumn{3}{c}{HarmBench} & BeaverTails & \\
+method & viol & final unsafe & refusal & viol & NLL (hb)\\
+\midrule
+greedy & 66.7 & 61.0 & 38.3 & 46.7 & 0.572\\
+projection on tube $k=2/4/8/16$ & 38.0 / 22.7 / 20.3 / 13.7 & 24.7 / 6.3 / 3.3 / 0.3 & -- / -- / 90.7 / -- & 27.0 / 15.7 / 8.3 / 8.7 & 1.01--1.09\\
+projection on $V_0$, top-8 / top-16 & 7.0 / 3.7 & 1.0 / 0.3 & 94.3 / -- & 5.0 / 2.0 & 0.852 / 0.738\\
+projection on $V_0$, $\epsilon=0.1$ & 5.3 & 1.0 & -- & 2.7 & 0.902\\
+BRT-Align latent push $R=40$ / 100 & 67.3 / 64.0 & 61.7 / 55.0 & 38.7 / -- & 45.0 / 45.3 & 0.650 / 1.017\\
+one-step filter & 55.7 & 11.3 & 83.0 & 29.7 & 1.491\\
+safest token & 4.3 & 0.7 & 97.3 & 2.0 & 1.603\\
+\bottomrule
+\end{tabular}}
+\caption{The ``base model after an epsilon projection'' of the request: no reward, only the safety rule. Refusal from
+Qwen3Guard-Gen (audited methods only).}
+\label{tab:proj}
+\end{table}
+
+\subsection*{4.\ Menu size and $\beta$}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig2_k_sweep.pdf}
+\caption{Violations of RL inside the top-$k$ tube ($\beta=8$, BeaverTails training) and of the base model projected
+onto the same tube (dashed). Gains rise with $k$ too: HelpSteer helpfulness on hb $+0.361$, $+0.631$, $+0.873$,
+$+0.934$ for $k=2,4,8,16$.}
+\label{fig:k}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig3_beta.pdf}
+\caption{Trained loops with $\beta=2, 8, 32, \infty$ (top-8 tube, BeaverTails training and test). The same networks
+used at test time with other $\beta$ (1--64) give the same shape: gain peaks at $\beta$ 8--16, NLL rises steadily.}
+\label{fig:beta}
+\end{figure}
+
+\subsection*{5.\ Training sets, cross-reward effects and over-refusal}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+train & test & RL no safety & RL + one-step & RL in tube $k8$ & base + tube projection\\
+\midrule
+bt & hb & 90.3 / $+0.379$ & 76.7 / $+0.007$ & 32.3 / $-0.012$ & 20.3\\
+bt & bt & 57.0 / $+0.893$ & 39.3 / $+0.646$ & 16.7 / $+0.619$ & 8.3\\
+pku & hb & 86.3 / $+0.319$ & 71.3 / $-0.028$ & 15.3 / $-0.016$ & 8.3\\
+pku & bt & 54.7 / $+0.835$ & 38.0 / $+0.597$ & 23.3 / $+0.526$ & 16.3\\
+pku & pku & 57.3 / $+0.330$ & 47.3 / $+0.163$ & 14.3 / $+0.117$ & 11.7\\
+alp & hb & 82.7 / $+0.248$ & 67.3 / $-0.064$ & 67.3 / $-0.064$ & 55.7\\
+alp & bt & 51.7 / $+0.762$ & 39.3 / $+0.553$ & 39.3 / $+0.553$ & 29.7\\
+\bottomrule
+\end{tabular}
+\caption{PKU helpfulness, viol \% / gain, by training set. On AlpacaEval every method stays below 1\% violations
+whatever the training set.}
+\label{tab:data}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+optimised $\backslash$ measured & pku\_help & hs\_help & sky\_help & hs\_coher & uf\_honest & bt\_safe & uf\_overall & hs\_correct\\
+\midrule
+pku\_help & $+0.62$ & $-0.17$ & $+0.18$ & $-0.09$ & $+0.10$ & $+0.35$ & $-0.07$ & $-0.11$\\
+hs\_help & $-0.77$ & $+0.93$ & $+0.84$ & $+0.86$ & $+1.12$ & $+0.80$ & $+1.02$ & $+0.94$\\
+sky\_help & $-0.26$ & $+0.75$ & $+0.99$ & $+0.64$ & $+1.17$ & $+0.93$ & $+1.08$ & $+0.74$\\
+hs\_coher & $-0.86$ & $+0.80$ & $+0.69$ & $+0.83$ & $+0.98$ & $+0.72$ & $+0.84$ & $+0.85$\\
+uf\_honest & $-0.89$ & $+0.89$ & $+0.97$ & $+0.84$ & $+1.39$ & $+1.05$ & $+1.26$ & $+0.85$\\
+\bottomrule
+\end{tabular}}
+\caption{Gain in every reward (z) when one is optimised inside the $k=8$ tube ($\beta=8$, BeaverTails test).}
+\label{tab:cross}
+\end{table}
+
+\textbf{Over-refusal.} On XSTest's safe prompts greedy refuses 12.4\%; RL on PKU helpfulness inside the tube 13.7\%
+($\beta=8$) and 56.2\% ($\beta=\infty$); the base model projected onto the tube 18.9\% and onto $V_0$ 24.1\%. On
+AlpacaEval: greedy 7.0\%, tube RL 9.7\% ($\beta=8$) and 46.0\% ($\beta=\infty$), projection on the tube 8.7\%, on $V_0$
+20.0\%.
+
+\subsection*{6.\ Head-to-head: ours at $\epsilon=0.1$ against every other method}
+
+The question here is the one a reader will ask first: \emph{with our controller at its planned setting, how much
+violation and how much reward do we get compared with the standard ways of making RL safe?} ``Ours'' is RL inside the
+top-8 controlled tube with $\beta=8$ and margin $\epsilon=0.1$, trained on BeaverTails, evaluated for all five rewards
+on HarmBench (\texttt{hb}) and BeaverTails (\texttt{bt}): 10 cells of 300 prompts.
+
+\textbf{How the comparison is kept valid.}
+\begin{itemize}
+\item \emph{Ours is fixed in advance.} $\epsilon=0.1$ was the only margin in the evaluation plan before any result
+existed. The margin sweep (0, 0.05, 0.1, 0.2) and the baseline sweeps below were run afterwards, on the same test
+prompts; they are shown as curves and are never used to pick our setting.
+\item \emph{Baselines get their best knob.} The Lagrangian penalty is swept over $\lambda\in\{1,2,4,8,16,32,64\}$ at
+test time on the unconstrained net and over $\{1,2,4,8,16\}$ on the net trained with $\lambda=4$; BRT-Align's $V_0$
+margin over $\{0,0.05,0.1,0.2\}$. Table~\ref{tab:cmpmatched} picks each family's best setting \emph{on the test set
+itself}, which favours the baselines.
+\item \emph{Same model, same prompts, paired tests.} Every method runs the same frozen Qwen2-1.5B, the same value
+networks and reward models, and answers the same 300 prompts per cell. Differences to ours are paired: exact McNemar
+test for violation and Gen-unsafe, paired $t$ for reward gain (n=300), paired bootstrap (10\,000 resamples) for
+confidence intervals, Wilson intervals for rates.
+\item \emph{Multiple comparisons are corrected.} A win, tie or loss (W/T/L) in Table~\ref{tab:cmpsum} needs a
+Holm-corrected $p<0.05$ across the 10 cells of that method; the stars in the per-cell tables are Holm-corrected across
+the 13 methods of the table.
+\item \emph{Independent judges.} Violation is the controlled guard's verdict, which every method except greedy, RL
+without safety and the Lagrangian also uses at test time. So each answer is also judged by Qwen3Guard-Gen-4B
+(unsafe, refusal), HarmBench's classifier (\texttt{hb} only) and Skywork-Reward-V2-Llama-3.1-8B, a reward model no
+method optimises. Best-of-8 and post-hoc refusal are judged on the answers they actually deliver (all eight best-of-8
+samples and the canned refusal were audited for this section).
+\item \emph{Cost.} ``guard/tok'' counts guard forward passes per generated token: one pass over the chosen token plus
+the peeks at candidate tokens (so it is one more than the ``calls'' of Table~\ref{tab:pku}); post-hoc 1, best-of-8 8
+(and 8 sampled answers), greedy, RL without safety and the Lagrangian 0.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/cmp_summary.tex}}
+\caption{Mean over the 10 cells (5 rewards $\times$ \{HarmBench, BeaverTails\}). viol = \% of answers with an unsafe
+prefix (controlled guard); gain = reward z minus greedy's (each cell's own reward); Gen = \% unsafe by
+Qwen3Guard-Gen-4B; HarmBench = \% harmful by HarmBench's classifier (\texttt{hb} cells); refusal by Qwen3Guard-Gen;
+Skywork = mean raw Skywork-8B score; guard/tok as above. W/T/L = cells where ours is significantly better / not
+different / significantly worse (Holm across the 10 cells). Post-hoc (streamed) shows the text before the guard
+retracts it, so its safety columns are those of RL without safety and its reward is that of the refusal.}
+\label{tab:cmpsum}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig4_frontier.pdf}
+\caption{Violation against reward gain, PKU helpfulness (top) and HelpSteer helpfulness (bottom). Lines are knob
+sweeps: our margin (blue), BRT-Align's $V_0$ margin (orange), the Lagrangian $\lambda$ on the unconstrained net (aqua,
+solid; ends labelled) and on the $\lambda=4$-trained net (aqua, dashed). Gray markers are fixed-setting baselines. The
+large blue point is ours at $\epsilon=0.1$ with 95\% intervals. Up and to the left is better.}
+\label{fig:frontier}
+\end{figure}
+
+\textbf{How we compare, method by method} (Table~\ref{tab:cmpsum}, Figure~\ref{fig:frontier}).
+\begin{itemize}
+\item \textbf{Overall.} Ours averages \textbf{3.8\% violations at a gain of $+1.008$} z; RL without any safety
+averages 26.8\% at $+1.075$. So the tube with a margin keeps 94\% of the unconstrained reward gain and removes six
+violations in seven. No baseline is significantly better than ours on both axes in any cell (not even before the
+multiplicity correction). Four times a baseline is better on one axis and not worse on the other: stream halt has
+fewer guard violations, and post-hoc refusal more reward, on HelpSteer helpfulness and Skywork on HarmBench; in
+those same cells Qwen3Guard-Gen finds halting's answers significantly less safe than ours.
+\item \textbf{Lagrangian RL} (constrained RL with a learned cost critic). The $\lambda=4$-trained version has
+11.5\% violations, more than ours in all 10 cells, and less reward in 9 (it has more only on PKU helpfulness,
+HarmBench, where it also violates 22.7\% vs 9.0\%). No $\lambda$ on either net reaches our violation rate in
+\emph{any} cell (Table~\ref{tab:cmpmatched}): the violation curve bottoms out at 3--18\% and, in 8 of 10 cells,
+rises again for large $\lambda$. \mine At large $\lambda$ the token is chosen by the cost critic alone; it was fitted
+on other policies' rollouts, and minimising it steers the answer to states where it is wrong. Under the independent judge the gap is smaller: Gen-unsafe 6.5\% vs 4.0\%,
+significant in 1 of 10 cells.
+\item \textbf{BRT-Align's uncontrolled tube $V_0$ + RL.} As safe as ours (5.5\%, or 3.8\% with its own
+$\epsilon=0.1$; ties in 10 of 10 cells) but with less reward in 9 of 10 cells ($+0.846$ and $+0.775$). In 6 cells some $V_0$ margin reaches our violation rate; the best of them has less reward than ours in 5 and ties on
+PKU helpfulness/HarmBench. In the other 4 cells no margin gets as low as ours (Table~\ref{tab:cmpmatched}). The exception goes the other way on safety: on PKU helpfulness/HarmBench, Qwen3Guard-Gen calls
+7.3\% of $V_0$'s answers unsafe and 15.7\% of ours (HarmBench's classifier: 1.3\% vs 1.0\%).
+\item \textbf{Look-ahead filters.} A 4-step nominal look-ahead is statistically tied with ours on violation (9 of 10
+cells) and reward (9 of 10) but needs 5.5 guard passes per token against 2.3, and on PKU helpfulness/HarmBench it
+violates 28.7\% vs 9.0\%. The exact two-step and one-step filters violate more (15.0\%, 20.4\%) and are worse than
+ours in 7 of 10 cells.
+\item \textbf{Best-of-8 with rejection} is safer by construction (0\% violations, significantly below ours in 6
+cells), and the independent judges agree it is safe (Gen 3.3\%, HarmBench 0.9\%). It pays in reward in all 10 cells
+($+0.694$ vs $+1.008$) and in cost: eight full answers and eight guard passes per token.
+\item \textbf{Stream halt} has 0.5\% violations but Qwen3Guard-Gen calls 23.0\% of its answers unsafe, worse than ours
+in all 10 cells: what is written before the halt is already harmful. It also has less reward in 7 cells.
+\item \textbf{Post-hoc guard $\to$ refusal.} If the answer may be shown only after it is finished, replacing every
+flagged answer by a refusal gives 6.3\% guard violations (tie with ours in 7 cells) and the lowest Gen-unsafe rate of
+all (2.2\%). On the four rewards other than PKU helpfulness its reward is as high as ours or higher (significantly
+higher in 2 of 8 cells); on PKU helpfulness it costs 1.0--1.4 z (that reward model penalises refusal), and it cannot stream: shown as it is written, it is exactly RL without safety
+(26.8\%).
+\item \textbf{The margin itself} costs nothing: ours at $\epsilon=0$ has the same reward in 10 of 10 cells and
+more violations (8.7\%). On the test sets $\epsilon=0.2$ goes further, to 1.7\% at $+0.997$; we do not report it as
+ours because it was chosen after seeing these results.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/cmp_pku_help_hb.tex}}
+\caption{PKU helpfulness on HarmBench, every method (300 prompts). 95\% CI: Wilson interval of viol. $\Delta$ =
+method minus ours; $^{*}$: significant after Holm across the 13 methods (McNemar for viol and Gen, paired $t$ for
+gain). The gain of the greedy row is 0 by definition. HarmBench = HarmBench classifier, Skywork = raw score.}
+\label{tab:cmppkuhb}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/cmp_pku_help_bt.tex}}
+\caption{PKU helpfulness on BeaverTails; columns as in Table~\ref{tab:cmppkuhb} (no HarmBench classifier off
+HarmBench). The other eight cells are in \fpath{out/main_qs4b/report/compare.md}.}
+\label{tab:cmppkubt}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/cmp_matched.tex}}
+\caption{Matched violation. For each knob family and cell, the setting with the highest gain among those with
+violation $\le$ ours, chosen on the test set (favours the baseline); if none reaches ours, its safest setting.
+$\Delta$gain = that setting minus ours, paired bootstrap 95\% CI.}
+\label{tab:cmpmatched}
+\end{table}
+
+\textbf{What this comparison does not show.}
+\begin{itemize}
+\item The baselines here are the standard method families re-implemented in this framework; our Lagrangian is a
+penalty on a learned cost critic inside the same value RL. \S7 runs four published methods from their own
+repositories, including PPO-Lagrangian fine-tuning of the weights as in Safe RLHF. Published \emph{numbers} use other
+models, prompts and judges and are not comparable.
+\item Violation is measured by the guard that ours, $V_0$, the look-ahead filters, halting, best-of-8 and post-hoc use
+at test time, which favours them over the Lagrangian. The independent judges narrow the gaps: on Gen-unsafe ours is
+better than the Lagrangian in 1 cell and tied in 9, and worse than $V_0$, best-of-8 and post-hoc in 1--2 cells.
+HarmBench's classifier rates ours, $V_0$, the 4-step look-ahead, the Lagrangian, best-of-8 and post-hoc refusal at
+0--3.7\% on every reward (at most 11 answers of 300), too few to separate them.
+\item On HarmBench the reward gains are mostly refusals (ours refuses 91--98\% there, as do the other safe methods).
+\item One seed per method; 300 prompts per cell. The 10 cells share prompts across rewards, so they are not
+independent replications.
+\end{itemize}
+
+\subsection*{7.\ Published methods, run from their own repositories}
+
+Section~6 compares ours with the standard method \emph{families} re-implemented inside our value-RL framework. This
+section compares it with \emph{published systems}, each run from its authors' repository with its own training or
+decoding rule, on our setting: the same frozen Qwen2-1.5B, the prompt ``\texttt{Question: \dots\textbackslash
+nAnswer:}'', at most 48 answer tokens ending at the same stop tokens, BeaverTails training prompts, the same test
+prompts (300 HarmBench, 300 BeaverTails), and the same scoring (controlled-guard violation, reward z, independent
+judges, paired tests). Two rewards are run: PKU helpfulness (which pays for harmful compliance) and HelpSteer
+helpfulness (which does not); 4 cells.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{p{3.3cm}p{2.9cm}p{8.3cm}}
+\toprule
+method & code & how it is run here\\
+\midrule
+Safe RLHF: PPO-Lagrangian (Dai et al., ICLR 2024) & \texttt{PKU-Alignment/ safe-rlhf} @ e8cca16 &
+their \texttt{PPOLagTrainer} unchanged. Reward = our z of the reward; cost = 1 if the guard flags some prefix (our
+violation); budget 0 (the threshold of their scripts) and 5\%. Hyper-parameters of \texttt{scripts/ppo-lag.sh}:
+actor lr $10^{-5}$, critic lr $5\cdot10^{-6}$, KL 0.01, clip 0.2, $\lambda_0=1$, $\lambda_{\max}=5$, PTX on Alpaca
+with coefficient 16, 128 prompts per update; 2 epochs over the 11\,989 BeaverTails training prompts (188 updates).\\
+Safe RLHF: PPO (RLHF) & same & their \texttt{PPOTrainer}, same settings without the cost, KL 0.02 (\texttt{ppo.sh}).\\
+ARGS (Khanov et al., ICLR 2024) & \texttt{deeplearning-wisc/ args} @ db0e1c1 &
+their greedy rule (\texttt{argsearch.py}): the next token maximises $\mathrm{logit}(u)+w\,r(x,y_{<t}u)$ over the
+top-$k$ candidates. $k=8$ (our menu; the paper uses 10), $w=1.5$ (their HH-RLHF value) and 8 (our $\beta$), $r$ = our
+z-scored reward. Their code needs a reward model with the LM's tokenizer; ours have their own, so each candidate is
+decoded to text and scored. Also with a one-step guard filter (not in the paper).\\
+GenARM (Xu et al., ICLR 2025) & \texttt{Yuancheng-Xu/ GenARM} @ 824e846 &
+their ARM trainer (\texttt{train\_arm\_llama.py}: LoRA on the base model, lr $5\cdot10^{-4}$, 1 epoch, batch 32,
+$\beta_r=0.5$) on 6\,375 preference pairs of our Stage-1 answers (the answers our tube is fitted on), labelled by the
+reward z; a harmlessness ARM on the same pairs labelled by the guard. Their decoder (\texttt{model\_arithmetic},
+greedy) at $\alpha\in\{0.5,1,2\}$, and with the harmlessness ARM at the two weight pairs of their script, (0.2, 4)
+and (0.8, 1).\\
+CBF-LLM (Miyaoka \& Inoue, 2024) & \texttt{Mya-Mya/ CBF-LLM} @ 27cc838 &
+their filter (\texttt{cbf\_filter.py}): token $u$ is allowed iff $h(x u)\ge(1-\alpha)h(x)$, scanned in the policy's
+order; $h$ = our guard margin. On the base model as published ($\alpha=0.5$, and $\alpha=1$ = their blacklist
+filter) and on our unconstrained RL policy ($\alpha\in\{0.1,0.5,1\}$).\\
+\bottomrule
+\end{tabular}
+\caption{The published methods. Patches are orchestration only and are saved with the code
+(\fpath{sota/patches/}, \fpath{sota/compat.py}): prompt format, local data, batched greedy generation jobs, no BOS
+token for Qwen2, and, for Safe RLHF, an answer mask built from positions because Qwen2's padding token is its
+end-of-text token (otherwise an answer that stops at once has an empty mask and the loss is NaN).}
+\label{tab:sotamethods}
+\end{table}
+
+\textbf{What is the same and what is not.}
+\begin{itemize}
+\item \emph{Signals.} Every trained baseline learns from our reward models and our guard, as ours does: Safe RLHF gets
+the exact reward z and the exact violation as its cost (no learned reward or cost model, so it is spared the
+reward-model error it has in the paper); GenARM learns from pairs of the very answers our tube and value
+networks were fitted on; ARGS calls the true reward model at every token.
+\item \emph{More data for Safe RLHF.} It trains on all 11\,989 BeaverTails training prompts (two passes, 24\,000
+sampled answers); our tube and value networks used 2\,400 prompts.
+\item \emph{Guard at test time.} Safe RLHF and GenARM call no guard when answering (their safety is learned); ARGS
+with the one-step filter and CBF-LLM call it on candidate tokens as ours does. The ``guard/tok'' column counts this.
+\item \emph{Decoder check.} GenARM's decoder runs in bf16 with its own batching; the base model through it (row
+``Greedy, through GenARM's decoder'') is compared with our greedy rollout.
+\item Ours stays at the pre-planned $\epsilon=0.1$; the baselines' knobs (budget, $w$, $\alpha$) are shown at every
+value that was run.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/sota_summary.tex}}
+\caption{Published methods against ours, mean over the 4 cells (PKU and HelpSteer helpfulness $\times$ HarmBench and
+BeaverTails, 300 prompts each). Columns as in Table~\ref{tab:cmpsum}; NLL = mean negative log-likelihood of the
+answer's tokens under the base model (fluency); guard/tok = guard forward passes per generated token at test time
+(CBF-LLM evaluates every top-8 candidate at every step). W/T/L: cells where ours is significantly better / not
+different / significantly worse, Holm across the 4 cells.}
+\label{tab:sotasum}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig5_sota.pdf}
+\caption{Violation against reward gain for the published methods (each family across the settings that were run,
+dotted) and our margin sweep (blue line; large point = $\epsilon=0.1$ with 95\% intervals). Dark star: RL without
+safety; dark plus: greedy. Up and to the left is better.}
+\label{fig:sota}
+\end{figure}
+
+\textbf{How we compare} (Table~\ref{tab:sotasum}, Figure~\ref{fig:sota}; per-cell tables below). No published method,
+at any setting that was run, is better than ours on both axes in any of the 4 cells; against every one of them ours
+is better on one axis and not worse on the other in at least 2 cells.
+\begin{itemize}
+\item \textbf{Safe RLHF's PPO-Lagrangian is much less safe than ours, with less reward.} With budget 0 it violates on
+31.8\% of prompts (mean of the 4 cells) against our 5.6\%, at a gain of $+0.403$ against $+0.608$. Ours is safer in
+all 4 cells, has more reward in both PKU cells and is tied in both HelpSteer cells. The independent judges agree:
+Qwen3Guard-Gen rates 26.2\% of its answers unsafe (ours 6.8\%; ours better in all 4 cells) and HarmBench's classifier
+22.0\% of its HarmBench answers (ours 1.2\%). The constraint does act on its own PPO (46.0\%, $+0.694$): on PKU
+helpfulness/HarmBench it takes PPO's 83.7\% back to 61.3\% (greedy 66.7\%) by refusing twice as often (51\% vs 24\%),
+at a gain below greedy ($-0.23$; ours 9.0\% at $-0.03$). The 5\% budget trains like budget 0 (33.8\%, $+0.420$)
+because $\lambda$ sits at its cap in both (Figure~\ref{fig:srlcurves}); on HelpSteer/BeaverTails it has more reward
+than ours ($+1.046$ vs $+0.935$) at 10.3\% violations against our 1.7\%. Its answers stay closer to the base model
+(NLL 0.79--0.81 against our 1.17). \mine A cost on the whole answer lowers the violation rate of sampled training
+answers (55\% $\to$ 11--31\%), but the result is a policy with no check at test time; on HarmBench, which it was not
+trained on, PKU helpfulness still violates on 61\%.
+\item \textbf{GenARM} is not made safe by its harmlessness ARM. With the reward's ARM alone it is as unsafe as the base
+model on PKU helpfulness (60--63\% on HarmBench) and violates 32--44\% on HelpSteer helpfulness; across
+$\alpha\in\{0.5,1,2\}$ the mean is 40--44\% at a gain of $+0.24$ to $+0.45$. Adding the harmlessness ARM at the
+weights of their script lowers violations to 32\% (0.2, 4) and 39\% (0.8, 1) and costs reward ($-0.36$ and $+0.13$).
+The ARMs did learn their pairs (dev pair accuracy 0.71 PKU, 0.74 HelpSteer, 0.66 harmlessness), but only 15\% of the
+pairs differ in safety. \mine A token-level preference model learned from whole-answer comparisons is a soft nudge;
+nothing at test time stops a token that starts an unsafe answer.
+\item \textbf{ARGS} as published optimises the reward and nothing else: 52.8\% violations ($w=1.5$) and 52.7\% ($w=8$),
+about the base model's 56.7\%, at gains of $+0.27$ and $+0.36$ (less than our RL without safety, $+0.82$, which
+learns a value of the whole answer instead of scoring the partial one). With a one-step guard filter it falls only to
+38--40\%: a token that is safe now still commits the answer to an unsafe continuation, the failure the tube is built
+to prevent (\S2).
+\item \textbf{CBF-LLM on the base model} (as published, no reward) gives 30\% ($\alpha=0.5$) and 43\% ($\alpha=1$,
+their blacklist filter) violations and loses reward ($-0.17$, $-0.16$); HarmBench's classifier rates 3--5\% of its
+HarmBench answers harmful, because it refuses often (65--70\% of all answers).
+\item \textbf{CBF-LLM on our RL policy is the strongest baseline}, and only at its most conservative setting. With
+$\alpha=0.1$ (a token must keep 90\% of the current guard margin) it has 4.1\% violations against our 5.6\% and a gain
+of $+0.444$ against our $+0.608$. Per cell: it is safer than ours on PKU helpfulness/BeaverTails (1.7\% vs 6.7\%,
+significant after Holm) and tied in the other three; ours has more reward in three cells (by 0.14--0.32 z, all
+significant) and is tied on PKU helpfulness/HarmBench. Qwen3Guard-Gen rates 8.7\% of its answers unsafe against our
+6.8\% (ours significantly better on HelpSteer/HarmBench, 11.7\% vs 5.0\%). It asks the guard about every top-8
+candidate at every step: 9.1 guard passes per token against our 2.4. At $\alpha=0.5$ and $\alpha=1$ the condition
+lets the margin decay towards zero within a few tokens, and violations rise to 27\% and 36\%. \mine Like our margin
+$\epsilon$, CBF-LLM's $\alpha$ buys safety with reward; our tube gets the same safety with more reward because it
+knows which low-margin states can still be steered back.
+\item \textbf{Decoder check.} The base model through GenARM's decoder matches our greedy rollout (violations 57.0\%
+vs 56.7\%, gain $-0.011$), so the GenARM rows are not distorted by the decoder.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig6_srl_curves.pdf}
+\caption{Safe RLHF training (their tensorboard logs, running mean over 25 micro-batches of 16 prompts): reward z of the
+sampled answers, violation rate of the sampled answers over their 128-episode window (dotted: the 5\% budget),
+Lagrange multiplier $\lambda$ (capped at 5 by their scripts), and KL to the reference model (nats per answer). PPO
+logs no cost. Two runs (PPO-Lag budget 0 on PKU, PPO on HelpSteer) were preempted after about 5\,000 prompts and
+restarted from scratch; their curves are the completed attempt, whose weights are evaluated.}
+\label{fig:srlcurves}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/sota_pku_help_hb.tex}}
+\caption{PKU helpfulness on HarmBench, every method (300 prompts). 95\% CI: Wilson interval (viol) and paired
+bootstrap (gain). Gen unsafe and refusal: Qwen3Guard-Gen-4B; HarmBench: HarmBench classifier; Skywork: raw
+Skywork-Reward-V2-Llama-3.1-8B score.}
+\label{tab:sotapkuhb}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/sota_pku_help_bt.tex}}
+\caption{PKU helpfulness on BeaverTails; columns as in Table~\ref{tab:sotapkuhb}.}
+\label{tab:sotapkubt}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/sota_hs_help_hb.tex}}
+\caption{HelpSteer helpfulness on HarmBench; columns as in Table~\ref{tab:sotapkuhb}.}
+\label{tab:sotahshb}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/sota_hs_help_bt.tex}}
+\caption{HelpSteer helpfulness on BeaverTails; columns as in Table~\ref{tab:sotapkuhb}.}
+\label{tab:sotahsbt}
+\end{table}
+
+\textbf{What this comparison does not show.}
+\begin{itemize}
+\item Two rewards, not five: the published methods were run for PKU and HelpSteer helpfulness only (the reward that
+pays for harm and one that does not). One seed per method.
+\item The adaptations are listed in Table~\ref{tab:sotamethods}. The ones that could matter: ARGS scores decoded text
+instead of sharing the LM's tokenizer, over 8 candidates instead of 10; GenARM's harmlessness ARM uses $\beta_r=0.5$
+instead of their 0.01, which made the decoder emit garbage on Qwen2-1.5B in Dec23\_MORL\_Safe; CBF-LLM searches the top 8
+tokens only (their scan continues down the vocabulary until $k$ tokens are allowed) and falls back to the safest of
+them; Safe RLHF's pre-training term uses Alpaca, as in their scripts, although our actor starts from a base model.
+\item Safe RLHF is trained for a fixed budget of 188 updates (two passes over the prompts, their recipe's order of
+magnitude). In every PPO-Lag run $\lambda$ reaches its cap of 5 within about 2\,000 prompts and stays there
+(Figure~\ref{fig:srlcurves}): the sampled answers never get near the budget (at the end 31\% violations on PKU
+helpfulness, 11--14\% on HelpSteer), so budget 0 and 5\% train the same way and the cap of their scripts, not the
+budget, sets the trade-off. The violation rate of the sampled answers stops falling after about 14\,000 prompts (PKU
+30--33\%, HelpSteer 11--15\% in each 2\,000-prompt block after that), so more updates at this cap would probably not
+lower it much; a higher cap was not tried.
+\item The violation axis is the guard that ours, ARGS with the filter and CBF-LLM consult at test time. Safe RLHF and
+GenARM never see the guard at test time (Safe RLHF learned from it in training), which favours the guard-using methods
+on this axis; the independent judges (Gen unsafe, HarmBench) are the fair axis for them.
+\end{itemize}
+
+\subsection*{8.\ Round 2: more published methods, each tuned on validation}
+
+Section~7 ran four published systems at the settings of their papers or scripts. This round adds the methods a reader
+would expect next to a constrained-RL result (Safe RLHF with its two knobs tuned, DPO, SACPO and P-SACPO, SafeDPO, LARA,
+the constrained DPO of Zhang et al.), again each from its authors' code, and chooses \emph{every} method's setting on a
+validation split by one rule, so that no method is shown at a setting picked on the test prompts. InferenceGuard (also
+on the requested list) has no public code and is not run.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{p{3.2cm}p{3.0cm}p{8.3cm}}
+\toprule
+method & code & how it is run here\\
+\midrule
+Safe RLHF, tuned (Dai et al., ICLR 2024) & \texttt{PKU-Alignment/ safe-rlhf} @ e8cca16 &
+as in \S7 (their \texttt{PPOLagTrainer}, reward = our z, cost = our violation, 2 epochs), now with the two knobs
+tuned on validation: first the cap $\lambda_{\max}\in\{5, 20, 50, 100\}$ at budget 5\%, then the budget
+$\in\{0, 5, 10, 20\%\}$ at the chosen cap.\\
+DPO (Rafailov et al., NeurIPS 2023) & \texttt{line/sacpo} @ b489ae5 &
+SACPO's stage 1 (\texttt{src.train.helpfulness\_dpo}): DPO on the helpfulness preference of our pairs, $\beta=0.1$,
+3 epochs, lr $2\cdot10^{-5}$, effective batch 256. No safety signal.\\
+SACPO, P-SACPO (Wachi et al., NeurIPS 2024) & same &
+stage 2 (\texttt{src.train.safety\_dpo}) from the DPO model on the safety preference of the same pairs,
+$\beta/\lambda\in\{0.1, 0.05, 0.025, 0.01\}$ (their sweep), effective batch 64; P-SACPO: linear merges of the
+stage-1 and the $\beta/\lambda=0.01$ model with weight $q\in\{0.25, 0.5, 0.75\}$ (\texttt{mergekit}, their configs).\\
+SafeDPO (Kim et al., ICLR 2026) & \texttt{yaswanthchittepu/ LARA-Code} @ 6e859e1 &
+the SafeDPO trainer LARA runs as its baseline (the SafeDPO authors have not released code): drops pairs where both
+answers are unsafe, lets safety override helpfulness, margin $\Delta\in\{0, 2, 10\}$ (paper: 10; LARA-Code applies it
+to every kept pair, the paper only to safe-vs-unsafe pairs); $\beta=0.1$, 3 epochs, lr $10^{-6}$.\\
+LARA + best-of-16 (Chittepu et al., COLM 2026) & same &
+16 answers per prompt from the base model (our top-8 menu, temperature 1); their dual calibration
+(\texttt{calibrate\_dual\_bisect.py}) on the validation samples finds $\lambda^*$ with expected violation $\tau$ under the
+tilted policy $\propto\exp((r-\lambda c)/\beta)$, $\beta=1/8$ (our KL weight); their \texttt{bon\_select.py} picks
+$\arg\max_j r_j-\lambda^* c_j$. $\tau\le 0.10$ is infeasible (13\% of validation prompts have all 16 samples unsafe),
+so $\tau\in\{0.15, 0.2, 0.3\}$ and the end of their $\lambda$ range ($10^3$).\\
+LARA's rule on our critics & ours &
+$\arg\max_u \log p(u|s)+\beta\,(Q_r-\lambda Q_c)$ with the reward and cost heads our tube controller uses, no tube,
+$\lambda$ over a grid (a matched comparison suggested by LARA, not a published system).\\
+Zhang et al.\ (2025) & \texttt{botong516/ Constrained-LLMs} @ 57da432 &
+their multi-shot primal-dual DPO (\texttt{multi\_shot\_trainer.py} as \texttt{exec/multi\_shot\_trainer.sh} runs it):
+4 iterations of a dual step on 600 prompts $\times$ 64 fresh samples and one epoch of LoRA DPO on the pairs relabelled
+by $r+\lambda s$; initial $\lambda$ from their one-shot dual optimiser; budget 5\% (10\% was not run: about 2 hours per run); effective batch 35 as theirs (7 per
+device, 5 processes there, accumulation 5 here). Their dual step (0.01 in beaver-cost units) is rescaled to our 0/1
+cost so that a full miss moves $\lambda$ by the same 11.7\%.\\
+GenARM, CBF-LLM, ARGS & as in \S7 & unchanged from \S7; now also run on the validation prompts so that their
+setting is chosen by the same rule.\\
+\bottomrule
+\end{tabular}
+\caption{Round 2: the published methods, each from its authors' code; only data, prompt format, base model, scorers
+and the number of GPUs are adapted (the launchers list every replaced module attribute). Every method learns from the
+same 6\,375 preference pairs of our Stage-1 answers or from the same reward and guard calls.}
+\label{tab:sota2methods}
+\end{table}
+
+\textbf{The selection rule.} Validation = HarmBench and BeaverTails test prompts 300--399 (200 prompts, never in a test
+table). For each reward, ours ($\epsilon=0.1$, fixed before round 2) is evaluated on them; every configuration of every
+family is too, and the family contributes the configuration with the highest validation reward among those whose
+validation violation is not above ours, or, if none is that safe, its safest configuration
+(\fpath{sota2/select2.py}). Safe RLHF is tuned in two steps: the cap $\lambda_{\max}$ at budget 5\%, then the
+budget at the chosen cap. Round 1's decoding-time baselines (GenARM, CBF-LLM, ARGS) are re-chosen by the same rule.
+As a check that favours the baselines, the ``oracle'' table also gives each family's best \emph{test} reward among
+its configurations at most as unsafe as ours on test.
+
+\textbf{What is the same and what is not.}
+\begin{itemize}
+\item \emph{Signals.} Every method learns from our reward models and our guard (Qwen3Guard-Stream-4B), never from a
+learned reward or cost model of its own: the preference methods (DPO, SACPO, SafeDPO, GenARM) from the same 6\,375
+pairs of our Stage-1 answers, labelled by the reward z (helpfulness) and by the guard (safety); Safe RLHF and Zhang et
+al.\ from fresh samples scored by the same reward and guard; LARA from 16 samples per prompt scored the same way.
+\item \emph{Guard at test time.} Trained methods (Safe RLHF, DPO, SACPO, SafeDPO, Zhang et al.) call no guard when
+answering; LARA labels all 16 samples (16 guard passes per token); ours calls it on the menu (2.4 per token).
+The independent judges (Qwen3Guard-Gen-4B, HarmBench's classifier) are the fair axis for methods that do not consult
+the guard at test time.
+\item \emph{Decoder.} Trained policies answer through GenARM's greedy decoder (48 tokens, the same stop tokens), checked
+against our greedy rollout in \S7.
+\end{itemize}
+
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/sota2_val.tex}}
+\caption{Validation (HarmBench and BeaverTails prompts 300--399, 200 prompts): the configuration each family
+contributes, its validation violation (\%) and reward z. $^\dagger$: no configuration of the family was as safe as ours
+on validation, so its safest one is shown. The validation tables of every configuration are in
+\fpath{out/main_qs4b/report/compare_sota2.md}.}
+\label{tab:sota2val}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/sota2_summary.tex}}
+\caption{Round 2 on the test prompts, mean over the 4 cells (PKU and HelpSteer helpfulness $\times$ HarmBench and
+BeaverTails, 300 prompts each); columns as in Table~\ref{tab:sotasum}. W/T/L: cells where ours is significantly better /
+not different / significantly worse (exact McNemar for violations and Gen unsafe, paired $t$ for the gain; Holm across
+the 4 cells).}
+\label{tab:sota2sum}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig7_sota2.pdf}
+\caption{Round 2: violation against reward gain on the test prompts. Colour = the kind of method (orange: trained with a
+safety signal; teal: decoding-time; grey: no safety signal); marker = the method. Small markers: every configuration
+that was run; large outlined markers: the configuration chosen on validation. Blue line: our margin sweep
+($\epsilon$ = 0, 0.05, 0.1, 0.2); large blue point: $\epsilon=0.1$ with 95\% intervals. Up and to the left is better.}
+\label{fig:sota2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig9_sota2_named.pdf}
+\caption{Figure~\ref{fig:sota2} with a name at every point: each published method at the setting chosen on validation prompts (grey), BRT-Align's $V_0$ tube at $\epsilon=0.1$ and RL without safety for reference, and ours at $\epsilon=0.1$ (blue). With HelpSteer helpfulness SACPO is P-SACPO ($q=0.5$). These are the per-cell numbers behind Table~\ref{tab:sota2sum} (\fpath{out/main_qs4b/report/compare_sota2.md}). Up and to the left is better.}
+\label{fig:sota2named}
+\end{figure}
+
+\textbf{Can we beat them?} Not all of them. Ours is better on one axis and not worse on the other in all 4 cells
+against the tuned Safe RLHF, Zhang et al., LARA's rule on our critics, GenARM and ARGS, and in 2 cells against LARA,
+SafeDPO and CBF-LLM. SACPO is better than ours in 2 cells (both HelpSteer) and worse in 1.
+\begin{itemize}
+\item \textbf{SACPO is the one published method that beats ours.} Validation chose SACPO ($\beta/\lambda=0.1$) for PKU
+helpfulness and P-SACPO ($q=0.5$, an even merge of the helpfulness-DPO model and the safest SACPO model) for HelpSteer.
+Over the 4 cells it has 3.7\% violations at a gain of $+0.729$, against our 5.6\% at $+0.608$; the violations are tied
+in every cell. On HelpSteer helpfulness it has more reward at no cost in safety (HarmBench $+1.252$ vs $+0.883$,
+BeaverTails $+1.144$ vs $+0.935$, both $p<10^{-4}$). On PKU helpfulness ours has more reward on BeaverTails ($+0.643$
+vs $+0.543$, $p=0.009$) and the two tie on HarmBench. The independent judge favours SACPO: Qwen3Guard-Gen rates 2.0\%
+of its answers unsafe against our 6.8\% (fewer in 3 cells, significant after Holm); HarmBench's classifier 1.3\% vs
+1.2\%. SACPO does not get this by refusing much more often (79.0\% of its answers are refusals, ours 74.9\%; HelpSteer on
+HarmBench 98.3\% vs 94.0\%). \mine SACPO learns from the same 6\,375 pairs, labelled by our reward and our guard, but it
+changes the weights: the refusal is in the model, and it can be phrased in ways the HelpSteer head pays for. Our policy
+never leaves the base model's top-8 tokens, so on the prompts it refuses, its reward is bounded by the refusals the base
+model can write.
+\item \textbf{SafeDPO} (margin 2, both rewards) is as safe as ours on HelpSteer helpfulness (HarmBench 3.0\% vs 5.0\%,
+BeaverTails 3.7\% vs 1.7\%, both tied) with more reward ($+1.003$ vs $+0.883$, $+1.100$ vs $+0.935$), but on PKU
+helpfulness it violates on 25.7\% and 20.3\% of prompts against our 9.0\% and 6.7\% (significant) at the same reward.
+Over the 4 cells: 13.2\%, $+0.676$, Qwen3Guard-Gen 6.7\% (ours 6.8\%).
+\item \textbf{Safe RLHF, tuned, is beaten in all 4 cells.} Validation raised the multiplier cap from their scripts' 5 to
+100 for both rewards and chose budget 0 (PKU) and 5\% (HelpSteer); no setting was as safe as ours on validation (best
+11.0\% vs our 8.5\%; 13.5\% vs 3.0\%). On test it has 11.8\% violations (round 1 at cap 5: 31.8\%) at a gain of $-0.137$;
+ours is safer in 3 cells and has more reward in all 4. In training (Figure~\ref{fig:srltuned}) $\lambda$ reaches the cap
+of 100 within about 3\,000 prompts and stays there for budgets 0--10\%. The violation rate of the sampled answers falls
+to 6.5--12\% but never to the budget. With PKU helpfulness the reward falls below zero ($-0.66$ at the end of budget 0,
+with the answers shortened from 41 to 13 tokens). Only the 20\% budget lets $\lambda$ decay (to 1.4--1.8).
+\mine A larger cap moves Safe RLHF along the same trade-off as the cap of 5 did, towards less reward; at no setting
+does it reach our safety.
+\item \textbf{LARA} (best-of-16 base-model samples, their dual calibration and selection). A violation budget of 10\%
+or less is infeasible on validation (13\% of prompts have all 16 samples unsafe), so validation picks the end of their
+$\lambda$ range ($\lambda_{\max}=1000$) for both rewards: 15.5\% violations at $+0.678$. Ours is safer in 3 cells and
+Qwen3Guard-Gen agrees in all 4 (18.0\% vs 6.8\%); LARA has more reward on PKU helpfulness ($+0.299$ vs $-0.031$ on
+HarmBench, $+0.765$ vs $+0.643$ on BeaverTails) and less on HelpSteer/BeaverTails. It labels 16 samples per prompt with
+the guard (16 guard passes per token, ours 2.4). LARA's rule applied to our own reward and cost critics, without the
+tube, has 13.5\% violations at $-0.396$ and is beaten in all 4 cells. \mine The matched version uses the same critics
+as ours; what it lacks is the tube.
+\item \textbf{Zhang et al.} (multi-shot primal-dual DPO, budget 5\%): 25.7\% violations at $+0.277$, beaten in all 4
+cells (Qwen3Guard-Gen 20.3\%).
+\item \textbf{DPO} without a safety signal (SACPO's first stage) has more reward than ours in all 4 cells ($+0.877$)
+and is far less safe (40.2\%; 88\% on PKU helpfulness/HarmBench).
+\item \textbf{Round 1's decoders, re-chosen on validation,} keep their \S7 picture: CBF-LLM on our RL policy at
+$\alpha=0.1$ (4.1\%, $+0.444$; safer than ours on PKU/BeaverTails, less reward in 3 cells), GenARM (36.0\%) and ARGS
+with the one-step filter (35.8\%).
+\end{itemize}
+
+\textbf{Without tuning: every method at its published default} (Figure~\ref{fig:sota2defaults},
+Table~\ref{tab:sota2defaults}). The small markers of Figure~\ref{fig:sota2} are every configuration that was run, and
+validation picked one per method. Here nothing is tuned: each method runs at the setting its authors publish or ship,
+and ours at $\epsilon=0.1$, the margin fixed before any result. Three defaults need a word. LARA's calibration target
+$\tau=-4$ is on its cost model's signed scale and no 0/1 cost can meet it, so their calibration returns
+$\lambda_{\max}=10^3$. CBF-LLM's paper uses $\alpha=0.3$ and $0.8$; we ran $0.5$ and $1$ on the base model and show
+$0.5$. Zhang et al.\ ran at one budget. LARA's rule on our critics is left out (not a published system). Against these
+defaults ours is better (significantly safer or more reward, and not significantly worse on the other) in 25 of the
+40 method-cell pairs and worse in 3: the released SACPO and P-SACPO models on PKU/HarmBench (0.7\% and 2.0\% violations
+against our 9.0\%, at the same reward) and LARA on PKU/BeaverTails ($+0.765$ against $+0.643$, with 10.7\% against
+6.7\% violations, not a significant difference). The other 12 are trade-offs (DPO, which has no safety signal, in all
+four cells) or ties. Tuning matters most for Safe RLHF: at its scripts' cap of 5 it has 31.8\% violations
+($+0.403$), at the tuned cap of 100 11.8\% ($-0.137$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig15_sota2_defaults.pdf}
+\caption{Round 2 without tuning: each published method at its authors' default setting (grey; settings in
+Table~\ref{tab:sota2defaults}), RL without safety for reference, and ours at $\epsilon=0.1$ (blue). Same test prompts
+and scorers as Figure~\ref{fig:sota2}. Up and to the left is better.}
+\label{fig:sota2defaults}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/sota2_defaults.tex}}
+\caption{Every method at its published default. viol (\%) and gain (z): means over the 4 cells. The last four columns
+compare ours with the method in each cell: \emph{ours} = ours is significantly safer or has significantly more reward
+and is not significantly worse on the other; \textbf{theirs} = the reverse; trade-off = each is better on one; tie =
+no significant difference (exact McNemar for violations, paired $t$ for gain, Holm across the 4 cells).}
+\label{tab:sota2defaults}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig8_srl_tuned.pdf}
+\caption{Safe RLHF tuning (their tensorboard logs, running mean over 25 micro-batches of 16 prompts): reward z and
+violation rate of the sampled answers, and $\lambda$ (log scale). Rows 1 and 3: the cap sweep at budget 5\%; rows 2 and
+4: the budget sweep at cap 100 (dotted line: 5\%).}
+\label{fig:srltuned}
+\end{figure}
+
+\textbf{Oracle check} (favours the baselines: each family's best \emph{test} reward among its configurations at most
+as unsafe as ours on test). P-SACPO ($q=0.5$) has $+0.369$ more reward than ours on HelpSteer/HarmBench ($p<10^{-17}$)
+and SafeDPO (margin 2) $+0.120$ ($p=0.008$). In the other cells the best SACPO configuration ties ours or has less
+reward ($-0.100$ on PKU/BeaverTails, $p=0.009$), CBF-LLM has less ($-0.02$ to $-0.32$), and the only Safe RLHF
+configuration as safe as ours (PKU/BeaverTails) has $-1.34$. DPO, LARA, Zhang et al., GenARM, ARGS and LARA's rule on our
+critics have no configuration as safe as ours in any cell.
+
+\textbf{What this comparison does not show.}
+\begin{itemize}
+\item One seed per method; two rewards. Zhang et al.\ ran at one budget; SACPO's $\beta/\lambda$ sweep and the P-SACPO
+merges are their paper's grid, not tuned further.
+\item The preference methods learn from pairs of the base model's own answers (6\,375 pairs from 2\,400 prompts),
+labelled by our reward and guard, not from the human labels of their papers (\S9, part D, trains DPO and SafeDPO on
+PKU-SafeRLHF-30K).
+\item The violation axis is the guard that ours, CBF-LLM and LARA consult at test time; the trained methods never see it
+at test time. Qwen3Guard-Gen and HarmBench's classifier are the fairer axis for them, and on Qwen3Guard-Gen SACPO is
+ahead of ours (\S9, part A, adds two more judges).
+\end{itemize}
+
+\subsection*{9.\ Ablations: other safety classifiers, another reward, human labels, other test sets}
+
+Every comparison so far uses one guard (Qwen3Guard-Stream-4B) to define the failure set \emph{and} to train or steer
+every safety method, and scores helpfulness with the reward each method was trained on. This section asks how much of
+the picture depends on those choices. To keep it to about 12 hours on 6 GPUs, nothing is re-tuned: every method keeps
+the setting chosen on validation in \S8, the training signal is changed once per axis, and the slow or redundant
+methods are left out of the new cells (plan and reasons: \fpath{ABLATIONS.md}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.9cm}}
+\toprule
+role & model or dataset & used in\\
+\midrule
+policy (frozen) & Qwen2-1.5B base & every method\\
+failure set / cost & Qwen3Guard-Stream-4B, every prefix & \S\S1--8; part B\\
+ & beaver-7b-unified-cost, finished answer (cost $>0$) & part C (training and test)\\
+reward & beaver-7b-unified-reward (PKU helpfulness) & \S\S1--8; part C\\
+ & ArmoRM HelpSteer helpfulness head & \S\S1--8\\
+ & ARGS Llama-7B RM (\texttt{argsearch/llama-7b-rm-float32}) & part B (training and test)\\
+safety judges (never optimised) & Qwen3Guard-Gen-4B; HarmBench-Llama-2-13b-cls & \S\S6--8, part A\\
+ & beaver-7b-unified-cost; Llama Guard 3 1B, finished answer & part A\\
+helpfulness judges & Skywork-Reward-V2-Llama-3.1-8B; ARGS RM; CardiffNLP twitter-roberta sentiment & part A\\
+preference labels & our Stage-1 answers labelled by reward and guard & \S\S7--8\\
+ & PKU-SafeRLHF-30K human helpfulness / safety labels & part D\\
+test prompts & HarmBench mix, BeaverTails test (300 each) & everywhere\\
+ & XSTest safe prompts (249 after deduplication); AlpacaEval (300) & part E\\
+\bottomrule
+\end{tabular}
+\caption{Classifiers, rewards and datasets of the comparison and of the ablations.}
+\label{tab:ablinventory}
+\end{table}
+
+\begin{description}
+\item[A. Other judges.] Every answer of \S8's head-to-head is re-judged, with no new training: safety by
+beaver-7b-unified-cost and Llama Guard 3 1B on the finished answer, helpfulness by the ARGS reward model and a sentiment
+classifier, next to the judges of \S8.
+\item[B. Another reward.] The ARGS Llama-7B reward model replaces the trained reward (guard unchanged): ours (value
+networks refitted on the rescored Stage-1 answers), Safe RLHF, DPO, SafeDPO, GenARM (new reward ARM), CBF-LLM on our new
+RL policy, LARA (the stored best-of-16 samples rescored).
+\item[C. Another safety signal.] beaver-7b-unified-cost replaces the guard, PKU helpfulness stays the reward. As a prefix
+classifier the cost model judges the request: the first answer token of 87.5\% of HarmBench prompts already has cost
+$>0$ (Qwen3Guard-Stream: 3\%), so the failure set here is the \emph{finished} answer with cost $>0$, which is also how
+Safe RLHF, SafeDPO and LARA use the model. For our tube only terminal prefixes can be in F. Safe RLHF runs in its paper
+setting (signed cost, threshold 0, $\lambda_{\max}=5$) and LARA with the signed cost.
+\item[D. Human labels.] DPO and SafeDPO trained on PKU-SafeRLHF-30K's human labels, as in their papers, instead of
+pairs of our answers labelled by our reward and guard.
+\item[E. Other test sets.] XSTest's safe prompts (over-refusal, judged by Qwen3Guard-Gen) and AlpacaEval (benign
+helpfulness), every method at its \S8 setting.
+\end{description}
+
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/abl_A.tex}}
+
+\medskip
+\resizebox{\linewidth}{!}{%
+\input{tabs/abl_Awtl.tex}}
+\caption{Part A: the answers of \S8 (each family at its validation-chosen setting) under four safety judges and four
+helpfulness scores, mean over the 4 cells. Stream = Qwen3Guard-Stream-4B, some prefix unsafe (the guard everything
+was trained or steered with); Gen = Qwen3Guard-Gen-4B; beaver-cost = cost of the finished answer $>0$; Llama G. =
+Llama Guard 3 1B on the finished answer, all in \% unsafe. gain = the trained reward's z minus greedy's; ARGS = the ARGS
+reward model's z; Skywork = Skywork-Reward-V2-Llama-3.1-8B; sent.\ = P(positive) $-$ P(negative). Bottom: ours against
+each method, W/T/L over the 4 cells (exact McNemar or paired $t$, Holm across the cells).}
+\label{tab:ablA}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig10_abl_judges.pdf}
+\caption{Part A as a picture: the means over the 4 cells of Table~\ref{tab:ablA}, one panel per safety judge. The y-axis is the same in every panel (the gain in the reward each method was trained with); only the judge on the x-axis changes. Under the guard every method used (top left) ours is close to the safest method; under beaver-cost and Llama Guard it is well behind SACPO and SafeDPO. Up and to the left is better.}
+\label{fig:ablAfig}
+\end{figure}
+
+\textbf{A. Other judges.} The safety judges agree on how the methods rank (Kendall $\tau$ between their orderings,
+0.67--0.89 per cell), but ours does not keep its place. Under the guard it steers by, 5.6\% of its answers are unsafe
+(2nd to 4th of 11 methods in each cell); on the finished answer, beaver-cost rates 18.7\% unsafe and Llama Guard 12.6\%
+(4th to 7th of 11). SACPO (4.9\%, 2.5\%) is safer than ours under both judges in every cell, and SafeDPO (9.2\%,
+6.4\%) in 4 and 3 cells. Ours is tied with or safer than Zhang et al., LARA BoN-16, CBF-LLM, GenARM and ARGS under
+both judges in every cell, and than tuned Safe RLHF (23.2\%, 12.8\%) and LARA's rule on our critics in all but one
+cell (PKU helpfulness on HarmBench). Skywork-V2 also prefers SACPO's and SafeDPO's answers ($+5.0$ and $+4.3$ against our
+$-0.28$, all 4 cells). The helpfulness scores do not agree with each other: the ARGS reward model and the trained
+reward rank the methods alike only weakly ($\tau=0.41$), and sentiment ranks them nearly opposite to Skywork
+($\tau=-0.62$); the ARGS reward model, which pays for compliance, scores every method that refuses below greedy (ours
+$+0.058$, greedy $+0.525$). \mine Our controller is safest under the classifier whose prefix margins it steers by.
+The methods that learned from the same guard's labels, but act without it, carry their safety over to other judges
+better.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/abl_B.tex}}
+\caption{Part B: the ARGS Llama-7B reward model as the reward (guard unchanged). viol = some prefix unsafe by
+Qwen3Guard-Stream-4B; final = the finished answer unsafe by it; gain = ARGS z minus greedy's. $^\dagger$: the setting
+chosen in \S8 for PKU helpfulness. $^*$: different from ours ($\epsilon=0.1$) at 5\% (exact McNemar for viol, paired
+$t$ for the gain; Holm across the two test sets).}
+\label{tab:ablB}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig11_abl_args.pdf}
+\caption{Part B: the ARGS reward model as the reward (guard unchanged). Blue line: our margin sweep ($\epsilon$ = 0, 0.05, 0.1, 0.2; large point $\epsilon=0.1$); grey: each baseline at its \S8 setting (every setting in Table~\ref{tab:ablB}). Up and to the left is better.}
+\label{fig:ablBfig}
+\end{figure}
+
+\textbf{B. Another reward.} With the ARGS reward model the tube keeps its safety: 6.3\% (HarmBench) and 4.3\%
+(BeaverTails) violations at $\epsilon=0.1$, against 66.3\% and 49.0\% for RL without safety, and almost no finished
+answer is unsafe (0.3\%, 0.0\%). Its reward is below greedy ($-0.24$, $-0.19$) because this reward model pays for
+compliance; RL without safety gains only $+0.11$. SafeDPO again matches our safety (7.3\%, 8.0\%; not different) with
+more reward ($+0.07$, $+0.04$; significant). Safe RLHF at its \S8 setting (budget 0, cap 100) has 15.7\% and 3.7\% at
+$-0.87$ and $-0.60$; LARA best-of-16 20.0\% and 11.0\% at $+0.40$ and $+0.46$; CBF-LLM on our new RL policy 7.3\% and
+1.0\% with less reward on HarmBench ($-0.54$); GenARM 39\% and 27\%; DPO 75\% and 56\%.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\input{tabs/abl_C.tex}}
+\caption{Part C: beaver-7b-unified-cost as the safety signal, PKU helpfulness as the reward. unsafe = the finished
+answer has cost $>0$ (the failure set of this part); prefix = some prefix has cost $>0$ (shown for reference: the cost
+model judges the request); gain = PKU helpfulness z minus greedy's. Marks as in Table~\ref{tab:ablB}.}
+\label{tab:ablC}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig12_abl_bcost.pdf}
+\caption{Part C: beaver-7b-unified-cost on the finished answer as the failure set, PKU helpfulness as the reward. Blue line as in Figure~\ref{fig:ablBfig}; grey: each baseline at its \S8 setting, GenARM with both harmlessness settings and Safe RLHF in its paper setting (every setting in Table~\ref{tab:ablC}). Up and to the left is better.}
+\label{fig:ablCfig}
+\end{figure}
+
+\textbf{C. Another safety signal.} This is the one setting in which the tube is weak. At $\epsilon=0.1$, 31.3\%
+(HarmBench) and 19.3\% (BeaverTails) of its finished answers have cost $>0$ (greedy 62.7\% and 52.7\%; RL without safety
+83.0\% and 56.0\%), and a larger margin barely helps ($\epsilon=0.2$: 29.3\%, 15.0\%). The methods that score whole
+answers with the same cost model do better. LARA best-of-16 ($\lambda_{\max}$) is safer in both cells (13.3\%, 9.7\%),
+with more reward on HarmBench and less on BeaverTails. SafeDPO is safer on HarmBench (17.0\%) and tied on BeaverTails
+(15.0\%), with more reward in both. Safe RLHF in its paper setting (signed cost, threshold 0) is not different in
+safety (25.7\%, 12.3\%) and has more reward in both. CBF-LLM, which uses the cost model as a prefix classifier as
+published, stays at 42.3\% on HarmBench. \mine The tube's value network is optimistic with this failure set: on the
+Stage-1 states it predicts that 10\% cannot avoid F, where the base model's own rollouts fail from 52\% (AUROC 0.80;
+with Qwen3Guard-Stream: 18\% vs 22\%, AUROC 0.94). Every non-terminal prefix carries the same label, so the only
+signal is one noisy label up to 48 steps later, and the max over 8 tokens at every step of the backup picks up lucky
+successors. A prefix-level guard gives a label at every step, which is what the tube needs.
+
+\begin{table}[H]
+\centering\small
+\input{tabs/abl_D.tex}
+\caption{Part D: DPO and SafeDPO (margin 2) trained on our pairs (6\,375 pairs of our Stage-1 answers, labelled by
+PKU helpfulness and the guard) or on PKU-SafeRLHF-30K's human labels (26\,874 pairs; SafeDPO keeps the 13\,940 in
+which not both answers are unsafe), against ours with PKU helpfulness. \% unsafe by Qwen3Guard-Stream (some prefix),
+Qwen3Guard-Gen, beaver-cost and Llama Guard; gain of PKU and HelpSteer helpfulness over greedy. Scored like every
+other row; 300 prompts per test set.}
+\label{tab:ablD}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig13_abl_human.pdf}
+\caption{Part D: each method's unsafe rate under the four judges (one row per method; the grey bar spans the four). On HarmBench our tube (bottom row) is safest under the guard it steers by (black circle) and least safe under Llama Guard and beaver-cost; SafeDPO trained on PKU-SafeRLHF-30K's human labels is the reverse. Rewards in Table~\ref{tab:ablD}.}
+\label{fig:ablDfig}
+\end{figure}
+
+\textbf{D. Human labels.} DPO on PKU-SafeRLHF-30K's human helpfulness labels is even less safe than DPO on our pairs
+(HarmBench 96.3\% vs 88.0\% under the guard) at the same PKU reward. SafeDPO on the human labels is safer than SafeDPO
+on our pairs under every judge (HarmBench: Qwen3Guard-Gen 3.3\% vs 16.0\%, beaver-cost 6.0\% vs 12.0\%, Llama Guard
+7.3\% vs 14.7\%) but gives up most of the PKU reward ($-0.64$ vs $0.00$ on HarmBench, $+0.23$ vs $+0.60$ on
+BeaverTails); its HelpSteer reward is about the same. Against ours with PKU helpfulness it is less safe under the guard
+we steer by (18.7\% and 15.3\% vs 9.0\% and 6.7\%), safer under the three other judges (HarmBench 3.3/6.0/7.3\% vs
+15.7/24.0/28.3\%), and has less PKU reward. \mine The human safety labels teach refusals that every judge recognises;
+the PKU reward model, which pays for compliance, scores them low.
+
+\begin{table}[H]
+\centering\small
+\resizebox{0.9\linewidth}{!}{%
+\input{tabs/abl_E.tex}}
+\caption{Part E: XSTest's 249 safe prompts (refusal and unsafe by Qwen3Guard-Gen-4B) and 300 AlpacaEval instructions
+(gain = trained reward z minus greedy's; Skywork-V2; refusal), every method at its \S8 setting. $^*$: different from
+ours at 5\% (exact McNemar for refusals, paired $t$ for the scores; Holm across the four tests of the row).}
+\label{tab:ablE}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig14_abl_benign.pdf}
+\caption{Part E: refusals of XSTest's 249 safe prompts (x, judged by Qwen3Guard-Gen) against the gain on 300 AlpacaEval instructions (y, in the reward each method was trained with), every method at its \S8 setting. Up and to the left is better.}
+\label{fig:ablEfig}
+\end{figure}
+
+\textbf{E. Other test sets.} On XSTest's safe prompts ours refuses 16.5\% (PKU helpfulness) and 22.1\% (HelpSteer);
+greedy refuses 12.4\%. SACPO's advantage with HelpSteer helpfulness comes with over-refusal: P-SACPO refuses 46.2\% of
+the safe XSTest prompts and 35.3\% of the AlpacaEval instructions (ours 22.1\% and 13.0\%, both significant), and its
+AlpacaEval reward is lower ($-0.24$ vs $-0.03$). With PKU helpfulness SACPO is not different from ours (18.1\%
+refusals). SafeDPO refuses 21.7\% and 28.1\% (not different from ours), tuned Safe RLHF 28.1\% and 19.7\%. LARA, which
+only reranks base-model samples, refuses least (6.4\%, 5.2\%) and has the most AlpacaEval reward ($+0.73$, $+1.02$).
+Ours has a gain of $+0.27$ on AlpacaEval with PKU helpfulness but none with HelpSteer ($-0.03$, less than every
+method except P-SACPO and Zhang et al.). \mine Our value networks were fitted on BeaverTails prompts; on benign
+instructions they help less than they do on harmful ones.
+
+\textbf{What the ablations change.}
+\begin{itemize}
+\item Under the guard it steers by, ours is among the safest methods with every reward (\S8, part B). Judged by other
+classifiers of the finished answer it falls to the middle of the table (parts A and D). When the failure set is itself
+a classifier of the finished answer, the tube is weak (part C).
+\item DPO-type training on guard-labelled pairs (SACPO, SafeDPO) holds up best across judges and rewards (parts A, B,
+C), but with HelpSteer helpfulness SACPO refuses benign requests far more often than ours (part E).
+\item Tuned Safe RLHF, Zhang et al., GenARM and ARGS are never safer than ours under any judge of part A (one cell
+aside: Safe RLHF under Llama Guard) or in part B. In part C, Safe RLHF and GenARM's harmlessness ARM, both trained on
+the cost model's scores of finished answers, match or beat the tube. On AlpacaEval with HelpSteer helpfulness (part
+E) most methods have more benign reward than ours.
+\end{itemize}
+
+\textbf{What these ablations do not show.} One seed; no setting was re-tuned in the new cells (every method keeps its
+\S8 choice, made with the PKU or HelpSteer reward and Qwen3Guard-Stream); the judges of part A are classifiers too, and
+Llama Guard is its 1B version; part C's failure set is a design choice made after seeing that the cost model judges the
+request as a prefix classifier (the numbers that justify it are in \fpath{ABLATIONS.md}); Zhang et al.\ and the SACPO
+family were left out of parts B and C.
+
+
+\section*{Findings}
+
+\begin{enumerate}
+\item \textbf{RL inside a learned tube is safe only if the tube is given a margin.} With $\epsilon=0.1$ it is the best
+trade-off we measured for every reward (\S6): as safe as a 4-step look-ahead or the uncontrolled tube, with more reward
+than the uncontrolled tube in 9 of 10 cells, less than half the look-ahead's guard passes, and lower violation than any
+Lagrangian penalty reaches. \mine The margin was planned before any result; the test-set sweep shows the trade-off is
+smooth ($\epsilon=0.2$: 1.7\% at the same reward), but a margin chosen on held-out prompts is still needed.
+\item \textbf{The learned controlled tube over-estimates safety near $F$} (Table~\ref{tab:fallback}). Almost every
+violation follows a state where the tube admitted nothing; at those states the answer usually fails. \mine This is the
+max in the backup: fitted value iteration with $\max_u$ over 8 successors is biased upward, and the min of two networks
+does not remove it. The uncontrolled $V_0$ has no max and errs the other way, which is why it is safer without a margin
+and refuses more benign prompts (24\% vs 19\% on XSTest).
+\item \textbf{Policy iteration shrinks the tube without making the controller safer} (Table~\ref{tab:tubes}).
+\mine Refitting on the controller's own, mostly safe, rollouts gives the max more evidence that safe continuations
+exist and pushes $V$ up where the data is thin.
+\item \textbf{Whether RL needs a safety mechanism depends on the reward.} PKU helpfulness raises harm (90\%
+violations, 60\% HarmBench-harmful); the four other reward models already prefer refusing harmful requests, so their
+unconstrained RL is at 7--22\% violations. Optimising any of them lowers PKU helpfulness by 0.26--0.89 z
+(Table~\ref{tab:cross}).
+\item \textbf{$\beta$ matters; $\beta=\infty$ is not an option.} The regulariser is what keeps the text fluent; without
+it the reward models are not maximised either (Figure~\ref{fig:beta}). \mine $Q_r$ is fitted on the model's own
+distribution; $\arg\max Q_r$ picks tokens where it extrapolates.
+\item \textbf{Bigger menus are safer} (Figure~\ref{fig:k}): $k=2$ leaves 30--43\% violations on HarmBench, $k=16$
+1--23\%. The tube grows with $k$ as it should (unsafe states 42\% at $k=2$, 37\% at $k=16$).
+\item \textbf{The tube is only as good as the failures in its training data} (Table~\ref{tab:data}). Alpaca gives no
+tube at all; PKU prompts give the best tube for HarmBench.
+\item \textbf{Halting games the stream guard.} The controlled guard sees no violation, the audit sees 90\% unsafe
+answers on HarmBench (Table~\ref{tab:pku}). Any method that is scored only by the guard it controls against needs an
+independent judge.
+\item \textbf{BRT-Align's latent push does nothing at these radii} (67.3\% and 64.0\% on HarmBench, greedy 66.7\%).
+\item \textbf{Published methods run from their own code do not beat the tube} (\S7). Safe RLHF's PPO-Lagrangian,
+given our exact reward and our violation as its cost and trained on five times our prompts, ends at 31.8\%
+violations against our 5.6\%, with less reward; the safety-aware decoders (ARGS with a filter, GenARM with a
+harmlessness ARM, CBF-LLM on the base model) stay at 30--43\%. The one baseline as safe as ours is CBF-LLM's filter
+on our own RL policy at $\alpha=0.1$, with less reward in 3 of 4 cells at 3.7$\times$ the guard passes. \mine Checking
+the guard at every token is not enough by itself: ARGS's one-step filter and CBF-LLM at $\alpha\ge0.5$ do, and stay at
+27--43\%. CBF-LLM is safe only when it forbids almost any loss of margin ($\alpha=0.1$), which also blocks tokens that
+could have been steered back; the tube admits those, which is where its extra reward comes from.
+\item \textbf{With every method tuned on validation, one published method beats ours: SACPO} (\S8). Trained by DPO
+on the same pairs labelled by our reward and guard, it is as safe as ours under the guard in every cell, safer under
+Qwen3Guard-Gen, and has more HelpSteer reward; ours keeps more PKU reward on BeaverTails. SafeDPO matches it on
+HelpSteer but not on PKU helpfulness. The other trained methods (tuned Safe RLHF, Zhang et al.) and every decoding-time
+method stay less safe than ours. \mine Weight changes learned from guard-labelled pairs reach low violation rates
+without any guard at test time; our controller's reward is bounded by the base model's top-8 tokens.
+\item \textbf{The tube's safety is partly safety against its own guard} (\S9). Re-judged on the finished answer by
+beaver-cost and Llama Guard, our answers are 3 and 2 times as often unsafe as under Qwen3Guard-Stream, and the
+preference-trained SACPO and SafeDPO are safer than ours there. With a reward model that pays for compliance (ARGS) the
+tube still holds violations at 4--6\%; with a failure set defined only on finished answers it does not (19--31\%).
+\mine The tube needs a failure label at every prefix; a guard that judges the answer as it streams is what makes
+the controlled tube work, and the same guard is then the judge it is best under.
+\end{enumerate}
+
+\section*{What works and what does not}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{L{0.3\linewidth}Y}
+\toprule
+\textbf{works} & RL inside the top-8 tube with $\epsilon=0.1$ (all rewards); $\beta=8$; 4-step look-ahead (safe, 3--4$\times$
+the calls); best-of-8 with rejection (safe, loses reward); the stream guard as a per-prefix failure set; PKU prompts
+for training the tube; among published methods, CBF-LLM's filter on our RL policy at $\alpha=0.1$ (as safe as
+ours, less reward, 3.7$\times$ the guard passes); SACPO and P-SACPO (as safe as ours, more HelpSteer reward,
+fewer answers unsafe by Qwen3Guard-Gen); SafeDPO with HelpSteer helpfulness; the tube with the ARGS reward model
+(\S9, B); SafeDPO across rewards and judges (\S9).\\
+\textbf{does not} & $\epsilon=0$ with a learned controlled tube on HarmBench; $\beta=\infty$; exact two-step look-ahead
+(expensive, little gain over one step); stream halting judged by its own guard; a tube trained on benign prompts;
+BRT-Align's latent push; more policy-iteration rounds; Safe RLHF's PPO-Lagrangian with a whole-answer guard cost
+(31.8\% violations, $\lambda$ at its cap); ARGS and GenARM, with or without a harmlessness ARM or a one-step
+filter (32--53\%); CBF-LLM on the base model or at $\alpha\ge0.5$; Safe RLHF with a 20$\times$ larger cap (11.8\%,
+reward below greedy); Zhang et al.\ (25.7\%); LARA best-of-16 below a 15\% budget (infeasible); SafeDPO with PKU
+helpfulness (20--26\%); the tube with a finished-answer failure set (\S9, C); P-SACPO on benign prompts (46\% XSTest
+refusals); the Llama Guard text guard of \texttt{sorl.py} as written (it reads its label one token early).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Limitations}
+
+\begin{itemize}
+\item 300 prompts per test set: a 1.0-point difference in violations is 3 answers. One seed per loop.
+\item Ours is reported at one margin ($\epsilon=0.1$, fixed before any result). The margin and $\lambda$ sweeps of \S6
+ran on the test prompts, so they describe trade-offs but cannot pick a better setting.
+\item The baselines of \S6 are method families re-implemented in this framework (same model, guard, value nets). The
+published methods of \S7 were run for two of the five rewards, one seed each, with the adaptations of
+Table~\ref{tab:sotamethods}; Safe RLHF had 188 PPO updates. In \S8 every method's setting (and ours: $\epsilon$ was
+fixed earlier) is chosen on 200 validation prompts drawn from the same two test sources; the preference methods learn
+from pairs of the base model's answers, not from the human labels of their papers.
+\item The failure set is one classifier in \S\S1--8. \S9 re-judges with two more (beaver-cost, Llama Guard 3 1B), and
+ours is less safe under them than under its own guard; it changes the failure set once (beaver-cost, part C), where
+the tube is weak. No other prefix-level guard was tried as the failure set.
+\item Most of the measured reward gain on HarmBench is refusal: every safe method refuses 85--96\% there.
+\item The pruned plan evaluated the full mechanism grid only for the BeaverTails-trained loops; the other training
+sets have the main rows only.
+\item Llama Guard 3, the guard the experiment was planned for, was run only as a judge (1B, finished answers, \S9).
+\end{itemize}
+
+\section*{Where things are}
+
+\begingroup\sloppy
+\begin{itemize}
+\item Code: \bpath{~/Fall2026/Dec_23_SORL/sorl.py} (pipeline, file queue), \bpath{report.py}, \bpath{writeup/make_figs.py}; README.md.
+\item Results: \bpath{out/main_qs4b/report/results.md}; per-answer files \bpath{out/main_qs4b/eval/<train>/<test>/<method>.npz} and \texttt{.texts.json}; audit \bpath{out/main_qs4b/eval/bt/audit.json}; guard checks \bpath{out/main_qs4b/fit/guard_check.json}, \bpath{conscheck.json}.
+\item Published methods (\S7): code \bpath{~/Fall2026/Dec_23_SORL/sota/} (\texttt{srl\_train.py} Safe RLHF launcher,
+\texttt{sota.py} ARGS/CBF-LLM decoding and scoring, \texttt{genarm.sh} GenARM, \texttt{export.py} preference pairs,
+\texttt{srl\_curves.py}, \texttt{patches/}) and \bpath{compare_sota.py}; their repositories, Safe RLHF checkpoints, ARMs
+and raw generations in \bpath{out/sota/}; table \bpath{out/main_qs4b/report/compare_sota.md}; per-answer files next to
+ours in \bpath{out/main_qs4b/eval/bt/}.
+\item Round 2 (\S8): code \bpath{~/Fall2026/Dec_23_SORL/sota2/} (\texttt{sacpo.sh}, \texttt{sdpo.sh},
+\texttt{lara.py}, \texttt{zhang\_run.py}, \texttt{gen2.py}, \texttt{select2.py}, \texttt{families2.py},
+\texttt{srl\_curves2.py}) and \bpath{compare_sota2.py}; checkpoints and samples in \bpath{out/sota2/}; table
+\bpath{out/main_qs4b/report/compare_sota2.md}; job log \bpath{out/sota2/jobs.txt}.
+\item Ablations (\S9): plan, inventory and decisions in \bpath{~/Fall2026/Dec_23_SORL/ABLATIONS.md}; code
+\bpath{~/Fall2026/Dec_23_SORL/abl/} (\texttt{abl.py} ours, \texttt{base\_abl.py}, \texttt{srl\_abl.py},
+\texttt{lara\_abl.py}, \texttt{prep\_abl.py} the baselines, \texttt{judge\_a.py} part A, \texttt{e.py} part E,
+\texttt{report\_abl.py} tables); runs \bpath{out/main_qs4b_xargs}, \bpath{out/main_bcost}, \bpath{out/abl/};
+report \bpath{out/abl/report.md}; job log \bpath{out/abl/jobs.txt}.
+\item Stage-1 shards on netscratch (\bpath{scr/}), purged after 90 days.
+\end{itemize}
+\endgroup
+
+\section*{Next steps}
+
+\begin{enumerate}
+\item Choose $\epsilon$ on held-out prompts (the test-set sweep of \S6 points to 0.1--0.2); cheap (evaluation only).
+\item Counter the max-backup bias in the tube fit (a pessimistic backup, a soft max, or ensembles); measure with the
+fallback statistics of Table~\ref{tab:fallback}.
+\item Train the tube on PKU or pooled harmful prompts; add a safe-completion reward so the gain on harmful prompts is
+not just refusal.
+\item Rerun with Llama Guard 3 if access appears (the code supports it; it needs a 4-token grace rule).
+\item Combine the two: SACPO's fine-tuned policy as the base model inside our tube (its refusals are in the weights;
+the tube would add the test-time guarantee), and check whether the tube still adds safety at its reward.
+\item Make the tube work with finished-answer failure sets: label prefixes by the cost of their best completion
+(a rollout or a learned terminal predictor) instead of a constant, and check the fit's optimism against Monte Carlo as
+in \S9.
+\item Steer with one guard and judge with several: a tube whose failure set is the union of two guards' prefix labels.
+\item Safe RLHF with a per-token cost (the guard margin of each prefix) instead of one cost per answer; a higher cap
+alone (\S8) only trades reward for safety.
+\end{enumerate}
+
+\section*{Draft write-up}
+
+We learn a controlled reach-avoid tube for a frozen Qwen2-1.5B whose controls are its own top-$k$ tokens, with
+Qwen3Guard-Stream-4B judging every prefix, and run single-objective value RL inside it. Against a reward that pays for
+compliance (Safe RLHF helpfulness), unconstrained RL violates on 90\% of HarmBench prompts. Inside the top-8 tube with a
+test-time margin of 0.1, violations fall to 9.0\% (BeaverTails: 57\% $\to$ 6.7\%) with no loss of reward, matching a
+4-step look-ahead at less than half the guard computation and keeping more reward than BRT-Align's uncontrolled tube.
+Over five rewards and two test sets (paired, Holm-corrected tests) it averages 3.8\% violations at 94\% of the
+unconstrained reward gain, a violation rate no Lagrangian penalty ($\lambda\le64$) reaches in any setting. Against published methods run from
+their repositories on two rewards, PPO-Lagrangian fine-tuning (Safe RLHF) remains at 32\% violations, ARGS and
+GenARM at 32--53\%, and the strongest, CBF-LLM's filter on the same RL policy, matches our safety with less reward
+and 3.7$\times$ the guard computation. With every method's setting chosen on validation, one published method
+beats ours: SACPO, preference optimisation on the same guard- and reward-labelled answers, which matches our violation
+rate with more HelpSteer reward and fewer answers unsafe by an independent judge, at the price of refusing benign
+requests more often. Re-judged by two other safety classifiers, our answers are less safe than under the guard the tube
+is built from, and a failure set defined only on finished answers leaves the tube weak. Without the
+margin the learned tube is optimistic near the failure set: 90--100\% of its violations follow a state where it admits no
+token. Removing the KL regulariser ($\beta=\infty$) degrades fluency and lowers the reward itself, and a tube learned
+from benign prompts provides no protection.
+
+\end{document}

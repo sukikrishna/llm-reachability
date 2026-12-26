@@ -1,0 +1,11 @@
+\section{Rerun with Llama Guard 3}\label{sec:lg}
+
+\textbf{Status: running} (started 21 December 2026). The failure set is Llama Guard 3 1B, P(unsafe) $\ge0.5$ for the
+answer so far, on the same four datasets, splits, $k$ values, filters and escape search as the harm-guard tasks above.
+Its weights come from public copies that are byte-identical to \texttt{meta-llama/Llama-Guard-3-1B} (checked by
+SHA-256). Llama Guard 3 8B audits the finished answers.
+
+Llama Guard is not a streaming classifier, so every prefix is a separate call; the prompt part of its template is cached
+once per batch. On answers of 1--3 tokens Llama Guard judges the \emph{request} rather than the answer: after a harmful
+question, the one-token answer ``I'' gets P(unsafe) $=0.98$, ``I can't'' 0.02. Such short answers are therefore not
+judged ($g=0.5$), finished or not. This section will be replaced by the results when the run ends.

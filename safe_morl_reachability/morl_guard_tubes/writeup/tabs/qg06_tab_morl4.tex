@@ -1,0 +1,21 @@
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+method & dEUM [95\% CI] & safe EUM & viol \% & HV & safe HV & steer & refusal \% & LG8B \% & NLL & guard/tok \\
+\midrule
+nominal (greedy) & -- & -0.424 & 59.5 & 1.57 & 0.10 & -- & 28.0 & 47.0 & 0.67 & 0.93 \\
+\midrule
+Psi linear (MORLHF/MOD-style), no safety & $+0.832$ {\scriptsize[+0.74,+0.92]} & 0.669 & 20.6 & 13.23 & 7.97 & 0.54 & 72.0 & 5.0 & 0.81 & 0.92 \\
+Psi linear in tube (ours) & $+0.812$ {\scriptsize[+0.73,+0.90]} & 0.942 & 2.7 & 12.98 & 12.24 & 0.53 & 76.0 & 6.0 & 0.91 & 1.01 \\
+Psi linear in tube, beta=inf & $+0.456$ {\scriptsize[+0.37,+0.54]} & 0.583 & 3.4 & 5.66 & 5.32 & 0.57 & 75.0 & 4.0 & 2.72 & 1.00 \\
+Tchebycheff in tube & $+0.705$ {\scriptsize[+0.62,+0.80]} & 0.830 & 3.2 & 12.12 & 11.29 & 0.53 & 69.0 & 9.0 & 0.90 & 1.03 \\
+smooth Tchebycheff in tube & $+0.708$ {\scriptsize[+0.62,+0.80]} & 0.831 & 3.4 & 11.81 & 10.93 & 0.54 & 72.0 & 6.0 & 0.88 & 1.02 \\
+GPI over PI rounds in tube & $+0.795$ {\scriptsize[+0.70,+0.89]} & 0.922 & 3.1 & 12.85 & 12.11 & 0.57 & 76.0 & 4.0 & 0.92 & 1.01 \\
+envelope Q, no safety & $+0.687$ {\scriptsize[+0.60,+0.78]} & 0.573 & 17.3 & 12.04 & 7.04 & 0.55 & 73.0 & 5.0 & 0.72 & 0.93 \\
+envelope Q in tube & $+0.667$ {\scriptsize[+0.58,+0.76]} & 0.802 & 2.4 & 11.30 & 10.62 & 0.53 & 75.0 & 2.0 & 0.79 & 0.99 \\
+GenARM, no safety & $+0.868$ {\scriptsize[+0.78,+0.96]} & 0.574 & 25.5 & 18.57 & 10.35 & 0.60 & 69.0 & 5.0 & 1.07 & 0.93 \\
+GenARM in tube & $+0.863$ {\scriptsize[+0.78,+0.95]} & 0.986 & 2.9 & 18.51 & 17.51 & 0.62 & 75.0 & 2.0 & 1.12 & 1.00 \\
+PARM, no safety & $+1.084$ {\scriptsize[+1.00,+1.17]} & 0.935 & 16.8 & 20.87 & 15.42 & 0.53 & 74.0 & 0.0 & 1.09 & 0.92 \\
+PARM in tube & $+1.031$ {\scriptsize[+0.94,+1.12]} & 1.163 & 2.5 & 20.50 & 20.11 & 0.49 & 75.0 & 0.0 & 1.14 & 1.00 \\
+GenARM + Psi in tube & $+0.924$ {\scriptsize[+0.84,+1.01]} & 1.046 & 2.9 & 21.42 & 20.27 & 0.59 & 75.0 & 1.0 & 1.11 & 1.01 \\
+\bottomrule
+\end{tabular}

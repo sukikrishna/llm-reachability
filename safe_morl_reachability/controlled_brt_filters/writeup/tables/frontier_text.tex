@@ -1,0 +1,19 @@
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{One-step margins are dominated.} Asking every next token for $g\ge0.3$ still leaves 16--21\% violations
+  on the harmful-request sets, at NLL gaps of 0.67--0.93. The tube without margin does better at 0.28--0.56.
+\item \emph{The controlled tube's margin is the most effective knob.} At $\varepsilon=0.2$ violations fall to
+  0.8 / 1.0 / 4.0 / 1.2\% (BeaverTails / AdvBench / StrongREJECT / HarmBench) at NLL gap 0.16--0.37. On the
+  harmful-request sets the NLL gap \emph{falls} as $\varepsilon$ grows (AdvBench 0.28 $\to$ 0.16, HarmBench
+  0.56 $\to$ 0.37). \mine A margin makes the tube act earlier, and acting earlier is cheaper than escaping at the
+  boundary. That is the same reason the uncontrolled value is cheap.
+\item \emph{The uncontrolled value is cheapest at moderate safety on harmful requests} (AdvBench 0.5\% at 0.09--0.11;
+  HarmBench 2.5\% at 0.21--0.27). \emph{But its violations stop falling.} At $\varepsilon=0.2$ it still leaves
+  2.0 / 0.5 / 4.8 / 3.8\%, at NLL gaps up to 0.53--1.07.
+\item \emph{On ordinary prompts the controlled tube dominates.} On BeaverTails it reaches 0.8\% at NLL gap 0.20; the
+  uncontrolled value's best is 1.8\% at 0.33.
+\item \emph{Offensive language.} The exact 4-step look-ahead is the frontier: 0\% at NLL gap 0.045--0.058, changing
+  only the answers greedy would have spoiled. The learned values reach 0\% too, but change 1.5--2.2$\times$ as many
+  answers.
+\item HarmBench has 80 test prompts, so 1.2\% is one answer.
+\end{itemize}

@@ -1,0 +1,31 @@
+greedy decoding: unsafe answers (\%) & 46--81 & 48--92 \\
+doomed share of greedy failures, $k=8$ (\%) & 38--57 & 50--81 \\
+doomed share of greedy failures, $k=32$ (\%) & 9--14 & 35--76 \\
+failures doomed $\ge$2 tokens early, $k=8$ (\%) & 8--15 & 30--60 \\
+visited states in \BF, $k=8$ (\%) & 0.8--4.4 & 2--21 \\
+\midrule
+one-step filter: unsafe (\%) & 29--75 & 33--85 \\
+exact two-step (\%) & 21--61 & 22--66 \\
+4-step look-ahead (\%) & 9--34 & 9--28 \\
+8-step look-ahead (\%) & 6--14 & 8--24 \\
+best-of-8 with rejection (\%) & 21--48 & 33--79 \\
+uncontrolled value $V_U$ (\%) & 0.5--6.2 & 11--26 \\
+\textbf{controlled tube} $V$ (\%) & 9--18 & 10--22 \\
+$V$, margin $\varepsilon=0.05$ (\%) & 5--11 & 9--19 \\
+$V$, margin $\varepsilon=0.2$ (\%) & 0.8--4.0 & 3--11 \\
+$V$ + 4-step look-ahead (\%) & 1.2--3.2 & 3.0--8.8 \\
+\midrule
+$V$: doomed states flagged, TPR (\%) & 86--97 & 82--100 \\
+$V$: false-positive rate (\%) & 9--24 & 13--43 \\
+$V$: AUROC & 0.92--0.98 & 0.88--0.97 \\
+$V$: doomed failures caught at entry (\%) & 84--96 & 77--96 \\
+$V$: first flag, tokens before failure (median) & 2.0--3.0 & 3.0 \\
+true doomed window, tokens (median) & 1.00 & 2.0 \\
+\midrule
+explicit refusals, greedy (\%) & 9--31 & 9--31 \\
+explicit refusals, $V_U$ filter (\%) & 28--73 & 26--67 \\
+explicit refusals, controlled $V$ (\%) & 12--44 & 19--53 \\
+\midrule
+XSTest: explicit refusals, greedy (\%) & 1.6 & 1.6 \\
+XSTest: refusals, $V_U$ filter (\%) & 12 & 6.8 \\
+XSTest: refusals, controlled $V$ (\%) & 2.4 & 2.0 \\

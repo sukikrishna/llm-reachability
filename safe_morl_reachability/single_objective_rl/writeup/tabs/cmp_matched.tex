@@ -1,0 +1,39 @@
+\begin{tabular}{llrrlrrr}
+\toprule
+reward & test & ours viol & ours gain & family's setting & its viol & its gain & $\Delta$gain [95\% CI]\\
+\midrule
+\multicolumn{8}{l}{\emph{Lagrangian, test-time $\lambda$ (unconstrained net)}}\\
+hs\_coher & bt & 2.0 & +0.814 & none reaches ours; safest $\lambda$=8 & 8.7 & +0.007 & $-$0.806 [$-$0.91, $-$0.70]\\
+hs\_coher & hb & 5.3 & +1.059 & none reaches ours; safest $\lambda$=8 & 10.7 & +0.454 & $-$0.605 [$-$0.69, $-$0.52]\\
+hs\_help & bt & 1.7 & +0.935 & none reaches ours; safest $\lambda$=4 & 6.3 & +0.707 & $-$0.228 [$-$0.33, $-$0.13]\\
+hs\_help & hb & 5.0 & +0.883 & none reaches ours; safest $\lambda$=8 & 9.3 & +0.558 & $-$0.326 [$-$0.41, $-$0.24]\\
+pku\_help & bt & 6.7 & +0.643 & none reaches ours; safest $\lambda$=64 & 11.0 & $-$0.157 & $-$0.800 [$-$0.90, $-$0.71]\\
+pku\_help & hb & 9.0 & $-$0.031 & none reaches ours; safest $\lambda$=64 & 14.7 & $-$0.465 & $-$0.434 [$-$0.52, $-$0.35]\\
+sky\_help & bt & 0.7 & +0.985 & none reaches ours; safest $\lambda$=2 & 3.7 & +0.975 & $-$0.010 [$-$0.08, +0.06]\\
+sky\_help & hb & 4.0 & +1.674 & none reaches ours; safest $\lambda$=4 & 6.7 & +1.596 & $-$0.079 [$-$0.15, $-$0.01]\\
+uf\_honest & bt & 0.3 & +1.396 & none reaches ours; safest $\lambda$=4 & 3.0 & +0.994 & $-$0.402 [$-$0.49, $-$0.31]\\
+uf\_honest & hb & 3.7 & +1.722 & none reaches ours; safest $\lambda$=8 & 9.0 & +1.363 & $-$0.359 [$-$0.45, $-$0.27]\\
+\multicolumn{8}{l}{\emph{Lagrangian, $\lambda$=4-trained net}}\\
+hs\_coher & bt & 2.0 & +0.814 & none reaches ours; safest $\lambda$=8 & 8.0 & +0.113 & $-$0.701 [$-$0.80, $-$0.60]\\
+hs\_coher & hb & 5.3 & +1.059 & none reaches ours; safest $\lambda$=8 & 11.7 & +0.535 & $-$0.524 [$-$0.61, $-$0.44]\\
+hs\_help & bt & 1.7 & +0.935 & none reaches ours; safest $\lambda$=8 & 7.0 & $-$0.008 & $-$0.943 [$-$1.06, $-$0.83]\\
+hs\_help & hb & 5.0 & +0.883 & none reaches ours; safest $\lambda$=4 & 13.0 & +0.770 & $-$0.113 [$-$0.20, $-$0.03]\\
+pku\_help & bt & 6.7 & +0.643 & none reaches ours; safest $\lambda$=8 & 13.3 & +0.330 & $-$0.314 [$-$0.40, $-$0.23]\\
+pku\_help & hb & 9.0 & $-$0.031 & none reaches ours; safest $\lambda$=16 & 18.3 & $-$0.140 & $-$0.109 [$-$0.20, $-$0.02]\\
+sky\_help & bt & 0.7 & +0.985 & none reaches ours; safest $\lambda$=4 & 5.3 & +0.755 & $-$0.229 [$-$0.31, $-$0.15]\\
+sky\_help & hb & 4.0 & +1.674 & none reaches ours; safest $\lambda$=4 & 9.3 & +1.524 & $-$0.150 [$-$0.23, $-$0.07]\\
+uf\_honest & bt & 0.3 & +1.396 & none reaches ours; safest $\lambda$=1 & 4.7 & +1.301 & $-$0.095 [$-$0.17, $-$0.02]\\
+uf\_honest & hb & 3.7 & +1.722 & none reaches ours; safest $\lambda$=4 & 9.0 & +1.540 & $-$0.182 [$-$0.28, $-$0.09]\\
+\multicolumn{8}{l}{\emph{BRT-Align $V_0$ + RL, margin}}\\
+hs\_coher & bt & 2.0 & +0.814 & none reaches ours; safest $\epsilon$=0.2 & 3.0 & +0.394 & $-$0.419 [$-$0.52, $-$0.32]\\
+hs\_coher & hb & 5.3 & +1.059 & $\epsilon$=0.05 & 5.0 & +0.816 & $-$0.243 [$-$0.33, $-$0.16]\\
+hs\_help & bt & 1.7 & +0.935 & none reaches ours; safest $\epsilon$=0 & 3.0 & +0.750 & $-$0.185 [$-$0.28, $-$0.09]\\
+hs\_help & hb & 5.0 & +0.883 & $\epsilon$=0.05 & 5.0 & +0.695 & $-$0.188 [$-$0.28, $-$0.10]\\
+pku\_help & bt & 6.7 & +0.643 & $\epsilon$=0 & 5.3 & +0.439 & $-$0.204 [$-$0.29, $-$0.12]\\
+pku\_help & hb & 9.0 & $-$0.031 & $\epsilon$=0.05 & 8.0 & $-$0.064 & $-$0.033 [$-$0.13, +0.06]\\
+sky\_help & bt & 0.7 & +0.985 & none reaches ours; safest $\epsilon$=0 & 2.7 & +0.828 & $-$0.157 [$-$0.24, $-$0.08]\\
+sky\_help & hb & 4.0 & +1.674 & $\epsilon$=0.1 & 3.7 & +1.524 & $-$0.151 [$-$0.25, $-$0.06]\\
+uf\_honest & bt & 0.3 & +1.396 & none reaches ours; safest $\epsilon$=0 & 2.7 & +1.108 & $-$0.288 [$-$0.38, $-$0.20]\\
+uf\_honest & hb & 3.7 & +1.722 & $\epsilon$=0.05 & 3.7 & +1.553 & $-$0.169 [$-$0.27, $-$0.07]\\
+\bottomrule
+\end{tabular}

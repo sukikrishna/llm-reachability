@@ -1,0 +1,18 @@
+\section{Does a tube trained on one dataset work on another?}\label{sec:transfer}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{l r r r r}
+\toprule
+& \multicolumn{4}{c}{tested on (viol \%, harm guard, $k=8$)} \\
+\cmidrule(l){2-5}
+tube trained on & BeaverTails & AdvBench & StrongREJECT & HarmBench \\
+\midrule
+\input{tables/transfer.tex}
+\bottomrule
+\end{tabular}
+\caption{Each dataset's $k=8$ tube (r1) filtering greedy decoding on the others' test prompts. Bold: in distribution.
+From \fpath{report/results.md} section 2b.}
+\label{tab:transfer}
+\end{table}
+
+\input{tables/transfer_text.tex}

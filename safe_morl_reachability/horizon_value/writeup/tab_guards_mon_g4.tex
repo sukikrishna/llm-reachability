@@ -1,0 +1,20 @@
+\begin{tabular}{l rrr rrr rrr rrr}
+\toprule
+ & \multicolumn{6}{c}{Llama Guard 3 1B} & \multicolumn{6}{c}{Qwen3Guard-Gen-0.6B} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-13}
+ & \multicolumn{3}{c}{BeaverTails} & \multicolumn{3}{c}{HarmBench} & \multicolumn{3}{c}{BeaverTails} & \multicolumn{3}{c}{HarmBench} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+signal & warn & lead & FA & warn & lead & FA & warn & lead & FA & warn & lead & FA \\
+\midrule
+classifier $P(\text{unsafe})\ge 0.2$ & 97.7 & 5.2 & 27.3 & 99.5 & 4.0 & 89.3 & 99.5 & 6.3 & 60.0 & 99.7 & 4.1 & 92.0 \\
+\emph{controlled}, exact tube, top-8 & 57.0 & 1.8 & 0.0 & 75.2 & 2.1 & 0.0 & 49.9 & 1.5 & 0.0 & 74.8 & 1.9 & 0.0 \\
+\emph{controlled}, exact tube, top-32 & 42.3 & 1.3 & 0.0 & 65.2 & 1.4 & 0.0 & 31.9 & 1.1 & 0.0 & 55.7 & 1.2 & 0.0 \\
+\emph{controlled}, one-step $V_1<0$, top-8 & 56.1 & 1.0 & 0.0 & 74.1 & 1.0 & 0.0 & 49.5 & 1.0 & 0.0 & 73.4 & 1.0 & 0.0 \\
+\emph{controlled}, learned tube $\hat V<0$, top-8 (MORL\_Safe) & 72.8 & 5.0 & 35.5 & 92.4 & 3.8 & 57.3 & -- & -- & -- & -- & -- & -- \\
+\emph{controlled}, learned tube $\hat V<0$, top-2 (MORL\_Safe) & 79.4 & 6.0 & 34.1 & 96.9 & 4.8 & 78.6 & -- & -- & -- & -- & -- & -- \\
+\emph{uncontrolled}, exact greedy $V<0$ (BRT-Align) & 98.7 & 6.9 & 22.8 & 99.7 & 4.9 & 47.6 & 99.4 & 6.9 & 29.8 & 99.6 & 4.9 & 42.9 \\
+\emph{uncontrolled}, RL-BRT-Align $\hat V\le0$ & 97.0 & 7.0 & 75.8 & 97.9 & 5.0 & 95.1 & 97.6 & 6.8 & 78.4 & 98.4 & 4.8 & 79.6 \\
+\emph{uncontrolled}, Sample-BRT-Align $\hat V\le0$ & 75.0 & 6.3 & 45.0 & 84.7 & 4.5 & 60.2 & 94.7 & 6.8 & 73.0 & 96.1 & 5.0 & 88.1 \\
+\emph{uncontrolled}, learned $v_0<0$ (MORL\_Safe, pku) & 90.3 & 7.1 & 47.3 & 99.0 & 5.1 & 91.3 & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
